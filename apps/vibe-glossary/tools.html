@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>형아맨의 도구 창고</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: 형아맨 코치가 모험가(선생님)에게 건네는 친절한 장비 안내서
+   IDEA: 게임 속 '도구 상점 + 캐릭터 능력치 창' — 진단 결과를 능력치로 넣으면 출발 월드가 나오고, 도구는 아이템 카드로 진열
+   PICTURE: 첫 화면 오른쪽에 픽셀로 그린 아이템 인벤토리(코인·번개·검·물약·지도) 격자
+   COLOUR and TYPE: 번개 노랑 #ffc21a 주색, 밤하늘 남색 #1b2559 보조, 전기 파랑 #2f6bff 포인트 / Jua 제목 + Noto Sans KR 본문
+   LAYOUT: 히어로 → 섹션 바로가기 → ① AI이솦 시작점 찾기 → ② 도구 창고 → ③ 새 용어 → ④ 수업 흐름 → 출처 */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#0f1533);--ink:light-dark(#18203f,#eef1ff);--mute:light-dark(#57607e,#aab3d6);--card:light-dark(#ffffff,#18204a);--line:light-dark(#e6e2d3,#2b3570);--yel:#ffc21a;--navy:#1b2559;--blue:light-dark(#2f6bff,#7ea2ff);--soft:light-dark(#fff3c9,#262f66);--ok:light-dark(#0f7a4a,#5fd39b);--warn:light-dark(#b4420c,#ffa06b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+details{margin-top:12px}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero p{color:#d9def7;max-width:56ch}.hero b{color:var(--yel);font-weight:700}
+.pix{width:100%;aspect-ratio:5/4;image-rendering:pixelated;display:block}
+.nav{position:sticky;top:0;z-index:5;background:var(--yel);color:#18203f;display:flex;gap:6px;overflow-x:auto;padding:8px max(5vw,16px)}
+.nav a{flex:none;color:#18203f;text-decoration:none;font-weight:700;padding:8px 14px;border-radius:999px}.nav a:hover,.nav a:focus-visible{background:#fff}
+.muted{color:var(--mute)}.small{font-size:14px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px}
+.k{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--navy);color:var(--yel);font-family:Jua;font-size:20px;margin-right:8px;vertical-align:middle}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--soft);margin:0 4px 4px 0}
+.tag.dl{background:light-dark(#e5edff,#23336f)}.tag.pr{background:light-dark(#e3f6ec,#1d4a39)}.tag.try{background:light-dark(#fff0c2,#4a3f12)}.tag.hold{background:light-dark(#f1e7e7,#4b2c2c)}
+pre{background:light-dark(#141a36,#0a0f26);color:#e9edff;border-radius:12px;padding:12px 14px;margin:8px 0 0;font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;position:relative}
+.cp{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-weight:700;font-size:14px}
+button,.btn,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;text-decoration:none;font-weight:700;margin:6px 6px 0 0}
+.btn.main{background:var(--yel);border-color:var(--yel);color:#18203f}
+button.copy{min-height:36px;font-size:14px;padding:4px 12px;font-weight:700}
+button:focus-visible,.btn:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--soft);font-weight:700}
+.form{display:grid;gap:14px}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);gap:10px;align-items:center}
+.row label{font-weight:500}.sub{font-family:Jua;font-size:19px;margin:6px 0 0}
+.result{border:3px solid var(--yel);background:var(--soft)}.result h3{font-size:26px}
+.warnbox{border-left:5px solid var(--warn);padding:10px 14px;background:var(--card);border-radius:8px;margin:10px 0}
+.term h3{margin-bottom:2px}.term .en{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;padding:12px 14px 12px 58px;position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:10px;width:34px;height:34px;border-radius:50%;background:var(--yel);color:#18203f;display:grid;place-items:center;font-family:Jua;font-size:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.pix{max-width:420px}.row{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;font-weight:700;white-space:normal}.stack td:empty{display:none}}
+
+.hub{counter-reset:h;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.hub a{display:flex;gap:14px;align-items:flex-start;text-decoration:none;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;min-height:150px}
+.hub a:hover,.hub a:focus-visible{border-color:var(--yel);box-shadow:0 6px 0 var(--yel)}
+.hub .n{flex:none;width:44px;height:44px;border-radius:12px;background:var(--navy);color:var(--yel);display:grid;place-items:center;font-family:Jua;font-size:24px}
+.hub small{display:block;color:var(--mute);font-size:14px}.hub b{font-family:Jua;font-weight:400;font-size:23px;display:block;line-height:1.2;margin:2px 0 4px}
+.hub .chips2{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.stat{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.stat span{background:rgba(255,255,255,.1);border:1px solid #3c4a94;border-radius:999px;padding:4px 12px;font-size:14px}
+.ok{color:var(--ok);font-weight:700}.ng{color:var(--warn);font-weight:700}
+.sechead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.sechead .n{flex:none;width:52px;height:52px;border-radius:14px;background:var(--navy);color:var(--yel);display:grid;place-items:center;font-size:28px}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px;padding:0;list-style:none}.order li{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:500}
+.order li b{color:var(--blue)}
+.tchips{margin-top:10px;font-size:14px}.tchips a{text-decoration:none}
+.top{display:inline-block;margin-top:18px;font-weight:700}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band hero" id="top">
+  <div class="wrap">
+    <div>
+      <p class="small" style="margin:0"><a href="./" style="color:#ffd965">← 형아맨의 바이브코딩 교실</a></p>
+      <h1 style="margin-top:8px">형아맨의 도구 창고</h1>
+      <p><b>어디서부터 시작할까요?</b> 만들고 싶은 것을 고르면, 받을 자료는 <b>주소</b>로, AI에게 시킬 일은 <b>프롬프트 복사</b>로 바로 따라 할 수 있어요. 처음이면 ⓪ 현재 수준부터, 익숙하면 필요한 것만 골라 들어가세요.</p>
+      <div class="stat" id="stat"></div>
+    </div>
+    <svg class="pix" viewBox="0 0 50 40" role="img" aria-label="픽셀로 그린 인벤토리 칸에 코인, 번개, 검, 물약, 지도, 열쇠가 들어 있는 그림"><g id="inv"></g></svg>
+  </div>
+</header>
+
+<main>
+<section class="band"><div class="wrap">
+  <h2>어디서부터 시작할까요?</h2>
+  <div class="hub" id="hub"></div>
+  <p class="small muted" style="margin-top:14px">기준일 2026-11-30 · 모든 링크를 직접 열어 점검했어요(<span class="ok">✔ 확인</span> / <span class="ng">⚠ 직접 확인 필요</span>). 설치·생성 품질은 아직 직접 시험하지 않았어요.</p>
+</div></section>
+<div id="sections"></div>
+
+<section class="band" id="words"><div class="wrap">
+  <div class="sechead"><span class="n">📖</span><div><h2 style="margin:0">이번에 용어사전에 들어간 말</h2><p class="muted" style="margin:0">기존 형아맨 용어와 겹치지 않는 것만 넣었어요. 누르면 쉬운 뜻·비유·“이렇게 말해요”를 볼 수 있어요.</p></div></div>
+  <div class="grid g3" id="wordGroups"></div>
+</div></section>
+
+<section class="band" id="src" style="background:var(--soft)"><div class="wrap">
+  <h2>출처와 점검 결과</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>자료</th><th>분류</th><th>점검</th></tr></thead><tbody id="srcList"></tbody></table></div>
+</div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const ON=location.hostname.endsWith('dalinlab.kr');
+const APP=ON?'./':'https://dalinlab.kr/apps/vibe-glossary/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+
+/* 픽셀 인벤토리 */
+{const g=$('#inv');let h='';const P={y:'#ffc21a',o:'#e08a00',w:'#fff6d0',b:'#2f6bff',s:'#c9d1e8',d:'#6b7392',r:'#ff4d6d',p:'#ffb3c1',g:'#3ccf8e',k:'#8a5a2b',t:'#e9d7a8'};
+const items=['..yyy..|.yowwy.|yowwyyo|yoyyyyo|yoyyyyo|.yooyo.|..ooo..','...yy..|..yy...|.yyyyy.|...yy..|..yy...|.yy....|.y.....','.....s.|....ss.|...ss..|d.ss...|.dd....|kdd....|kk.....','..ss...|..dd...|.pppp..|rrrrrr.|rrprrr.|rrrrrr.|.rrrr..','ttttttt|tbbtggt|tbgggtt|ttgggbt|tgbttbt|tbbbbtt|ttttttt','.yyy...|y...y..|y...y..|.yyy...|..y....|..yy...|..y.yy.'];
+items.forEach((it,i)=>{const cx=2+(i%3)*16,cy=3+Math.floor(i/3)*18;h+=`<rect x="${cx}" y="${cy}" width="14" height="16" rx="1" fill="#26326f" stroke="#3c4a94" stroke-width=".6"/>`;it.split('|').forEach((row,ry)=>[...row].forEach((c,rx)=>{if(c!=='.')h+=`<rect x="${cx+3.5+rx}" y="${cy+4.5+ry}" width="1" height="1" fill="${P[c]}"/>`}))});g.innerHTML=h;}
+
+/* 복사 */
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1400)};
+document.addEventListener('click',async e=>{const b=e.target.closest('button.copy');if(!b)return;const pre=document.getElementById(b.dataset.for);try{await navigator.clipboard.writeText(pre.textContent);toast('복사했어요. AI 입력창에 붙여 넣으세요')}catch{const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);toast('선택했어요. Ctrl+C로 복사하세요')}});
+let cid=0;const block=(label,text)=>{const id='c'+(cid++);return `<div class="cp"><span>${esc(label)}</span><button type="button" class="copy" data-for="${id}">복사</button></div><pre id="${id}">${esc(text)}</pre>`};
+
+const T=(rows,head)=>`<div class="scroll"><table class="stack"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i?esc(c):'<b>'+esc(c)+'</b>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const CK=[['2dimg2motion','형아맨 인사 및 걷기 동작 제작'],['sprite-gen','같은 캐릭터의 영상에서 동작 추출'],['Agent Sprite Forge','동일 캐릭터의 걷기·달리기·대기 세트 제작'],['3개 도구 비교','화풍 일관성·동작 품질·투명 배경·비용 확인'],['pixelfx','번개·오라·보상 효과 테스트'],['PixelOE','기존 캐릭터의 도트 변환 품질 확인'],['Codixel','캐릭터 뼈대 기반 반복 동작 실험'],['Pixelbolt','코인·아이템·음식 리소스 제작'],['SSD','로컬 GPU 설치 및 생성 환경 검증'],['Cloudflare Code Mode','MCP 연결 및 실제 컨텍스트 사용량 비교'],['kimju.zip','특수교사 바이브코딩 연수 자료 분석'],['Fable 제작 사례','Codex와 Blender·Three.js 활용 실험']];
+const FIT=[['Agent Sprite Forge','캐릭터·동작·맵 종합 제작',95],['sprite-gen','동작 추출·게임 리소스 후처리',95],['2dimg2motion','기존 캐릭터의 짧은 동작',95],['pixelfx','게임 효과 구현·응용',80],['Codixel','뼈대 기반 애니메이션 연구',75],['SSD','로컬 생성 환경 연구',70],['Pixelbolt','도트 아이템·배경 제작',65],['PixelOE','레트로 스타일 변환',60]];
+
+const CHAR_EXTRA=`<h3 style="margin-top:30px">공통 캐릭터 동작 라이브러리 (한 번 만들고 모든 달인 프로그램에서 다시 쓰기)</h3>
+${T([['기본','대기, 눈 깜빡이기, 호흡'],['이동','걷기, 달리기, 점프, 앉기'],['의사소통','인사, 말하기, 가리키기, 고개 끄덕이기'],['감정','기쁨, 슬픔, 놀람, 화남, 걱정'],['성공','박수, 만세, 춤, 엄지척'],['실패','고개 숙이기, 당황, 다시 도전'],['생활','먹기, 마시기, 잠자기, 쇼핑'],['직무','청소, 배송, 물건 들기, 계산'],['슈퍼히어로','비행, 변신, 착지, 풀파워'],['방향','정면, 후면, 좌측, 우측, 대각선']],['분류','동작'])}
+<p class="small"><b>공통 검증:</b> 화풍 · 해상도 · 투명 배경 · 중심점 · 프레임 · 루프 · 저작권 &nbsp;|&nbsp; <b>쓰는 곳:</b> 원더라이프 · 경제의 달인 · 보안의 달인 · 안전의 달인 · 프로젝트 슈퍼히어로 · 달인 미니게임</p>`;
+
+const GAME_EXTRA=`<h3 style="margin-top:30px">게임 리소스 도구 8종 비교</h3>
+${T([['2dimg2motion','짧은 캐릭터 동작','높음','필요','낮음','매우 높음'],['sprite-gen','스프라이트 후처리','높음','생성 시 필요','중간','매우 높음'],['Agent Sprite Forge','게임 리소스 종합 제작','높음','생성 방식에 따라 필요','중간','매우 높음'],['SSD','로컬 애니메이션 생성','검증 필요','로컬 모델 사용','높음','보류'],['pixelfx','시각 효과','픽셀 화풍 중심','불필요','낮음','높음'],['PixelOE','이미지 도트 변환','도트 화풍으로 변경','불필요','낮음','선택'],['Codixel','뼈대·코드 애니메이션','구현 방식에 따라 다름','필수 아님','중간','중간'],['Pixelbolt','코드 기반 도트 리소스','도트 화풍 중심','필수 아님','낮음','높음(도트)']],['도구','주요 역할','원본 화풍 유지','외부 생성 AI','설치 난이도','우선순위'])}
+<p class="small muted">공식 문서의 기능을 우리 프로젝트에 대입한 예상 평가예요. 형아맨 이미지로 실제 비교한 결과가 아니에요.</p>
+<h3 style="margin-top:24px">형아맨 캐릭터 기준 활용 적합도 (달인연구소 주관 점수)</h3>
+<div class="card">${FIT.map(([n,d,v])=>`<div style="display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;margin:8px 0"><span><b>${esc(n)}</b><br><span class="small muted">${esc(d)}</span></span><span style="height:14px;background:var(--line);border-radius:7px;overflow:hidden"><i style="display:block;height:100%;width:${v}%;background:var(--yel)"></i></span><b style="text-align:right">${v}</b></div>`).join('')}</div>
+<h3 style="margin-top:24px">pixelfx 효과를 우리 프로그램에 적용한다면</h3>
+${T([['원더라이프','레벨업, 코인 획득, 보상, 펫 성장'],['경제의 달인','돈 획득, 결제 성공, 저축 완료'],['프로젝트 슈퍼히어로','풀파워 오라, 번개, 능력 발동'],['보안의 달인','사기범 물리치기, 방어 성공'],['자전거 게임','가속, 바람, 부스터'],['미니게임 공통','정답, 성공, 콤보, 축하 효과']],['프로그램','적용 효과'])}
+<p class="small">형아맨 풀파워 오라처럼 부드러운 화풍에는 픽셀 효과가 어색할 수 있어요. pixelfx의 코드 구현 방법만 참고해 형아맨 화풍의 고해상도 효과를 따로 만드는 것도 방법이에요.</p>
+<h3 style="margin-top:24px">달인 에셋 스튜디오(가칭) 흐름</h3>
+<ol class="order">${['캐릭터 시트·브랜드 이미지','동작 제작: 2dimg2motion · SSD','영상→스프라이트: sprite-gen','종합 제작: Agent Sprite Forge','뼈대 애니메이션: Codixel 방식','시각 효과: pixelfx','픽셀아트: PixelOE · Pixelbolt','3D: Blender · Three.js','효과음: Openverse · Real SFX','공통 검증·관리'].map((o,j)=>`<li><b>${j+1}</b> ${esc(o)}</li>`).join('')}</ol>
+<div class="card"><h3>최종 추천 방향</h3><p>먼저 <b>2dimg2motion · sprite-gen · Agent Sprite Forge</b>를 같은 형아맨 그림으로 비교해요. 이미 캐릭터 시트가 많아서, 새 캐릭터를 만드는 기술보다 <b>기존 화풍과 외형을 지키며 동작을 늘리는 기술</b>이 더 필요해요. 그다음 공통 제작 환경을 꾸리고 pixelfx와 뼈대 애니메이션을 더해요. 테스트를 통과한 기술만 공통 개발 환경에 넣어요.</p></div>
+<h3 style="margin-top:24px">신규 기술 검증 체크리스트 <span class="small muted" id="ckCount"></span> <button type="button" class="copy" data-for="ckText">체크리스트 복사</button></h3>
+<p class="small muted">체크 표시는 이 브라우저에만 기억돼요.</p><div class="grid g3" id="ckList"></div><pre id="ckText" hidden></pre>`;
+
+const REF_EXTRA=`<div class="grid g2" style="margin-top:24px">
+ <div class="card"><h3>kimju.zip 특수교사 실습과 우리 프로그램</h3>${T([['토큰 보상판','원더라이프 학급 보상 시스템'],['맞춤형 의사소통판','상상의 달인 AAC 기능'],['과제분석 체크판','배송·청소·직업의 달인'],['개별화 학습지 생성기','특수교육의 달인 수업자료'],['ABC 행동 관찰 기록기','특수교육의 달인 PBS'],['IEP 목표 관리판','특수교육의 달인 IEP'],['통합학급 협력 노트','학생 지원 및 협업 기능']],['실습 프로그램','우리 프로젝트와 비교'])}<p class="small">새 프로그램 제작보다 <b>다른 교사에게 바이브코딩을 가르치는 연수 자료</b> 연구에 가치가 커요. 그대로 복제하지 않고 달인연구소 실제 사례로 만들어요.</p></div>
+ <div class="card"><h3>달인연구소 특수교사 연수 구조 (안)</h3>${T([['Level 1','AI와 대화하며 프로그램 만들기','수업 타이머'],['Level 2','학생 맞춤형 프로그램','AAC, 토큰 보상판'],['Level 3','학생 수행 기록','과제분석, 행동 관찰'],['Level 4','게임을 활용한 교육','경제교육 미니게임'],['Level 5','학교 업무 프로그램','IEP, 교육과정 관리'],['Level 6','전문 교육용 앱 개발','달인 시리즈 제작 과정'],['Level 7','보안·검증·배포','실제 학교 적용']],['단계','연수 주제','실습 결과물'])}<p class="small">실습 때 실제 학생 정보를 외부 AI나 공개 구글 시트에 넣지 않아요.</p></div></div>
+<h3 style="margin-top:24px">Fable 5.2 사례에서 배울 기술</h3>
+${T([['Blender Python','형아맨 3D 캐릭터 및 애니메이션'],['Three.js','가상 학교 및 직업체험 공간'],['WebGL','고품질 웹 게임'],['Canvas','2D 교육용 게임'],['Web Audio','게임 효과음 및 악기 연주'],['FFmpeg','교육 영상 자동 편집'],['절차적 3D 생성','공간, 교실, 도시, 상점 제작']],['기술','우리 활용 가능성'])}
+<h3 style="margin-top:24px">달인연구소 기술 자료 분류 18</h3>
+<div class="grid g3">${[['AI 코딩·개발 스킬','Find Skills · Claude 공식 플러그인'],['AI 개발 환경·토큰 최적화','Cloudflare Code Mode MCP · 토큰 절약 도구'],['프로그램 분석·재구성·테스트','REA · Craft Anything · Agent Desktop'],['앱 보안·배포 심사','Security Audit · Red Team · App Store Compliance'],['웹 디자인·UI/UX','홈페이지 효과 지시문 12 · Frontend Design'],['이미지 및 콘텐츠 생성','Open Generative AI · 얼굴 고정 지침'],['캐릭터 스프라이트·애니메이션','2dimg2motion · sprite-gen · Agent Sprite Forge · SSD'],['게임 시각 효과','pixelfx'],['픽셀아트·게임 리소스','PixelOE · Codixel · Pixelbolt'],['3D 게임 및 그래픽','Fable 5.2 사례 · Blender · Three.js'],['영상·애니메이션 제작','Lemo-Opuscar · 그림책 동화 영상 · video-shotcraft · Higgsfield'],['음성·음악·효과음','Openverse · Real SFX · Earshot · TTS'],['한글 문서·학교 행정','kordoc'],['AI 에이전트·업무 자동화','AI 직원 · PhoneBox · last30days'],['특수교육·바이브코딩 연수','kimju.zip · AI이솦'],['온디바이스 AI','로컬 LLM · 경량 음성 모델'],['무료 도구·오픈소스 자료실','노션 자료 모음 · GitHub'],['검토 대기 자료','접속 불가·로그인 필요 링크']].map((c,i)=>`<div class="card"><span class="k">${String(i+1).padStart(2,'0')}</span><b>${esc(c[0])}</b><p class="small muted" style="margin:.4em 0 0">${esc(c[1])}</p></div>`).join('')}</div>`;
+
+const TOP20=[['Frontend Design','frontend-design','AI가 만든 화면이 뻔할 때'],['Superpowers','superpowers','코드보다 계획·테스트 습관부터'],['Code Review','code-review','여러 리뷰어가 확실한 문제만'],['Context7','context7','최신 공식 문서를 보고 짜게'],['Code Simplifier','code-simplifier','',],['Playwright','playwright',''],['GitHub','github',''],['CLAUDE.md Management','claude-md-management',''],['Feature Dev','feature-dev',''],['Security Guidance','security-guidance',''],['Vercel','vercel',''],['TypeScript LSP','typescript-lsp',''],['Ralph Loop','ralph-loop',''],['Claude Code Setup','claude-code-setup',''],['Commit Commands','commit-commands',''],['Figma','figma',''],['Supabase','supabase',''],['PR Review Toolkit','pr-review-toolkit',''],['Pyright LSP','pyright-lsp',''],['Chrome DevTools','chrome-devtools-mcp','']];
+const TOP20_HTML=`<p class="small">설치 수 순위(2026-11-11 공식 마켓플레이스 기준, 자료 출처: 노션 정리본). 처음이면 1~5위부터.</p>${TOP20.map(([n,id,w],i)=>block(`${i+1}. ${n}${w?' — '+w:''}`,`/plugin install ${id}@claude-plugins-official`)).join('')}`;
+
+const SECS=[
+ {id:'level',href:APP+'#/diag',icon:'🧭',q:'처음이신가요?',name:'현재 수준 알아보기',d:'형아맨 1분 진단, AI이솦 AI 역량 진단, AI이솦 컴퓨팅 사고력 테스트 중 하나를 골라 출발 월드를 찾아요.',chips:['1분 진단','AI이솦 역량 진단','CT 테스트']},
+ {id:'char',icon:'🧸',q:'형아맨을 움직이고 싶다면',name:'캐릭터 만들기',d:'기준 그림을 고정하고, 표정·동작을 늘리고, 도트로 바꾸는 자료예요.',chips:['캐릭터 시트','외형 고정','동작 14프레임','뼈대','도트 변환'],
+  order:['기준 그림·캐릭터 시트 만들기','외형 고정 규칙 정하기','짧은 동작 만들기(2dimg2motion)','뼈대로 반복 동작(Codixel)','필요하면 도트로 변환(PixelOE)'],
+  extra:CHAR_EXTRA,
+  items:[
+  {id:'charsheet',name:'캐릭터 시트 만들기 (설치 없이)',k:['pr'],chk:'ok',what:'제미나이 캔버스·ChatGPT·클로드 어디서나 됩니다. 기준 그림 한 장을 올리고 정면·옆면·뒷면, 표정, 색상표를 한 장으로 받아요. 모든 동작 작업의 출발점이에요.',
+   meta:['📍 WORLD 1부터 · 휴대폰 가능','💰 이미지 생성 모델 사용량'],links:[['제미나이 열기','https://gemini.google.com/app'],['AI이솦 AI 실습(무료)','https://www.ebsai.co.kr/cdng/ai/cdngAiInfoView.do']],
+   pr:[['캐릭터 시트','첨부한 형아맨 그림을 기준 그림으로 삼아 캐릭터 시트를 만들어 줘.\n- 정면·옆면·뒷면 전신 3개, 표정 4개(기쁨·놀람·슬픔·화남)\n- 얼굴, 파란 망토, 가슴의 HA 로고, 2등신 비율은 기준 그림과 똑같이\n- 아래에 주요 색상 코드 표\n- 배경은 흰색 단색, 글자는 넣지 마']],terms:['ref-image','char-sheet','style-lock']},
+  {id:'facelock',name:'얼굴·외형 고정 지침 (ChatGPT 사용자 지정 지침)',k:['read','pr'],chk:'ok',what:'사진·그림을 고칠 때마다 얼굴이 조금씩 바뀌는 문제를 줄이는 “사용자 지정 지침” 정리 자료예요. 원문은 사람 사진용이라, 아래 프롬프트는 우리 캐릭터용으로 고쳐 썼어요.',
+   meta:['📍 WORLD 1 · ChatGPT 설정 › 맞춤 설정','💰 무료(이미지 생성 사용량은 별도)'],links:[['자료 열기 (프롬왓)','https://free.promptwhatstudio.com/chatgpt-face-settings']],
+   pr:[['캐릭터 고정 지침 (설정에 한 번 저장)','내가 캐릭터 그림을 올리고 새 그림이나 수정을 부탁하면:\n1. 올린 그림을 기준으로 삼고, 결과는 누가 봐도 같은 캐릭터여야 해.\n2. 내가 바꾸라고 하지 않은 얼굴형, 눈, 머리 모양, 옷, 로고, 색, 몸 비율은 그대로 둬.\n3. 내가 말한 것(자세, 장소, 표정, 소품)만 바꿔.\n4. 보여 주기 전에 기준 그림과 비교해서 달라진 곳이 있으면 고친 뒤 한 번 더 만들어.\n5. 기준 그림이 흐리거나 잘려서 알아보기 어려우면 짐작하지 말고 먼저 물어봐.']],terms:['style-lock','ref-image']},
+  {id:'2dimg2motion',name:'2dimg2motion',k:['dl','pr'],chk:'ok',what:'정지 그림 1장 + 원하는 동작 → 14프레임 애니메이션. 키 포즈 4개를 먼저 만들고 사이를 채운 뒤 투명 PNG, 스프라이트 시트, preview.gif, manifest.json을 내요.',
+   meta:['📍 WORLD 3 · 클로드 코드/코덱스 + Python(Pillow)','📄 MIT · 💰 키 포즈를 그리는 이미지 모델 사용량','⭐ 도입 우선순위: 매우 높음'],
+   x:[['👍','형아맨 화풍 유지 지시 가능, 짧은 반복 동작에 적합, 출력 검증 스크립트 포함'],['⚠️','이미지 모델 성능에 의존. 중간 프레임에서 얼굴·HA 로고·비율이 바뀔 수 있음'],['⚡','인사, 기뻐하기, 박수, 버튼 누르기, 물건 집기, 안내 캐릭터']],
+   links:[['GitHub','https://github.com/WU-HAOTIAN34/2dimg2motion']],
+   cmd:[['클로드 코드에 설치','git clone https://github.com/WU-HAOTIAN34/2dimg2motion.git ~/.claude/skills/2dimg2motion\npython -m pip install pillow'],['코덱스(Windows PowerShell)에 설치','git clone https://github.com/WU-HAOTIAN34/2dimg2motion.git $env:USERPROFILE\\.codex\\skills\\2dimg2motion']],
+   pr:[['인사 동작','/2dimg2motion hyungaman.png로 손 흔들며 인사하는 동작을 만들어 줘.\n얼굴, 파란 망토, HA 로고, 2등신 비율은 모든 프레임에서 그대로 지켜 줘.\n키 포즈를 먼저 보여 주고 내 확인을 받은 뒤, 투명 PNG·스프라이트 시트·preview.gif를 만들어 줘.'],['그림이 크거나 흰 배경일 때 먼저','/img2mo-std hyungaman.png']],terms:['frame','loop-anim','alpha','sprite-sheet']},
+  {id:'codixel',name:'Codixel',k:['dl','pr'],chk:'ok',what:'참고 그림 → 코드로 조립 → 뼈대 달기 → 픽셀아트 → 프레임 하나씩 확인. 자동 리깅 엔진이 아니라 “단계마다 눈으로 확인하라”는 작업 원칙을 가르치는 스킬이에요.',
+   meta:['📍 WORLD 3 · 클로드 코드','📄 MIT · 💰 코드로 그려 생성 비용이 거의 없음','⭐ 우선순위: 중간 / 장기 연구 가치 높음'],
+   x:[['👍','매 프레임 얼굴을 새로 그리지 않아 외형 유지에 유리'],['⚠️','처음 뼈대를 만드는 작업이 필요'],['⚡','형아맨을 머리·몸통·팔·다리 레이어로 나눠 걷기·인사를 코드로']],
+   links:[['GitHub','https://github.com/mankidev/codixel']],cmd:[['클로드 코드에 설치','git clone https://github.com/mankidev/codixel ~/.claude/skills/codixel']],
+   pr:[['뼈대로 손 흔들기','codixel 방식으로 진행해 줘.\n1) 형아맨 그림을 코드로 다시 조립 2) 머리·몸통·팔·다리에 뼈대 달기\n3) 픽셀아트로 바꾸기 4) 손 흔들기 프레임을 한 장씩 보여 주기\n단계마다 멈추고 내 확인을 받아.']],terms:['rig','frame','skill-install']},
+  {id:'pixeloe',name:'PixelOE',k:['dl','pr'],chk:'ok',what:'고해상도 그림을 도트 그림으로 바꾸는 파이썬 도구예요. 윤곽선을 먼저 보강하고 줄여서 눈·입·로고가 덜 뭉개져요. 생성 AI가 필요 없어요.',
+   meta:['📍 WORLD 3 · Python','📄 Apache-2.0 · 💰 비용 없음','⭐ 우선순위: 선택적 (도트형 게임을 만들 때)'],links:[['GitHub','https://github.com/KohakuBlueleaf/PixelOE']],
+   cmd:[['설치와 한 장 변환','pip install pixeloe\npixeloe.pixelize hyungaman.png --output_img hyungaman_pixel.png --target_size 256 --patch_size 8']],
+   pr:[['굵기별 비교','PixelOE로 images 폴더의 캐릭터 그림을 도트 그림으로 바꿔 줘.\npatch_size를 4, 6, 8로 각각 만들어 원본과 나란히 놓은 비교 시트를 만들어 줘. 원본 파일은 덮어쓰지 마.']],terms:['pixel-art','cli']},
+  {id:'ssd',name:'Sprite Sheet Diffusion (SSD)',k:['hold'],chk:'ok',what:'카네기멜런대 연구 코드. 기준 그림 + 포즈 순서로 프레임을 만드는 생성 모델이에요. 완성 프로그램이 아니라 연구용이라 수업에는 보류해요.',
+   meta:['📍 연구용 · 로컬 GPU, Conda, 모델 가중치 필요','📄 MIT · 💰 API 비용은 없지만 GPU 필요'],links:[['GitHub','https://github.com/chenganhsieh/Sprite-Sheet-Diffusion'],['프로젝트 페이지','https://chenganhsieh.github.io/spritesheet-diffusion/']],
+   cmd:[['참고: 설치 명령','conda create -n ssd python=3.10\nconda activate ssd\npip install -r requirements.txt']],
+   pr:[['설치 전에 점검만','이 저장소를 내 컴퓨터에서 돌리려면 필요한 GPU 메모리(VRAM), 디스크 용량, 설치 단계를 정리만 해 줘. 아직 아무것도 설치하지 마.']],terms:['local-gpu']}
+ ]},
+ {id:'movie',icon:'🎬',q:'설명 영상·동화를 만들고 싶다면',name:'영화(영상) 만들기',d:'영상 생성 AI 없이 코드로 그리는 영상부터, 효과음·목소리, 무료 영상 스튜디오까지.',chips:['그림책 동화 영상','화풍 99개','효과음','목소리','영상 읽기'],
+  order:['콘티(장면 계획) 짜기','목소리 먼저 만들기','화풍 하나 고르기','장면 그리기·넘김','효과음·배경음 넣기','완성 영상 확인'],
+  note:'💡 <b>코드로 만드는 영상</b>은 그림 AI·영상 AI 비용 없이 클로드 코드 하나로 끝까지 만들 수 있어요. 대신 실사가 아니라 그림책·모션그래픽 느낌이에요. 클로드 코드는 유료 요금제가 필요해요.',
+  items:[
+  {id:'dong',name:'코드로 만드는 그림책 동화 영상 (kimju.zip)',k:['read','pr'],chk:'ok',what:'「해와 달이 된 오누이」 3분 그림책 영상을 만든 9단계를 그대로 정리한 자료예요. 그림·움직임·소리를 모두 코드로, 목소리는 무료 음성으로 만들어 추가 비용 0원도 가능해요. 대화 첫 줄에 붙이는 긴 제작 지침서는 원본 페이지에서 복사하세요.',
+   meta:['📍 WORLD 3 · 클로드 코드','⏱ 3분 영상 기준 반나절','💰 추가 비용 0원 가능'],links:[['자료 열기','https://kimju.kr/dong/']],
+   pr:[['우리 반 동화로 시작하기 (지침서 다음에 보내기)','우리 반 학생들이 볼 3분짜리 그림책 영상을 만들자. 주제는 <주제 한 줄, 예: 손 씻기 5단계를 배우는 형아맨>.\n1단계로 시나리오만 먼저 써 줘. 장면 8개, 장면마다 화면 내용과 대사 한 줄.\n학생 실명은 쓰지 말고, 내가 「좋아」라고 하기 전에는 다음 단계로 넘어가지 마.']],terms:['code-video','storyboard','tts','style-preset']},
+  {id:'opuscar',name:'Lemo-Opuscar (화풍 99개 영상 플러그인)',k:['dl','pr'],chk:'ok',what:'화풍 이름 하나와 주제만 말하면 30~60분 뒤 mp4가 나오는 무료 클로드 코드 플러그인이에요. 영상 생성 AI가 아니라 코드로 그리는 영상이라 그림·지도·모션그래픽이 나와요. (자료마다 화풍 66개·99개로 달라요 — 11-20 기준 99개)',
+   meta:['📍 WORLD 3 · 클로드 코드(유료 요금제) · Node 20+, ffmpeg 7+, Python 3.11+','📄 그림 CC BY 4.0 · 💰 플러그인 무료'],links:[['설치 정리 (노션)','https://magenta-poultry-d6e.notion.site/99-41ecf5e4001481d6bbabd0dc48974be4'],['가이드 (게으른 빌더)','https://lazyowen.com/guides/claude-code-animation-skill-66-styles'],['GitHub','https://github.com/lemomo-ai/lemo-opuscar']],
+   cmd:[['터미널에서 설치','claude plugin marketplace add lemomo-ai/lemo-opuscar\nclaude plugin install lemo-opuscar@lemolab\nclaude plugin list']],
+   pr:[['준비물 점검부터 맡기기','lemo-opuscar 플러그인으로 영상을 만들려고 해. 먼저 node, ffmpeg, python 버전을 직접 확인하고 빠진 게 있으면 알려 줘. 설치 명령은 실행 전에 나에게 물어봐.\n준비가 되면 화풍 목록 중 초등학생 대상 설명 영상에 어울리는 것 3개를 추천해 줘.'],['첫 영상 주문','lemo-opuscar로 1분짜리 영상을 만들어 줘. 화풍: <고른 화풍 이름>. 주제: 학교 안전 수칙 3가지. 자막은 크게, 말은 천천히. 완성되면 파일 위치를 알려 줘.']],terms:['code-video','style-preset','plugin']},
+  {id:'sfx',name:'효과음 도구 3개 (Openverse · Real SFX · Earshot)',k:['read','dl','pr'],chk:'ok',what:'클로드가 넣는 효과음이 어색할 때, 무료 효과음 검색(Openverse), 효과음 스킬(Real SFX), 효과음 MCP(Earshot)를 연결하는 정리예요. 가이드 뒷부분은 이메일 등록이 필요해요.',
+   meta:['📍 WORLD 3 · 클로드 코드 + Python, ffmpeg','💰 무료 (CC0 효과음 위주)'],links:[['가이드 (게으른 빌더)','https://lazyowen.com/guides/claude-sound-effects-tools'],['Openverse API','https://api.openverse.org'],['Real SFX','https://github.com/Clipwing/skills'],['Earshot','https://github.com/Leonxlnx/earshot']],
+   cmd:[['Openverse 시험 검색 (설치 없음)','curl -s "https://api.openverse.org/v1/audio/?q=whoosh&source=freesound&license=cc0&page_size=3"']],
+   pr:[['효과음 넣기','이 영상의 장면 목록을 보고 장면마다 어울리는 효과음을 Openverse에서 CC0 라이선스로만 찾아 줘.\n소리 파일은 sounds 폴더에 받고, 출처 목록을 CREDITS.md에 정리해 줘. 시스템 설치 명령은 실행 전에 물어봐.']],terms:['sfx','cc-license']},
+  {id:'watch',name:'/watch (claude-video) — 클로드가 영상을 “봐요”',k:['dl','pr'],chk:'ok',what:'영상 주소나 파일을 장면 사진 + 시간 적힌 받아쓰기로 바꿔 클로드에게 넘겨요. 수업 영상·참고 영상을 시간대별로 정리할 때 좋아요. 채팅창·Cowork에서는 안 되고 클로드 코드에서만 돼요.',
+   meta:['📍 WORLD 3 · Python 3.10+, FFmpeg, yt-dlp','💰 무료(받아쓰기 품질을 올리는 키는 선택)'],links:[['설치 정리 (ZUN 블로그)','https://satpuru.tistory.com/m/entry/%ED%81%B4%EB%A1%9C%EB%93%9C%EB%A1%9C-%EC%9D%B4%EA%B2%8C-%EB%90%9C%EB%8B%A4%EA%B3%A0-%EC%9A%94%EC%A6%98-%EA%B9%83%ED%97%88%EB%B8%8C%EC%97%90%EC%84%9C-%EB%9C%A8%EB%8A%94-%ED%81%B4%EB%A1%9C%EB%93%9C-%EC%8A%A4%ED%82%AC-7%EA%B0%9C-%EC%84%A4%EC%B9%98%EB%B2%95-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1-%EC%95%B1-%C2%B7-%ED%84%B0%EB%AF%B8%EB%84%90'],['GitHub','https://github.com/bradautomates/claude-video']],
+   cmd:[['클로드 코드 안에서','/plugin marketplace add bradautomates/claude-video\n/plugin install watch@claude-video']],
+   pr:[['구간 정리','/watch 수업영상.mp4 --start 2:15 --end 2:45\n이 구간에 무엇이 나오는지 시간별로 정리하고, 학생 활동지에 넣을 질문 3개를 만들어 줘.']],terms:['plugin','model-compare']},
+  {id:'shotcraft',name:'video-shotcraft — 홍보 영상을 코드로',k:['dl','pr'],chk:'ok',what:'제품·프로그램 홍보 영상을 코드로 만드는 스킬이에요. 달인 시리즈 앱 소개 영상에 활용할 수 있어요.',
+   meta:['📍 WORLD 3 · 클로드 코드'],links:[['설치 정리 (ZUN 블로그)','https://satpuru.tistory.com/m/entry/%ED%81%B4%EB%A1%9C%EB%93%9C%EB%A1%9C-%EC%9D%B4%EA%B2%8C-%EB%90%9C%EB%8B%A4%EA%B3%A0-%EC%9A%94%EC%A6%98-%EA%B9%83%ED%97%88%EB%B8%8C%EC%97%90%EC%84%9C-%EB%9C%A8%EB%8A%94-%ED%81%B4%EB%A1%9C%EB%93%9C-%EC%8A%A4%ED%82%AC-7%EA%B0%9C-%EC%84%A4%EC%B9%98%EB%B2%95-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1-%EC%95%B1-%C2%B7-%ED%84%B0%EB%AF%B8%EB%84%90'],['GitHub','https://github.com/Vincentwei1021/video-shotcraft']],
+   cmd:[['설치','npx skills add Vincentwei1021/video-shotcraft']],
+   pr:[['앱 소개 영상','video-shotcraft로 「경제의 달인」 앱을 소개하는 30초 영상을 만들어 줘. 장면은 앱 첫 화면 → 핵심 기능 3개 → 마무리 문구. 학생 얼굴·실명은 넣지 마.']],terms:['code-video','storyboard']},
+  {id:'oga',name:'Open Generative AI — 무료 영상·이미지 스튜디오',k:['read','pr'],chk:'ok',what:'이미지·영상 모델 200개 이상을 한 화면에서 쓰는 데스크톱 앱 입문 가이드예요. 실사 느낌 영상이 필요할 때 참고해요. 모델마다 계정·크레딧 조건이 달라요.',
+   meta:['📍 WORLD 3 · 데스크톱 앱','💰 앱 무료 · 생성은 모델별 조건 확인'],links:[['가이드 (게으른 빌더)','https://lazyowen.com/guides/open-generative-ai']],
+   pr:[['설치 전 점검','Open Generative AI를 설치하기 전에 공식 저장소의 설치본과 첫 실행 방법을 확인해 줘. 공식 저장소·공식 사이트 외의 링크에서는 받지 말고, 비밀번호·API 키는 화면에 출력하지 마. 무료로 쓸 수 있는 범위와 비용이 드는 범위를 나눠서 알려 줘.']],terms:['free-skill-paid-gen','connector']}
+ ]},
+ {id:'game',icon:'🎮',q:'미니게임을 만들고 싶다면',name:'게임 만들기',d:'기획 한 장 → 맛보기판 → 스프라이트·효과·아이템까지 게임 리소스를 만드는 자료예요.',chips:['게임 스튜디오','스프라이트','이펙트 244종','도트 아이템','비교표·체크리스트'],
+  order:['맛보기판(프로토타입) 만들기','캐릭터 스프라이트(🧸 캐릭터 만들기)','동작 세트·아틀라스','효과(이펙트)','아이템·타일','엔진에 넣고 시험'],
+  extra:GAME_EXTRA,
+  items:[
+  {id:'ccgs',name:'Claude-Code-Game-Studios — 클로드 안의 게임 회사',k:['dl','pr'],chk:'ok',what:'만들고 싶은 게임을 말하면 질문 → 한 장 기획서 → 브라우저에서 바로 하는 게임까지 만들어 줘요. 플러그인이 아니라 통째로 받아 쓰는 작업 폴더예요. 파일을 쓰기 전에 물어봐요.',
+   meta:['📍 WORLD 3 · Git, Python 3, 크롬','💰 클로드 코드 사용량'],links:[['GitHub','https://github.com/Donchitos/Claude-Code-Game-Studios'],['설치 정리 (ZUN 블로그)','https://satpuru.tistory.com/m/entry/%ED%81%B4%EB%A1%9C%EB%93%9C%EB%A1%9C-%EC%9D%B4%EA%B2%8C-%EB%90%9C%EB%8B%A4%EA%B3%A0-%EC%9A%94%EC%A6%98-%EA%B9%83%ED%97%88%EB%B8%8C%EC%97%90%EC%84%9C-%EB%9C%A8%EB%8A%94-%ED%81%B4%EB%A1%9C%EB%93%9C-%EC%8A%A4%ED%82%AC-7%EA%B0%9C-%EC%84%A4%EC%B9%98%EB%B2%95-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1-%EC%95%B1-%C2%B7-%ED%84%B0%EB%AF%B8%EB%84%90']],
+   cmd:[['받아서 열기 (꼭 my-game 폴더 맨 위에서 claude 실행)','git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game\ncd my-game\nclaude']],
+   pr:[['경제 미니게임 맛보기','/prototype 장보기 예산 안에서 물건을 골라 담는 경제 교육 미니게임. 화면은 크게, 글자는 적게, 버튼은 손가락으로 누르기 쉽게.']],terms:['prototype','game-engine']},
+  {id:'sprite-gen',name:'sprite-gen',k:['dl','pr'],chk:'ok',what:'기준 그림 1장 → 상태별(대기·걷기·점프…) 생성, 배경 제거, 프레임 추출, 아틀라스 + manifest.json. 영상에서 끊김 없는 반복 구간을 잘라 주고, 미리보기 창에서 고르고 다듬어요.',
+   meta:['📍 WORLD 3 · Python 3.11+','📄 Apache-2.0 · 💰 내 Codex·Grok·Claude 로그인 또는 API 키 (영상은 ffmpeg)','⭐ 우선순위: 매우 높음'],
+   x:[['👍','그림·영상 등 여러 방식으로 만든 원본을 게임용 리소스로 정리'],['⚠️','원본 영상에서 외형이 무너지면 후처리로 되살리기 어려움'],['⚡','형아맨 걷기·달리기 영상 → 게임용 아틀라스']],
+   links:[['GitHub','https://github.com/aldegad/sprite-gen'],['한국어 설명서','https://github.com/aldegad/sprite-gen/blob/main/README.ko.md']],
+   cmd:[['내려받아 설치 (맥·리눅스)','git clone https://github.com/aldegad/sprite-gen.git\ncd sprite-gen\npython3 -m venv .venv && source .venv/bin/activate\npip install -e .\nsprite-gen --help'],['코덱스 스킬로 설치','python3 ~/.codex/skills/.system/skill-installer/scripts/install-skill-from-github.py \\\n  --repo aldegad/sprite-gen --path . --name sprite-gen']],
+   pr:[['대기·걷기·점프 아틀라스','sprite-gen으로 base.png의 형아맨을 대기·걷기·점프 3개 상태 아틀라스로 만들어 줘.\n시작 전에 어떤 생성 경로를 쓰고 비용이 드는지 먼저 알려 줘.\n상태마다 GIF와 접촉 시트로 보여 주고, 내가 고르면 아틀라스와 manifest.json을 만들어 줘.']],terms:['sprite','atlas','loop-anim','free-skill-paid-gen']},
+  {id:'asf',name:'Agent Sprite Forge',k:['dl','pr'],chk:'ok',what:'마스터 그림 승인 → 동작별 영상 → 배경 제거·루프·패키징을 한 번에. Godot·Aseprite·웹 게임용으로 내보내요. 내부 스킬: generate2dsprite, video2dsprite, generate2dmap, generate2dmedia, codeart2d.',
+   meta:['📍 WORLD 3 · 클로드 코드/코덱스/Grok · 영상은 ffmpeg 5.1+','📄 MIT · 💰 OpenAI·Gemini·xAI·BytePlus·fal.ai 키 또는 로그인된 Codex·Grok','⭐ 우선순위: 매우 높음'],
+   x:[['👍','캐릭터·배경·맵·애니메이션·효과까지 전 과정을 한곳에서'],['⚠️','외부 생성 모델 비용, 설정할 것이 많음'],['⚡','원더라이프 전체 캐릭터·배경 리소스']],
+   links:[['GitHub','https://github.com/0x0funky/agent-sprite-forge'],['한국어 설명서','https://github.com/0x0funky/agent-sprite-forge/blob/main/README.ko.md']],
+   cmd:[['클로드 코드 플러그인','claude plugin marketplace add 0x0funky/agent-sprite-forge --sparse .claude-plugin skills\nclaude plugin install agent-sprite-forge@agent-sprite-forge\npython -m pip install "numpy>=1.26" "Pillow>=10.1" "scipy>=1.11"'],['코덱스','git clone https://github.com/0x0funky/agent-sprite-forge.git\ncd agent-sprite-forge\npython -m pip install -r requirements.txt\npython tools/install_skills.py --apply --host codex']],
+   pr:[['1단계 마스터 그림','generate2dsprite 스킬로 hyungaman.png를 기준으로 2D 플랫포머용 마스터 그림을 만들어 줘.\n옆모습, 오른쪽을 보게, 얼굴·망토·HA 로고는 기준 그림과 같게. 후보 3개를 보여 줘.'],['2단계 동작 세트','video2dsprite 스킬로 승인한 형아맨 마스터를 대기·달리기·인사·점프로 만들어 줘.\n48×64 칸, 80ms, Godot와 웹 게임용으로 내보내 줘.\n영상 생성 전에 쓸 경로와 예상 비용을 먼저 알려 주고 내 확인을 받아.']],terms:['sprite-sheet','atlas','game-engine']},
+  {id:'pixelfx',name:'pixelfx — 픽셀 효과 244종',k:['try','dl','pr'],chk:'ok',what:'불꽃·폭발·마법·날씨·보상 등 244가지 효과를 코드로 그리는 라이브러리 + 클로드 코드 스킬. 색 바꾸기·좌우 반전, 웹 캔버스에 바로 넣기, 엔진용 시트 내보내기.',
+   meta:['📍 WORLD 1 갤러리 체험 · WORLD 3 설치 (Node 18+)','📄 MIT · 💰 생성 비용 없음','⭐ 우선순위: 높음'],
+   links:[['🎮 실시간 갤러리','https://patch-gg.github.io/pixelfx/'],['GitHub','https://github.com/patch-gg/pixelfx']],
+   cmd:[['클로드 코드 안에서 플러그인 설치','/plugin marketplace add patch-gg/pixelfx\n/plugin install pixelfx@pixelfx'],['웹 게임에 넣기','npm i github:patch-gg/pixelfx']],
+   pr:[['코인 반짝임 고르기','pixelfx로 코인 획득 반짝임 효과를 5가지 만들어 보여 주고 제일 좋은 2개를 골라 줘.\n색은 금색, 우리 웹게임 Canvas에 붙이는 코드까지 줘.'],['설치 없이 캔버스에서 (WORLD 1)','정답 버튼을 누르면 별 반짝임, 오답이면 작은 흔들림 효과가 나오는 퀴즈를 만들어 줘.\n효과는 이미지 파일 없이 캔버스 코드로 8비트 픽셀 느낌으로 그려 줘.']],terms:['vfx','code-art','plugin']},
+  {id:'pixelbolt',name:'Pixelbolt — JSON 레시피 도트',k:['try','dl','pr'],chk:'ok',what:'색·모양·움직임을 JSON 레시피로 적으면 PNG·GIF·스프라이트 시트로 그려 줘요. 특정 픽셀·프레임만 고칠 수 있어 “색만 바꿨는데 얼굴까지 바뀌는” 문제를 줄여요.',
+   meta:['📍 WORLD 1 플레이그라운드 · WORLD 3 설치 (Node 20+)','📄 MIT · 💰 API 키·네트워크 없이 동작','⭐ 우선순위: 높음(도트형 게임 제작 시)'],
+   links:[['🎮 플레이그라운드','https://skulitom.github.io/Pixelbolt/playground/'],['폭발 생성기','https://skulitom.github.io/Pixelbolt/playground/explosion-generator/'],['GitHub','https://github.com/skulitom/Pixelbolt'],['한국어 설명서','https://github.com/skulitom/Pixelbolt/blob/main/README.ko.md']],
+   cmd:[['클로드 코드에 스킬만','npx -y pixelbolt@latest skill install'],['MCP까지 (플러그인)','claude plugin install pixelbolt --marketplace skulitom/Pixelbolt']],
+   pr:[['아이템 세트','Pixelbolt 픽셀아트 스킬로 32×32 코인·사과·우유 아이템 레시피를 만들어 줘.\n각각 반짝이는 2프레임 애니메이션을 넣고 PNG 스프라이트 시트로 내보내 줘.\n나중에 색만 바꿀 수 있게 팔레트는 따로 정의해 줘.']],terms:['recipe','pixel-art','sprite-sheet']}
+ ]},
+ {id:'app',icon:'📱',q:'교실 앱을 만들고 지키고 싶다면',name:'앱 만들기',d:'스킬·플러그인 고르기, 화면 다듬기, 토큰 아끼기, 출시 전 보안 점검까지.',chips:['플러그인 TOP 20','스킬 찾기','효과 지시문 12','토큰 절약','출시 전 점검'],
+  order:['필요한 스킬·플러그인 고르기','화면 다듬기','토큰 아끼며 만들기','출시 전 보안 점검','레드팀으로 한 번 더'],
+  note:'🛡️ 스킬은 내 파일·터미널·API 키에 접근할 수 있어요. <b>설치 수·출처·별 개수·보안 평가</b>를 보고, 설치는 AI에게 맡기지 말고 직접 하세요.',
+  items:[
+  {id:'top20',name:'클로드 코드 공식 플러그인 TOP 20',k:['dl'],chk:'ok',what:'공식 마켓플레이스 설치 수 순위대로 정리한 설치 명령 모음이에요. 클로드 코드 입력창에 그대로 붙여 넣어요. 처음이면 1~5위부터.',
+   meta:['📍 WORLD 3 · 클로드 코드','💰 플러그인 무료'],links:[['원본 정리 (노션)','https://terrific-basement-bda.notion.site/TOP-20-415dc6789b8a81f180abd28bf799718a']],
+   list:['20개 설치 명령 펼치기',TOP20_HTML],terms:['plugin']},
+  {id:'findskills',name:'find-skills — 스킬 찾아 주는 스킬',k:['read','pr'],chk:'ok',what:'하고 싶은 일을 말하면 skills.sh에서 맞는 스킬을 찾아 설치 수·출처·설치 명령을 보여 줘요. 고르는 기준(설치 1,000회 이상, 공식 계정, 별 개수)과 보안 검수 방법까지 정리돼 있어요.',
+   meta:['📍 WORLD 3 · Node.js 22.20+ (웹/앱 채팅은 찾기까지만)','💰 무료'],links:[['가이드 (노션)','https://zircon-yard-378.notion.site/find-skills-415eaba9e47c8112a080eff8cd099150'],['skills.sh','https://skills.sh']],
+   pr:[['후보 비교 (설치는 직접)','/find-skills 특수학교 수업용 활동지를 만드는 데 쓸 스킬 후보 3개를 설치 수, 출처, 깃허브 별, 보안 평가와 함께 비교해 줘. 설치는 내가 직접 할 테니 하지 마.'],['설치 전 SKILL.md 검수','이 스킬의 SKILL.md와 스크립트를 읽고, 내 파일 삭제·외부 전송·API 키 접근 같은 위험한 동작이 있는지 줄 번호와 함께 알려 줘. 아직 설치하지 마.']],terms:['find-skills','skill-install','oss-license']},
+  {id:'fx12',name:'홈페이지 애니메이션 효과 12가지 + 지시문',k:['read','pr'],chk:'ok',what:'페이드 인·슬라이드 업·스태거·패럴랙스·스크롤 리빌·스티키·호버 리프트·마그네틱 버튼·마퀴·카운트업·타이핑·마스크 리빌. 효과는 2~4개만, 위치와 숫자(0.6초, 40px)를 함께 말하는 게 요령이에요.',
+   meta:['📍 WORLD 1부터 · 휴대폰 가능','💰 무료'],links:[['가이드 (방구석 프로)','https://bangpro.ai.kr/guide/design-06'],['형아맨 용어사전 ✨ 움직임·효과',APP+'#/dict?c=fx']],
+   pr:[['교실 앱에 맞게 3개만','이 페이지에 움직임 효과를 3개만 넣어 줘.\n1) 첫 화면 제목: 0.6초 페이드 인\n2) 카드 목록: 0.08초 간격으로 차례로 나타나기(스태거)\n3) 버튼: 마우스를 올리면 8px 떠오르기, 휴대폰에서는 누를 때 살짝 눌리는 효과\n움직임 줄이기 설정을 켠 사용자에게는 효과를 끄고, 나머지 디자인은 그대로 둬.']],terms:['vfx','transition','stagger','reveal','hover']},
+  {id:'craft',name:'Craft Anything — 화면 따라 만들기 앱',k:['read','pr'],chk:'ok',what:'웹사이트 주소나 내 컴퓨터 프로그램을 넣으면 AI가 화면을 보고 비슷하게 만든 뒤 원하는 대로 바꿔 줘요. 초기 시험 버전이고, 겉모양과 버튼 동작까지만 따라 해요.',
+   meta:['📍 WORLD 3 · 데스크톱 앱 + 클로드 연결','💰 앱 무료 · 연결한 AI 사용량 별도'],links:[['가이드 (무드모드)','https://moodmode.ai/column/craft-anything-copy-app-guide'],['GitHub','https://github.com/storytold/craft-anything']],
+   warn:'개인용·학습용으로만 쓰세요. 다른 회사 서비스를 베껴 공개하거나 팔면 안 돼요. 내가 만들었거나 허락받은 화면으로만 시험해요.',
+   pr:[['내 앱 화면을 다시 꾸미기','https://github.com/storytold/craft-anything 공식 설치 안내를 읽고 설치 순서를 알려 줘. 결제·로그인·비밀번호가 필요하면 멈추고 물어봐.\n설치되면 내가 만든 달인 연구소 페이지로만 시험해서, 버튼 색을 더 크고 진하게 바꾼 버전을 만들어 줘. 기존 파일은 지우지 마.']],terms:['prototype','oss-license']},
+  {id:'rea',name:'REA — 앱이 어떻게 돌아가는지 뜯어보기',k:['dl','pr'],chk:'ok',what:'프로그램 구조를 분석해 어떻게 동작하는지 설명해 주는 도구예요. 내가 만든 오래된 앱을 다시 고칠 때 구조 파악용으로 써요.',
+   meta:['📍 WORLD 3 · Node.js 22.x 이상'],links:[['GitHub','https://github.com/morluto/rea'],['설치 정리 (ZUN 블로그)','https://satpuru.tistory.com/m/entry/%ED%81%B4%EB%A1%9C%EB%93%9C%EB%A1%9C-%EC%9D%B4%EA%B2%8C-%EB%90%9C%EB%8B%A4%EA%B3%A0-%EC%9A%94%EC%A6%98-%EA%B9%83%ED%97%88%EB%B8%8C%EC%97%90%EC%84%9C-%EB%9C%A8%EB%8A%94-%ED%81%B4%EB%A1%9C%EB%93%9C-%EC%8A%A4%ED%82%AC-7%EA%B0%9C-%EC%84%A4%EC%B9%98%EB%B2%95-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1-%EC%95%B1-%C2%B7-%ED%84%B0%EB%AF%B8%EB%84%90']],
+   cmd:[['설치','npx rea-agents setup']],warn:'내가 만든 프로그램에만 쓰세요.',
+   pr:[['내 앱 구조 지도','이 폴더의 앱 구조를 분석해서 화면 → 기능 → 데이터 저장 흐름을 그림처럼 정리해 줘. 학생 정보가 저장되는 곳은 따로 표시해 줘. 코드는 아직 고치지 마.']],terms:['prd','diff']},
+  {id:'tokens',name:'토큰 아끼기 (할리노트 5가지 · Caveman · Code Mode)',k:['read','dl','pr'],chk:'ok',what:'한도가 금방 차는 이유와 줄이는 도구 정리. 남은 토큰 계기판(UsageScope, 맥·유료 1회), 코드 줄이기(Ponytail), 짧게 답하기(Caveman), 도구 설명 줄이기(Cloudflare Code Mode MCP: 약 117만 → 약 1,000토큰).',
+   meta:['📍 WORLD 3','💰 대부분 무료 (UsageScope 1.99달러)'],links:[['할리노트 정리','https://maily.so/halinote/posts/8mo56yg1r9p'],['Ponytail','https://github.com/DietrichGebert/ponytail'],['Caveman','https://github.com/JuliusBrussee/caveman'],['Code Mode 공식 글','https://blog.cloudflare.com/code-mode-mcp/'],['Code Mode 정리 (김스듴)','https://sdk-kim-builds.com/guides/cloudflare-code-mode-mcp/']],
+   cmd:[['Caveman (클로드 코드 안에서)','/plugin marketplace add JuliusBrussee/caveman\n/plugin install caveman@caveman'],['Cloudflare Code Mode MCP 연결 (Cloudflare 사용자)','claude mcp add --transport http cloudflare https://mcp.cloudflare.com/mcp']],
+   pr:[['새 대화로 이어 가기','지금까지 만든 앱의 목적, 완성된 기능, 남은 할 일, 지켜야 할 규칙을 10줄 이내로 요약해 줘. 새 대화 첫 줄에 붙여서 이어 갈게.']],warn:'Code Mode가 줄이는 것은 도구 설명에 드는 토큰이에요. 코드 작성·추론·오류 해결 토큰은 그대로 들어요.',terms:['token','code-mode','context-window']},
+  {id:'audit',name:'보안 감사 스킬 (Cloudflare security-audit)',k:['dl','pr'],chk:'ok',what:'Cloudflare가 MIT로 공개한 보안 점검 스킬. 여러 AI가 구멍을 찾고, 다른 AI가 반박·검증해서 확인된 것만 REPORT.md로 남겨요. 한 번으로 다 찾지 못해 반복 실행을 권해요.',
+   meta:['📍 WORLD 3 · Node.js · 서브에이전트 가능한 코딩 AI','💰 여러 AI를 동시에 써서 사용량이 많이 들어요'],links:[['가이드 (김스듴)','https://sdk-kim-builds.com/guides/vibe-coding-app-security-audit/'],['GitHub','https://github.com/cloudflare/security-audit-skill']],
+   cmd:[['설치','npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit']],
+   pr:[['전체 감사 요청 (분명하게)','이 코드 전체 보안 감사하고 보고서 만들어줘. 학생 개인정보가 저장·전송되는 곳을 가장 먼저 봐 줘.']],warn:'내 코드에만 쓰세요.',terms:['subagent','release-check']},
+  {id:'redteam',name:'배포 전 보안 점검 3가지 + 레드팀',k:['read','pr'],chk:'ok',what:'① 비밀 키 노출(F12 Sources에서 sk-, secret, service_role 검색) ② 가격·권한은 서버에서 다시 확인 ③ AI에게 내 앱을 공격하게 시키기(레드팀). Supabase는 RLS 확인. 한 번이라도 노출된 키는 재발급.',
+   meta:['📍 WORLD 2~3','💰 무료'],links:[['복습 자료 (바이브마피아클럽)','https://vmc.so/res-security-ig']],
+   pr:[['레드팀 (새 대화에서)','너는 이 앱을 공격하려는 사람이야. 내 앱의 코드만 보고 다음을 찾아 위험한 순서대로 알려 줘.\n1) 브라우저에 실린 비밀 키 2) 화면에서 숨기기만 한 관리자 기능 3) 주소의 숫자만 바꾸면 남의 정보가 보이는 곳 4) 서버가 검사하지 않는 입력값\n각 항목마다 파일·줄 번호와 막는 방법을 써 줘. 실제 공격은 하지 마.']],terms:['red-team','secret','security-rules','o-sec-02']},
+  {id:'appstore',name:'앱스토어 제출 전 검사 (app-store-compliance)',k:['dl','pr'],chk:'ok',what:'앱스토어·구글플레이 리젝 사유를 제출 전에 잡아 주는 무료 검사 도구. 앱 폴더를 넣으면 CRITICAL·HIGH·MEDIUM과 파일 위치·고치는 법을 알려 줘요.',
+   meta:['📍 WORLD 3 · 맥/리눅스 터미널, git, bash'],links:[['가이드 (김스듴)','https://sdk-kim-builds.com/guides/app-store-compliance-pre-submit-check/'],['GitHub','https://github.com/mjmirza/app-store-compliance']],
+   cmd:[['한 번 검사 (앱 코드는 바뀌지 않음)','git clone https://github.com/mjmirza/app-store-compliance ~/repositories/app-store-compliance\nbash ~/repositories/app-store-compliance/agent-os/hooks/app-store-compliance-guard.sh "/내/앱/폴더"']],
+   pr:[['결과로 고치기','아래 앱스토어 검사 결과에서 CRITICAL부터 하나씩 고쳐 줘. 각 fix 줄을 따르고, 고친 뒤 같은 검사 명령을 다시 돌려서 확인해 줘.\n<검사 결과 붙여 넣기>']],warn:'코드·설정 파일만 봐요. 데모 계정, 실제 서버, 스크린샷은 직접 확인하세요.',terms:['release-check','hook']}
+ ]},
+ {id:'work',icon:'📄',q:'학교 업무에 쓰고 싶다면',name:'업무 도구',d:'한글 문서, 발표 자료, 원격 조종, 최신 반응 조사처럼 교사 업무를 돕는 자료예요.',chips:['kordoc(hwp)','PPT','PhoneBox','last30days'],
+  items:[
+  {id:'kordoc',name:'kordoc — 한글(hwp·hwpx) 문서 스킬',k:['dl','pr'],chk:'ok',what:'클로드가 공식으로 못 읽는 한글 파일을 읽고(표까지), 개조식 보고서·공문을 hwpx로 쓰고, 옛 hwp를 hwpx로 바꿔요. 구청 공무원이 만든 MIT 무료 도구예요.',
+   meta:['📍 클로드 데스크톱 앱·클로드 코드 (웹 채팅은 안 됨) · Node.js LTS 20+','📄 MIT · 💰 무료'],links:[['가이드 (아무튼PM)','https://pm-anyway-free.vercel.app/kordoc-hwp']],
+   cmd:[['데스크톱 앱에 연결 (터미널, 끝나면 앱 완전 종료 후 재실행)','npx -y kordoc setup'],['클로드 코드 플러그인','/plugin marketplace add chrisryugj/kordoc\n/plugin install kordoc@kordoc']],
+   pr:[['가정통신문 초안','kordoc의 개조식 보고서 서식으로 한글 파일(hwpx)을 만들어 줘. 제목은 <제목>, 내용은 아래 메모를 □·ㅇ 개조식으로.\n숫자와 날짜는 메모 그대로 쓰고 없는 내용은 지어내지 마. 원본 양식은 고치지 말고 복사본에만 써 줘.\n<메모 붙여 넣기>']],warn:'읽은 내용은 클로드에게 전송돼요. 학생 개인정보·대외비 문서는 기관 지침부터 확인하고, 처음엔 공개 문서로 시험하세요. 한컴 DRM 문서는 못 읽어요.',terms:['cli','privacy']},
+  {id:'ppt',name:'발표 자료 10장 (클로드 + Higgsfield 커넥터)',k:['read','pr'],chk:'ok',what:'메모 일곱 줄로 슬라이드 10장과 발표 대본을 받고, 제품 사진은 Higgsfield로 만드는 방법이에요. 커넥터 주소: https://mcp.higgsfield.ai/mcp',
+   meta:['📍 claude.ai·클로드 앱 · 설정 › 커넥터','💰 Higgsfield 계정·크레딧 필요'],links:[['가이드 (아이고, 이게 되네?)','https://aigo-guide.netlify.app/g/dgabwliy6x4']],
+   pr:[['연수 발표 자료','이 메모로 발표 자료 10장을 만들어 줘. 장마다 발표 대본도 써 주고, 글자는 모두 고칠 수 있게 해 줘.\n수치·사례는 내가 준 것만 쓰고 지어내지 마. 학생 사진·실명은 넣지 마.\n<메모 7줄 붙여 넣기>']],terms:['connector','free-skill-paid-gen']},
+  {id:'phonebox',name:'PhoneBox — 안드로이드 폰을 컴퓨터 리모컨으로',k:['read'],chk:'ok',what:'폰 버튼으로 프로그램 열기·화면 잠금·소리 조절, 클로드 코드가 허락을 물으면 폰에서 허용·거부. 같은 와이파이면 바로, 밖에서는 Tailscale로 연결해요. 아이폰은 안 돼요.',
+   meta:['📍 안드로이드 5.0+ · 윈도·맥·리눅스','📄 MIT · 💰 무료'],links:[['정리 (AI ANTENNA)','https://imyoung-man.github.io/AI-ANTENNA/aitip-phonebox/guide.html'],['GitHub','https://github.com/ersinkoc/phonebox']],
+   warn:'설치가 인터넷 스크립트를 바로 실행하는 방식(irm … | iex)이고 앱은 스토어가 아닌 깃허브 APK예요. 학교 컴퓨터에는 정보부장·관리자 허락 후에만 설치하세요.',terms:['hook']},
+  {id:'last30',name:'/last30days — 최근 한 달 “진짜 반응” 모으기',k:['dl','pr'],chk:'ok',what:'최근 30일 동안의 반응·후기를 모아 정리하는 스킬이에요. 새 AI 도구를 수업에 쓸지 판단할 때 써요.',
+   meta:['📍 WORLD 3 · 클로드 코드'],links:[['GitHub','https://github.com/mvanhorn/last30days-skill']],
+   cmd:[['클로드 코드 안에서','/plugin marketplace add mvanhorn/last30days-skill\n/plugin install last30days']],
+   pr:[['도구 평판 조사','/last30days Agent Sprite Forge\n교사·개발자들의 실제 사용 후기와 문제점을 장단점 표로 정리해 줘. 광고성 글은 빼 줘.']],terms:['plugin','model-compare']}
+ ]},
+ {id:'ref',icon:'📚',q:'연수를 준비한다면',name:'연수·참고 자료',d:'다른 교사에게 가르칠 때 참고할 가이드, AI이솦, 고급 사례, 아직 열어 보지 못한 링크까지.',chips:['kimju.zip','AI이솦','Fable 5.2 사례','분류 18','검토 대기'],
+  extra:REF_EXTRA,
+  items:[
+  {id:'kimju',name:'kimju.zip 클로드 가이드',k:['read'],chk:'ok',what:'“어디서부터 시작할까요?” 진입 페이지에서 가이드 5개(챗 입문·코드 데스크톱·코드 시작·연수 실습·바이브코딩 쇼케이스), 목업 84개, 실습 카드 50개로 이어져요. 특수교사 실습 12가지와 2시간 완성 코스가 있어요.',
+   links:[['클로드 가이드','https://kimju.kr/claude/'],['연수 실습 가이드','https://kimju.kr/claude/practice/'],['그림책 동화 영상','https://kimju.kr/dong/']]},
+  {id:'aisof',name:'AI이솦 (EBS 소프트웨어·인공지능 교육)',k:['try','pr'],chk:'ok',what:'AI 역량 진단(5대 역량·3수준), CT 테스트(게임 5개), 여러 AI 비교 실습(ChatGPT·Gemini·Claude·EXAONE·Solar, 하루 40,000토큰, 본인 인증 1회), 바이브코딩 강좌, 학교 클래스 개설.',
+   links:[['현재 수준 알아보기 (교실)',APP+'#/diag'],['AI이솦','https://www.ebsai.co.kr/'],['AI 실습','https://www.ebsai.co.kr/cdng/ai/cdngAiInfoView.do'],['강좌: 나도 해보자! VIBE CODING','https://www.ebsai.co.kr/lrnng/alctcr/alctcrDetailView.do?alctcrSn=59176'],['클래스 신청','https://www.ebsai.co.kr/hmpg/reqst/clsReqstInfoView.do']],
+   pr:[['AI 실습에서 세 AI 비교','(ChatGPT·Gemini·Claude에 각각 같은 문장을 넣어요)\n특수학교 고등학생이 쓸 현장체험학습 안내 페이지를 만들고 싶어. 필요한 화면과 기능을 5줄로 정리해 줘.']],
+   warn:'AI 실습에도 이름·연락처·주소 같은 개인정보를 넣지 마세요. 부적절한 표현을 반복하면 이용이 단계적으로 제한돼요.',terms:['ai-literacy','ct','model-compare','token']},
+  {id:'fable',name:'Claude Fable 5.2 제작 사례 6가지',k:['read'],chk:'ok',what:'3D 슈팅 게임(8시간·API 환산 약 $550), 4K 3D 영화(GPU 10대), 꿈속 뱃놀이, 이스탄불 3D 공간, 얼음 대성당(Fable vs Opus 비교), 3D 세포 학습 자료. 코딩 모델이 Blender·Three.js 코드를 쓰고 프로그램이 실행하는 방식이에요. 제작자 발표 기준이며 독립 검증은 아니에요.',
+   links:[['사례 원본 글','https://satpuru.tistory.com/m/entry/%ED%81%B4%EB%A1%9C%EB%93%9C-Fable-52-%EA%B2%B0%EA%B3%BC%EB%AC%BC-6%EA%B0%9C-%E2%80%94-X%EC%97%90%EC%84%9C-%ED%99%94%EC%A0%9C-%EB%90%9C-3D-%EA%B2%8C%EC%9E%84%C2%B7%EC%98%81%ED%99%94%EC%99%80-%EC%A7%81%EC%A0%91-%ED%95%B4-%EB%B3%B4%EB%8A%94-%EB%A7%81%ED%81%AC'],['꿈속 뱃놀이','https://what-the-water-keeps.vercel.app/'],['사례 GitHub 모음','https://github.com/apimodels/claude-fable-5-2-prompts'],['Fable List','https://fablelist.000ooo.ooo/'],['Fable 게임 모음','https://vibegamer.io/made-with/claude-fable-5-2']]},
+  {id:'notion',name:'톡방 자료 노션 모음 3개 (AI 팁 · 인스타 영상 · 무료 웹도구)',k:['read'],chk:'ng',chkNote:'노션 내용이 불러와지지 않음',what:'AI 실습·활용 팁, 인스타 영상 관련 자료, 무료 웹도구·깃허브 소스를 카드로 모은 노션이에요. 점검할 때 내용이 열리지 않아(공개 설정 또는 로딩 문제) 직접 열어 확인이 필요해요.',
+   links:[['AI 실습·활용 팁','https://far-wedelia-18d.notion.site/41a509aea4fe81dc8accf6d7ec2106d0'],['인스타 영상 자료','https://far-wedelia-18d.notion.site/41a509aea4fe81dc8accf6d7ec2106d0?v=41c509aea4fe81139310000cea58640a'],['무료 웹도구·깃허브','https://far-wedelia-18d.notion.site/41c509aea4fe8114be3ac1b9fc91a333?v=41c509aea4fe81e58546000c8f630be8']]},
+  {id:'tpicks',name:'티픽스(TPICKS) 교사 커뮤니티 글 3개',k:['read'],chk:'ng',chkNote:'게시글이 로딩되지 않음(로그인 필요 추정)',what:'교사를 위한 교실 웹도구·AI 트렌드 사이트의 커뮤니티 글이에요. 점검할 때 “게시글을 불러오고 있습니다”에서 멈춰 내용을 확인하지 못했어요.',
+   links:[['글 1','https://tpicks.kr/community/fe5a89e8430ebf47c7b971246a6884d3d6e9d993'],['글 2','https://tpicks.kr/community/f9315258ffab8c75a988b1e5b0dd369550d1abca'],['글 3','https://tpicks.kr/community/bb10ca8eb4c2ef68d01fcce3a0b7706b5eefdf6a']]},
+  {id:'agentdesk',name:'AI agent desktop (디플래너 노션)',k:['read'],chk:'ng',chkNote:'노션 내용이 불러와지지 않음',what:'AI 에이전트 데스크톱 관련 정리 노션이에요. 점검할 때 빈 화면이라 직접 열어 확인이 필요해요.',links:[['노션 열기','https://dplanner-official.notion.site/AI-agent-desktop-412ab7f058158187ba1addc6c6a64dcc']]},
+  {id:'aimax',name:'AI 직원 양성학교 (AIMAX)',k:['read'],chk:'ng',chkNote:'링크가 없어 확인 불가',what:'내 자료와 업무 방식에 맞춰 AI 직원(콘텐츠·글쓰기·홍보·디자인·고객응대·업무관리)을 만드는 과정 안내 메시지예요. 받은 메시지에 주소가 없어 내용만 기록해 둬요.'},
+  {id:'skills7',name:'요즘 깃허브에서 뜨는 클로드 스킬 7개 (설치법)',k:['read'],chk:'ok',what:'/watch, Claude-Code-Game-Studios, HA-MCP(스마트홈), video-shotcraft, /last30days, Caveman, REA를 데스크톱 앱·터미널 두 가지로 설치하는 글이에요. 교실에 쓸 만한 6개는 위 분야별 카드에 넣었고, HA-MCP는 스마트홈용이라 제외했어요.',
+   links:[['글 열기 (ZUN 블로그)','https://satpuru.tistory.com/m/entry/%ED%81%B4%EB%A1%9C%EB%93%9C%EB%A1%9C-%EC%9D%B4%EA%B2%8C-%EB%90%9C%EB%8B%A4%EA%B3%A0-%EC%9A%94%EC%A6%98-%EA%B9%83%ED%97%88%EB%B8%8C%EC%97%90%EC%84%9C-%EB%9C%A8%EB%8A%94-%ED%81%B4%EB%A1%9C%EB%93%9C-%EC%8A%A4%ED%82%AC-7%EA%B0%9C-%EC%84%A4%EC%B9%98%EB%B2%95-%EB%8D%B0%EC%8A%A4%ED%81%AC%ED%86%B1-%EC%95%B1-%C2%B7-%ED%84%B0%EB%AF%B8%EB%84%90'],['HA-MCP','https://github.com/homeassistant-ai/ha-mcp']]},
+  {id:'yt',name:'오늘코딩: AI 게임 리소스 오픈소스 8가지 (영상 2편)',k:['read'],chk:'ok',what:'게임 만들기·캐릭터 만들기 카드에 넣은 8개 도구의 출처 영상이에요.',links:[['1편','https://www.youtube.com/watch?v=_U5wuMhZXI0'],['2편','https://www.youtube.com/watch?v=ZN019l8wGBg']]}
+ ]}
+];
+const WORDS=[['🧸','캐릭터',['ref-image','char-sheet','style-lock','frame','alpha','rig','pixel-art']],['🎬','영상·소리',['code-video','storyboard','style-preset','tts','sfx']],['🎮','게임',['sprite','sprite-sheet','loop-anim','vfx','prototype','code-art','recipe','atlas','game-engine']],['💬','AI와 말하기',['token','ai-literacy','ct','model-compare']],['🤖','에이전트·도구',['plugin','skill-install','find-skills','cli','subagent','hook','connector','local-gpu','code-mode']],['🛡️','안전·보안',['oss-license','cc-license','free-skill-paid-gen','red-team','release-check']]];
+
+
+const TERMN={"ref-image":"기준 그림","char-sheet":"캐릭터 시트","style-lock":"화풍·외형 고정","frame":"프레임·키 포즈","loop-anim":"반복 동작(루프)","alpha":"투명 배경","sprite-sheet":"스프라이트 시트","rig":"뼈대 애니메이션","skill-install":"스킬 폴더에 받기","pixel-art":"픽셀아트(도트)","cli":"CLI(명령줄 도구)","local-gpu":"내 컴퓨터 GPU로 생성","code-video":"코드로 만드는 영상","storyboard":"콘티(장면 계획)","tts":"음성 합성(TTS)","style-preset":"화풍 프리셋","plugin":"플러그인·마켓플레이스","sfx":"효과음(SFX)","cc-license":"저작물 라이선스(CC0·CC BY)","model-compare":"여러 AI 비교하기","free-skill-paid-gen":"생성 비용 먼저 확인","connector":"커넥터","prototype":"프로토타입(맛보기판)","game-engine":"게임 엔진","sprite":"스프라이트","atlas":"아틀라스","vfx":"게임 효과(이펙트)","code-art":"코드로 그리기","recipe":"레시피(그림 설계도)","find-skills":"스킬 찾기(skills.sh)","oss-license":"오픈소스 라이선스","transition":"부드러운 전환","stagger":"차례로 등장","reveal":"스크롤 리빌","hover":"호버 효과","prd":"기획서(PRD)","diff":"변경 비교(diff)","token":"토큰","code-mode":"코드 모드 MCP","context-window":"컨텍스트 윈도우","subagent":"서브에이전트","release-check":"출시 전 점검","red-team":"레드팀 점검","secret":"환경변수·시크릿","security-rules":"보안 규칙","o-sec-02":"샌드박스","hook":"훅(자동 검사 고리)","privacy":"개인정보 지키기","ai-literacy":"AI 리터러시 5대 역량","ct":"컴퓨팅 사고력"};
+const chips=ids=>ids&&ids.length?`<p class="tchips">📖 용어: ${ids.map(id=>`<a class="tag" href="${APP}#/t/${id}">${esc(TERMN[id]||id)}</a>`).join('')}</p>`:'';
+const KIND={try:['try','바로 체험'],dl:['dl','받아서 설치'],pr:['pr','프롬프트 복사'],hold:['hold','연구용 보류'],read:['try','읽고 따라 하기']};
+const card=t=>`<article class="card" id="r-${t.id}">
+  <div>${t.k.map(k=>`<span class="tag ${KIND[k][0]}">${KIND[k][1]}</span>`).join('')}${t.chk==='ok'?'<span class="tag" title="2026-11-30 접속 확인">✔ 확인</span>':'<span class="tag hold">⚠ 직접 확인 필요</span>'}</div>
+  <h3 style="margin-top:6px">${esc(t.name)}</h3><p>${esc(t.what)}</p>
+  ${t.meta?`<p class="small muted">${t.meta.map(esc).join('<br>')}</p>`:''}
+  ${t.x?`<p class="small">${t.x.map(([a,b])=>`<b>${esc(a)}</b> ${esc(b)}`).join('<br>')}</p>`:''}
+  ${(t.links||[]).map(([n,u],i)=>`<a class="btn${i?'':' main'}" href="${u}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}
+  ${t.cmd&&t.cmd.length?`<details${t.k.includes('hold')?'':' open'}><summary>받아서 설치 — 명령 복사</summary>${t.cmd.map(c=>block(c[0],c[1])).join('')}</details>`:''}
+  ${t.pr&&t.pr.length?`<details open><summary>AI에 붙여 넣을 프롬프트</summary>${t.pr.map(c=>block(c[0],c[1])).join('')}</details>`:''}
+  ${t.list?`<details><summary>${esc(t.list[0])}</summary>${t.list[1]}</details>`:''}
+  ${t.warn?`<div class="warnbox small">⚠ ${esc(t.warn)}</div>`:''}
+  ${chips(t.terms)}
+</article>`;
+
+$('#hub').innerHTML=SECS.map((s,i)=>`<a href="${s.href||'#'+s.id}"${s.href?' target="_top"':''}><span class="n">${s.icon}</span><span><small>${i} · ${esc(s.q)}</small><b>${esc(s.name)}</b>${esc(s.d)}<span class="chips2">${s.chips.map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</span></span></a>`).join('');
+const nRes=SECS.reduce((a,s)=>a+(s.items||[]).length,0),nPr=SECS.reduce((a,s)=>a+(s.items||[]).reduce((b,t)=>b+(t.pr||[]).length+(t.cmd||[]).length,0),0);
+$('#stat').innerHTML=`<span>분야 ${SECS.length-1}개</span><span>자료 ${nRes}개</span><span>복사 블록 ${nPr}개</span><span>새 용어 ${WORDS.reduce((a,g)=>a+g[2].length,0)}개</span><span>2026년 11월 기준</span>`;
+$('#sections').innerHTML=SECS.filter(s=>s.items).map((s,i)=>`<section class="band" id="${s.id}"${i%2?'':' style="background:var(--soft)"'}><div class="wrap">
+  <div class="sechead"><span class="n">${s.icon}</span><div><h2 style="margin:0">${esc(s.name)}</h2><p class="muted" style="margin:0">${esc(s.d)}</p></div></div>
+  ${s.order?`<ol class="order">${s.order.map((o,j)=>`<li><b>${j+1}</b> ${esc(o)}</li>`).join('')}</ol>`:''}
+  ${s.note?`<div class="warnbox small">${s.note}</div>`:''}
+  <div class="grid g2" style="margin-top:12px">${s.items.map(card).join('')}</div>
+  ${s.extra||''}
+  <a class="top" href="#top">↑ 처음으로</a>
+</div></section>`).join('');
+$('#wordGroups').innerHTML=WORDS.map(([ic,n,ids])=>`<div class="card"><h3>${ic} ${esc(n)}</h3><p>${ids.map(id=>`<a class="tag" href="${APP}#/t/${id}">${esc(TERMN[id]||id)}</a>`).join('')}</p></div>`).join('')+`<div class="card"><h3>📖 용어사전 전체</h3><p class="small">분류별로 모아 보려면 용어사전에서 🧸 캐릭터 · 🎬 영상·소리 · 🎮 게임 칩을 눌러요.</p><a class="btn main" href="${APP}#/dict">용어사전 열기</a></div>`;
+$('#srcList').innerHTML=SECS.filter(s=>s.items).flatMap(s=>s.items.map(t=>`<tr><td><a href="${(t.links&&t.links[0]&&t.links[0][1])||'#'}" target="_blank" rel="noopener">${esc(t.name)}</a></td><td>${esc(s.name)}</td><td>${t.chk==='ok'?'<span class="ok">✔ 확인</span>':'<span class="ng">⚠ '+esc(t.chkNote||'직접 확인 필요')+'</span>'}</td></tr>`)).join('');
+/* 체크리스트 */
+const ck=$('#ckList');if(ck){let done={};try{done=JSON.parse(localStorage.getItem('dalin:ck')||'{}')}catch{}
+ const draw=()=>{ck.innerHTML=CK.map((c,i)=>`<label class="card" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" data-ck="${i}" ${done[i]?'checked':''} style="width:22px;height:22px;margin-top:3px"><span><b>${esc(c[0])}</b><br><span class="small">${esc(c[1])}</span></span></label>`).join('');$('#ckCount').textContent=`완료 ${CK.filter((_,i)=>done[i]).length} / ${CK.length}`;$('#ckText').textContent='[신규 기술 검증 체크리스트]\n'+CK.map((c,i)=>`${done[i]?'☑':'☐'} ${c[0]} — ${c[1]}`).join('\n')};
+ ck.addEventListener('change',e=>{const b=e.target.closest('[data-ck]');if(!b)return;done[b.dataset.ck]=b.checked;try{localStorage.setItem('dalin:ck',JSON.stringify(done))}catch{}draw()});draw();}
+}
+</script>
+</body>
+</html>

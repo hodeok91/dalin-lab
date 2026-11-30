@@ -117,12 +117,13 @@ function pageHome() {
   <div class="worlds">${window.TRACKS.map(worldCard).join('')}</div>
   <h2 class="sec">🎒 모험 가방</h2>
   <ul class="bag">
-    <li><a href="#/diag"><span aria-hidden="true">🧭</span><b>1분 진단</b><small>어디서 시작할지 추천</small></a></li>
+    <li><a href="#/diag"><span aria-hidden="true">🧭</span><b>현재 수준 알아보기</b><small>1분 진단 · AI이솦 진단</small></a></li>
     <li><a href="#/dict"><span aria-hidden="true">📖</span><b>용어사전</b><small>모르는 말은 눌러서 체험</small></a></li>
     <li><a href="#/prompt"><span aria-hidden="true">🪄</span><b>프롬프트 공식</b><small>AI에게 거는 주문서</small></a></li>
     <li><a href="#/play?k=html"><span aria-hidden="true">🧪</span><b>코드 놀이터</b><small>진짜 코드를 고쳐 보기</small></a></li>
     <li><a href="#/me"><span aria-hidden="true">🏅</span><b>내 배지</b><small>Lv.${x.lv} · 합격증</small></a></li>
     <li><a href="#/coach"><span aria-hidden="true">🧩</span><b>형아맨 코치</b><small>${ext.on ? '연결됨 ✔' : '실제 화면 도우미'}</small></a></li>
+    <li><a href="tools.html"><span aria-hidden="true">🧰</span><b>도구 창고</b><small>캐릭터·영상·게임·앱 만들기</small></a></li>
   </ul>
   <details class="card why"><summary><b>왜 제미나이로 시작해요?</b></summary>
     <ul><li><b>💸 무료예요</b> — 제미나이·AI 스튜디오·안티그래비티 모두 구글 계정으로 무료로 쓸 수 있어요. (사용량 한도는 있어요)</li>
@@ -134,31 +135,125 @@ function pageHome() {
     : !nq ? [{ t: '모든 월드를 정복했어요! 진짜 바이브 마스터예요 👑', pose: 'clap' }, { t: '내 배지에서 합격증을 인쇄해 보세요.', pose: 'talk_open' }]
     : [{ t: '어서 와요, 모험가님! 저는 바이브코딩 코치 형아맨이에요 ⚡', pose: 'talk_open' },
        { t: '여기서는 코딩을 몰라도 "말"로 앱을 만들어요. 3개의 월드에서 앱을 하나씩 완성하는 모험이에요.', pose: 'point_right' },
-       { t: '무엇부터 할지 모르겠다면 모험 가방의 🧭 1분 진단을 먼저 해 보세요. 휴대폰이라면 WORLD 1부터 바로 시작해도 좋아요!', pose: 'encourage' }];
+       { t: '무엇부터 할지 모르겠다면 모험 가방의 🧭 현재 수준 알아보기를 먼저 해 보세요. 휴대폰이라면 WORLD 1부터 바로 시작해도 좋아요!', pose: 'encourage' }];
   G.talk($('#homeTalk'), lines, { compact: true, endLabel: started && nq ? '이어서 하기 ▶' : !nq ? '내 배지 보기 ▶' : '모험 시작! ▶',
     onEnd: () => { location.hash = started && nq ? '#/q/' + nq.id : !nq ? '#/me' : '#/track/canvas'; } });
 }
 
-/* ---------- 1분 진단 ---------- */
-function pageDiag() {
-  const D = window.DIAG;
-  main.innerHTML = `<div class="crumb"><a href="#/">홈</a> › 1분 진단</div>
-  <h1>🧭 1분 진단</h1><p class="muted">정답은 없어요. 편하게 골라 주세요. 어디서 시작하면 좋을지 형아맨이 추천해 드려요.</p>
-  <form id="diag" class="grid" style="margin-top:16px">${D.map((d, i) => `
-    <fieldset class="card" style="margin:0"><legend><b>${i + 1}. ${esc(d.q)}</b></legend>
-    ${d.o.map(([t, v], j) => `<label class="ck"><input type="radio" name="d${i}" value="${v}" ${j === 0 ? 'required' : ''}> ${esc(t)}</label>`).join('')}</fieldset>`).join('')}
-    <button class="btn big">결과 보기</button></form><div id="diagOut" aria-live="polite"></div>`;
-  $('#diag').onsubmit = (e) => {
-    e.preventDefault();
-    const s = D.reduce((a, _, i) => a + +(new FormData(e.target).get('d' + i) || 0), 0);
-    const [tid, lv, msg] = s <= 3 ? ['canvas', 1, '휴대폰으로 바로 되는 제미나이 캔버스 초급부터 시작해요. 10분이면 첫 페이지가 나와요!']
-      : s <= 6 ? ['canvas', 2, '제미나이 캔버스 중급이 딱 맞아요. 초급은 훑어보고 넘어가도 좋아요.']
-      : s <= 8 ? ['aistudio', 1, '저장되는 업무 앱에 도전할 때예요. 구글 AI 스튜디오 초급부터 가 볼까요?']
-      : ['antigravity', 1, 'AI 일꾼(에이전트)을 부릴 준비가 됐어요. 안티그래비티 초급 + 화면 번역표와 함께!'];
-    const t = window.TRACKS.find(x => x.id === tid);
-    $('#diagOut').innerHTML = `<div class="card" style="margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="assets/hyungaman-face.png" alt="" style="width:90px"><div style="flex:1;min-width:220px"><h2>추천: ${t.icon} ${esc(t.tool)} ${lvBadge(lv)}</h2><p>${esc(msg)}</p><a class="btn" href="#/track/${tid}?lv=${lv}">여기서 시작하기</a></div></div>`;
-    $('#diagOut h2').tabIndex = -1; $('#diagOut h2').focus();
-  };
+/* ---------- 현재 수준 알아보기 (1분 진단 · AI이솦 AI 역량 진단 · AI이솦 CT 테스트) ---------- */
+const AISOF = {
+  dgns: 'https://www.ebsai.co.kr/dgns/test/dgnsIntro.do',
+  ct: 'https://www.ebsai.co.kr/coding/blkCodingCtView.do',
+  my: 'https://www.ebsai.co.kr/mypage/lrn/dgns/myDgnsDetailView.do',
+  ABCDE: [
+    ['A', 'AI 개념 및 원리', '💬 AI와 말하기 · WORLD 1 대화 퀘스트', ['hallucination', 'context-window', 'token', 'model-compare']],
+    ['B', '데이터·수리·알고리즘', '🧪 코드 놀이터 · 🧰 웹의 재료', ['json', 'sheet-db', 'ct', 'o-js-03']],
+    ['C', 'AI 구현 및 설계', 'WORLD 2 업무 앱 · 계획 먼저 시키기', ['plan', 'prd', 'step', 'console']],
+    ['D', '창의적 활용·문제해결', '🪄 프롬프트 공식 · 🧰 도구 창고', ['prompt', 'context', 'example', 'vfx']],
+    ['E', 'AI 윤리·인간중심 사고', '🛡️ 안전·보안 · 각 월드의 3단계', ['privacy', 'injection', 'oss-license', 'free-skill-paid-gen']]],
+  CT: [['자료처리', ['sheet-db', 'json']], ['추론', ['o-talk-12', 'o-devenv-09']], ['추상화', ['prd', 'plan']], ['일반화', ['skill', 'keep']], ['자동화', ['apps-script', 'agent']]],
+  TYPES: ['든든한 리더형', '꾸준한 성장형', '새싹 출발형', '한 걸음 도약형', '실전 연습형', '자신감 앞섬형', '숨은 실력형', '자신감 키움형', '숨은 보석형'],
+};
+const termChips = (ids) => ids.filter(x => TERM[x]).map(x => `<a class="chip" href="#/t/${x}">${esc(TERM[x].ko)}</a>`).join(' ');
+function diagResult(tid, lv, msg, extra = '') {
+  const t = window.TRACKS.find(x => x.id === tid);
+  store.set('level-check', { tid, lv, at: Date.now() });
+  $('#diagOut').innerHTML = `<div class="card" style="margin-top:16px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="assets/hyungaman-face.png" alt="" style="width:90px"><div style="flex:1;min-width:220px"><h2>추천: ${t.icon} ${esc(t.tool)} ${lvBadge(lv)}</h2><p>${esc(msg)}</p><a class="btn" href="#/track/${tid}?lv=${lv}">여기서 시작하기</a></div></div>${extra}</div>`;
+  $('#diagOut h2').tabIndex = -1; $('#diagOut h2').focus();
+}
+function pageDiag(params) {
+  const m = params ? params.get('m') : '';
+  const crumb = (t) => `<div class="crumb"><a href="#/">홈</a> › <a href="#/diag">현재 수준 알아보기</a>${t ? ' › ' + t : ''}</div>`;
+  if (!m) {
+    const last = store.get('level-check', null), lt = last && window.TRACKS.find(x => x.id === last.tid);
+    const C = [
+      ['quick', '⚡', '형아맨 1분 진단', '1분 · 5문항', '컴퓨터·AI 경험, 설치, 영어 화면에 대한 5가지 질문으로 바로 출발 월드를 추천해요.', '처음이라면 여기부터'],
+      ['aisof', '📊', 'AI이솦 AI 역량 진단', '약 20분 · EBS 무료', 'AI 개념·데이터·구현·활용·윤리 5대 역량과 초·중·고급 수준을 진단받고, 결과를 옮겨 적으면 출발점과 보완할 용어를 알려 줘요.', '선생님 연수 기본'],
+      ['ct', '🧩', 'AI이솦 컴퓨팅 사고력 테스트', '게임 5가지 · EBS 무료', '자료처리·추론·추상화·일반화·자동화 게임을 풀고, 낮게 나온 영역을 고르면 먼저 볼 용어와 연습을 알려 줘요.', '생각하는 힘 점검']];
+    main.innerHTML = `${crumb('')}<h1>🧭 현재 수준 알아보기</h1><p class="muted">세 가지 중 하나를 골라요. 여러 개를 해 보면 더 정확해요. 결과는 이 기기에만 저장돼요.</p>
+    ${lt ? `<p class="card" style="margin-top:12px">지난 추천: <b>${lt.icon} ${esc(lt.tool)}</b> ${lvBadge(last.lv)} · <a href="#/track/${last.tid}?lv=${last.lv}">이어서 하기 ▶</a></p>` : ''}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px">${C.map(([id, ic, n, meta, d, tag]) => `
+      <a class="card" href="#/diag?m=${id}" style="margin:0;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px">
+        <span class="small muted">${esc(tag)}</span><span style="font-size:40px" aria-hidden="true">${ic}</span><b style="font-size:1.2em">${esc(n)}</b><span class="small muted">${esc(meta)}</span><span>${esc(d)}</span><span class="btn" style="margin-top:auto;align-self:flex-start">선택하기 ▶</span></a>`).join('')}</div>
+    <p class="muted small" style="margin-top:14px">AI이솦(EBS 소프트웨어·인공지능 교육)은 로그인이 필요해요. 학생 실명·개인정보는 이 페이지 어디에도 적지 않아요.</p>`;
+    return;
+  }
+  if (m === 'quick') {
+    const D = window.DIAG;
+    main.innerHTML = `${crumb('1분 진단')}<h1>⚡ 형아맨 1분 진단</h1><p class="muted">정답은 없어요. 편하게 골라 주세요. 어디서 시작하면 좋을지 형아맨이 추천해 드려요.</p>
+    <form id="diag" class="grid" style="margin-top:16px">${D.map((d, i) => `
+      <fieldset class="card" style="margin:0"><legend><b>${i + 1}. ${esc(d.q)}</b></legend>
+      ${d.o.map(([t, v], j) => `<label class="ck"><input type="radio" name="d${i}" value="${v}" ${j === 0 ? 'required' : ''}> ${esc(t)}</label>`).join('')}</fieldset>`).join('')}
+      <button class="btn big">결과 보기</button></form><div id="diagOut" aria-live="polite"></div>`;
+    $('#diag').onsubmit = (e) => {
+      e.preventDefault();
+      const s = D.reduce((a, _, i) => a + +(new FormData(e.target).get('d' + i) || 0), 0);
+      const r = s <= 3 ? ['canvas', 1, '휴대폰으로 바로 되는 제미나이 캔버스 초급부터 시작해요. 10분이면 첫 페이지가 나와요!']
+        : s <= 6 ? ['canvas', 2, '제미나이 캔버스 중급이 딱 맞아요. 초급은 훑어보고 넘어가도 좋아요.']
+        : s <= 8 ? ['aistudio', 1, '저장되는 업무 앱에 도전할 때예요. 구글 AI 스튜디오 초급부터 가 볼까요?']
+        : ['antigravity', 1, 'AI 일꾼(에이전트)을 부릴 준비가 됐어요. 안티그래비티 초급 + 화면 번역표와 함께!'];
+      diagResult(...r, `<p class="small muted" style="margin-top:10px">더 정확히 알고 싶다면 <a href="#/diag?m=aisof">AI이솦 AI 역량 진단</a>도 해 보세요.</p>`);
+    };
+    return;
+  }
+  if (m === 'aisof') {
+    const sel = (id, opts, def) => `<select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${v === def ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>`;
+    main.innerHTML = `${crumb('AI이솦 AI 역량 진단')}<h1>📊 AI이솦 AI 역량 진단</h1>
+    <ol class="card" style="padding-left:2em"><li><a href="${AISOF.dgns}" target="_blank" rel="noopener">AI이솦 AI 역량 진단 ↗<span class="sr-only"> (새 창)</span></a>에서 로그인하고 진단을 받아요. 선생님은 <b>AI 에듀케이터</b>(자가+역량 진단), 학생은 AI 탐험가(13세 이하)·퓨처 메이커(19세 이하)를 골라요. 약 20분.</li>
+    <li>결과 리포트(<a href="${AISOF.my}" target="_blank" rel="noopener">마이페이지 › 나의 역량 진단 ↗<span class="sr-only"> (새 창)</span></a>)의 수준·강점·보완 역량을 아래에 옮겨요.</li></ol>
+    <form id="ax" class="grid" style="margin-top:16px">
+      <fieldset class="card" style="margin:0"><legend><b>1. 진단 수준</b></legend>
+        <label class="lb" for="axL">역량 진단 결과 수준</label>${sel('axL', [['0', '자가 진단만 (수준 없음)'], ['1', '초급 · 기억·이해'], ['2', '중급 · 적용·분석'], ['3', '고급 · 평가·창작']], '1')}
+        <label class="lb" for="axT">AI 학습 유형 (선택)</label>${sel('axT', [['', '모름 · 건너뛰기'], ...AISOF.TYPES.map(t => [t, t])], '')}</fieldset>
+      <fieldset class="card" style="margin:0"><legend><b>2. 5대 역량 — 강점·보완</b></legend>
+        ${AISOF.ABCDE.map(([k, n]) => `<label class="lb" for="ax${k}">${k} ${esc(n)}</label>${sel('ax' + k, [['1', '강점'], ['0', '보통'], ['-1', '보완 필요']], '0')}`).join('')}</fieldset>
+      <fieldset class="card" style="margin:0"><legend><b>3. 우리 교실 보충 질문</b></legend>
+        <label class="lb" for="axI">프로그램 설치는?</label>${sel('axI', [['0', '설치는 무서워요'], ['1', '안내가 있으면 해요'], ['2', '자주 해요']], '1')}
+        <label class="lb" for="axEng">영어 화면이 나오면?</label>${sel('axEng', [['0', '당황해요'], ['1', '번역하면서 해요'], ['2', '괜찮아요']], '1')}</fieldset>
+      <button class="btn big">결과 보기</button></form><div id="diagOut" aria-live="polite"></div>`;
+    $('#ax').onsubmit = (e) => {
+      e.preventDefault();
+      const v = (id) => $('#' + id).value, L = +v('axL'), T = v('axT'), I = +v('axI'), E = +v('axEng'), s = {};
+      AISOF.ABCDE.forEach(([k]) => s[k] = +v('ax' + k));
+      const notes = []; let w, l;
+      if (L === 0) { w = 'canvas'; l = 1; notes.push('역량 진단 수준이 없어서 WORLD 1 초급부터 시작해요. 1분 진단도 함께 해 보세요.'); }
+      else if (L === 1) { w = 'canvas'; l = (s.C > 0 || s.D > 0) ? 2 : 1; }
+      else if (L === 2) { if (s.C > 0 || s.B > 0) { w = 'aistudio'; l = 1; } else { w = 'canvas'; l = 3; } }
+      else { w = 'aistudio'; l = 2; if (I >= 1 && E >= 1 && s.C >= 0) { w = 'antigravity'; l = 1; } }
+      if (['숨은 실력형', '숨은 보석형', '자신감 키움형'].includes(T) && L > 0) notes.push(`‘${T}’은 생각보다 실력이 높게 나온 유형이에요. 쉽게 느껴지면 한 단계 위로 넘어가도 좋아요.`);
+      if (T === '자신감 앞섬형') notes.push('‘자신감 앞섬형’은 매 퀘스트 끝에 “점검시키기”로 AI 결과를 확인하는 습관부터 들여요.');
+      if (T === '새싹 출발형' && w !== 'canvas') { w = 'canvas'; l = 1; notes.push('‘새싹 출발형’이라 WORLD 1 초급부터 차근차근 가요.'); }
+      if (s.E < 0 && (w === 'antigravity' || (w === 'aistudio' && l >= 2))) { w = 'aistudio'; l = 1; notes.push('E 윤리 역량이 보완 필요로 나와, 학교 데이터를 저장하기 전에 🛡️ 안전 용어부터 봐요.'); }
+      if (w === 'antigravity' && (I === 0 || E === 0)) { w = 'aistudio'; l = Math.max(l, 2); notes.push('설치나 영어 화면이 아직 부담돼서 WORLD 2에서 더 다져요.'); }
+      const weak = AISOF.ABCDE.filter(([k]) => s[k] < 0);
+      const tname = window.TRACKS.find(x => x.id === w).tool;
+      diagResult(w, l, `AI이솦 ${['자가 진단', '초급', '중급', '고급'][L]} 결과를 반영한 출발점이에요.`,
+        `${notes.map(n => `<p class="small">• ${esc(n)}</p>`).join('')}
+        ${weak.length ? `<h3 style="margin-top:12px">보완 역량 처방</h3>${weak.map(([k, n, room, ids]) => `<p><b>${k} ${esc(n)}</b> → ${esc(room)}<br>${termChips(ids)}</p>`).join('')}` : '<p class="small">보완 역량이 없어요. 추천 월드의 퀘스트를 바로 시작해요.</p>'}
+        <p class="small muted">월드 하나를 정복하면 AI이솦 레벨업·수료 진단으로 성장을 확인해요. (추천 규칙은 달인 연구소 기준이에요.)</p>`);
+    };
+    return;
+  }
+  if (m === 'ct') {
+    main.innerHTML = `${crumb('AI이솦 컴퓨팅 사고력 테스트')}<h1>🧩 AI이솦 컴퓨팅 사고력 테스트</h1>
+    <ol class="card" style="padding-left:2em"><li><a href="${AISOF.ct}" target="_blank" rel="noopener">AI이솦 CT 테스트 ↗<span class="sr-only"> (새 창)</span></a>에서 로그인하고 5가지 게임형 테스트를 제한 시간 안에 풀어요.</li><li>영역마다 나온 결과를 아래에 골라요.</li></ol>
+    <form id="ctf" class="grid" style="margin-top:16px">${AISOF.CT.map(([n], i) => `
+      <fieldset class="card" style="margin:0"><legend><b>${i + 1}. ${esc(n)}</b></legend>
+      ${[['2', '잘했어요'], ['1', '보통이에요'], ['0', '어려웠어요']].map(([v, t], j) => `<label class="ck"><input type="radio" name="c${i}" value="${v}" ${j === 0 ? 'required' : ''}${v === '1' ? ' checked' : ''}> ${t}</label>`).join('')}</fieldset>`).join('')}
+      <button class="btn big">결과 보기</button></form><div id="diagOut" aria-live="polite"></div>`;
+    $('#ctf').onsubmit = (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target), sc = AISOF.CT.map((_, i) => +f.get('c' + i)), sum = sc.reduce((a, b) => a + b, 0);
+      const low = AISOF.CT.filter((_, i) => sc[i] === 0);
+      const r = sum <= 3 ? ['canvas', 1, '생각을 나누는 연습부터! 제미나이 캔버스 초급에서 “한 번에 하나씩” 말하는 법을 익혀요.']
+        : sum <= 6 ? ['canvas', 2, '기본 사고력은 충분해요. 캔버스 중급에서 고치고 다듬는 연습을 해요.']
+        : sum <= 8 ? ['aistudio', 1, '규칙과 순서를 잘 잡아요. 데이터를 저장하는 AI 스튜디오 업무 앱에 도전해요.']
+        : ['aistudio', 2, '사고력이 탄탄해요. AI 스튜디오 중급에서 시트 연결까지 가 봐요. 설치가 괜찮다면 안티그래비티도 좋아요.'];
+      diagResult(...r, low.length ? `<h3 style="margin-top:12px">어려웠던 영역 먼저 채우기</h3>${low.map(([n, ids]) => `<p><b>${esc(n)}</b> → ${termChips(ids)}</p>`).join('')}` : '<p class="small">어려웠던 영역이 없어요. 바로 퀘스트를 시작해요!</p>');
+    };
+    return;
+  }
+  notFound();
 }
 
 /* ---------- 퀘스트(월드 고르기) ---------- */
@@ -532,7 +627,7 @@ function route(keep) {
   stopSpeak();
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'); const params = new URLSearchParams(qs || '');
   const [seg, arg] = path.split('/');
-  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: pageDiag, quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe };
+  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe };
   (R[seg || ''] || notFound)();
   drawHud();
   const navKey = { track: 'quests', q: 'quests', diag: 'home', t: 'dict', play: 'dict', anti: 'quests', coach: 'home' }[seg] || seg || 'home';
