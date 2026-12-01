@@ -198,11 +198,13 @@ kbd { display: inline-block; padding: 0 6px; border: 1px solid rgba(255,255,255,
 .side-bar .btn.sm, .btn.sm { min-height: 36px; padding: 4px 12px; font-size: 15px; }
 .side-card { border: 2px solid #ffd54a !important; }
 .side-card details summary { cursor: pointer; }
-.steps-pick { list-style: decimal; }
-.steps-pick .step-b { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 6px 10px; border-radius: 8px; cursor: pointer; line-height: 1.5; }
+.steps-pick { list-style: none; padding-left: 0; }
+.steps-pick .step-i { display: flex; gap: 10px; align-items: flex-start; padding: 6px 10px; border-radius: 8px; cursor: pointer; line-height: 1.5; }
+.steps-pick .step-b { flex: none; width: 30px; height: 30px; min-height: 30px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.5); background: transparent; color: inherit; font-size: 14px; cursor: pointer; }
 .steps-pick .step-b:focus-visible { outline: 3px solid #ffd54a; }
-.steps-pick .step-b.now { background: rgba(255,213,74,.22); box-shadow: inset 4px 0 0 #ffd54a; font-weight: 700; }
-.steps-pick .step-b.done { opacity: .6; text-decoration: line-through; }
+.steps-pick .step-i.now { background: rgba(255,213,74,.22); box-shadow: inset 4px 0 0 #ffd54a; font-weight: 700; }
+.steps-pick .step-i.now .step-b { background: #ffd54a; color: #16204a; border-color: #ffd54a; }
+.steps-pick .step-i.done > span { opacity: .6; text-decoration: line-through; }
 .chap { margin-top: 10px; }
 .world.w-diag { text-decoration: none; }
 body.side-on .notebook { position: sticky; top: 4px; z-index: 2; }
@@ -227,3 +229,31 @@ body.side-on .notebook { position: sticky; top: 4px; z-index: 2; }
 .cl-pr pre.copybox { margin: 0; white-space: pre-wrap; word-break: keep-all; font: inherit; font-size: 15px; line-height: 1.55; }
 .cl-faq { margin: 6px 0 0; } .cl-faq summary { cursor: pointer; }
 @media print { .rpg-hud, .rpg-menu, #rpgDlg, .cl-toc, .cl-files, .win-bar { display: none !important; } .cl-pr pre { border: 1px solid #999; } }
+/* 클리어 카드도 새 화풍 */
+.clear { text-align: center; } .clear h2 { text-align: center; } .clear .mini-por { display: block; margin: 0 auto 6px; width: 150px !important; height: 150px !important; }
+.cert .mini-por { display: block; margin: 0 auto; width: 180px !important; height: 180px !important; }
+
+/* 쉬운 말 링크와 팝업 */
+a.tlink { color: inherit; text-decoration: underline dotted 2px; text-decoration-color: #ffd54a; text-underline-offset: 3px; cursor: help; }
+a.tlink:hover, a.tlink:focus-visible { background: rgba(255,213,74,.2); border-radius: 4px; }
+.tpop { max-width: min(560px, 92vw); padding: 0; border: 3px solid #ffd54a; border-radius: 18px; background: #14205e; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.tpop::backdrop { background: rgba(6,10,30,.6); }
+.tpop-in { padding: 22px 24px; }
+.tpop-k { margin: 0 0 4px; color: #ffd54a; font-size: 14px; font-weight: 700; }
+.tpop h2 { margin: 0; font-family: 'Jua', sans-serif; font-weight: 400; font-size: 28px; color: #fff; }
+.tpop-en { margin: 2px 0 10px; opacity: .7; font-size: 14px; }
+.tpop-easy { font-size: 18px; line-height: 1.6; margin: 0 0 10px; }
+.tpop-like { font-size: 16px; opacity: .9; margin: 0 0 10px; }
+.tpop-say { background: rgba(255,255,255,.08); border-left: 4px solid #ffd54a; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+.tpop-say p { margin: 4px 0 8px; font-size: 15px; }
+.tpop-row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.clear h2, main.rpg-win .clear h2 { display: block !important; width: 100%; text-align: center !important; justify-content: center; }
+/* 용어 팝업(예전 크림색 창) → 새 남색 창 */
+.rpg #dlg { background: #14205e; color: #fff; border: 3px solid #ffd54a; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.rpg #dlg::backdrop { background: rgba(6,10,30,.6); }
+.rpg #dlg h2 { color: #ffd54a; font-family: Jua, sans-serif; font-weight: 400; }
+.rpg #dlg .muted { color: #c9d2f2 !important; }
+.rpg #dlg .box.easy { background: rgba(255,255,255,.1); color: #fff; border: 0; }
+.rpg #dlg .box.good { background: rgba(255,213,74,.1); color: #fff; border: 1px solid rgba(255,213,74,.5); border-left: 5px solid #ffd54a; }
+.rpg #dlg .demo { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.25); color: #fff; }
+.rpg #dlg .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }

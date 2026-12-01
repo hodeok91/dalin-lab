@@ -110,7 +110,7 @@ const stars = (t) => t.levels.map(L => levelDone(t, L.lv) ? '★' : '☆').join(
 function drawHud() {
   const x = xpNow(); window.RPG?.hud(x);
   const h = $('#hud'); if (!h) return;
-  h.innerHTML = `<img src="assets/hyungaman-face.png" alt=""><span class="hud-t"><b>Lv.${x.lv}</b> <span class="hud-n">${esc(x.title)}</span><span class="hud-bar" aria-hidden="true"><i style="width:${x.pct}%"></i></span></span><span class="sr-only">, 경험치 ${x.into} / ${x.need}. 내 배지 보기</span>`;
+  h.innerHTML = `<img src="assets/rpg/face.png" alt=""><span class="hud-t"><b>Lv.${x.lv}</b> <span class="hud-n">${esc(x.title)}</span><span class="hud-bar" aria-hidden="true"><i style="width:${x.pct}%"></i></span></span><span class="sr-only">, 경험치 ${x.into} / ${x.need}. 내 배지 보기</span>`;
 }
 const sfxBtn = $('#sfxBtn');
 const drawSfx = () => { if (!sfxBtn) return; const on = G.sfxOn(); sfxBtn.setAttribute('aria-pressed', String(on)); sfxBtn.querySelector('[aria-hidden]').textContent = on ? '🔊' : '🔇'; };
@@ -186,7 +186,7 @@ const termChips = (ids) => ids.filter(x => TERM[x]).map(x => `<a class="chip" hr
 function diagResult(tid, lv, msg, extra = '') {
   const t = window.TRACKS.find(x => x.id === tid);
   store.set('level-check', { tid, lv, at: Date.now() });
-  $('#diagOut').innerHTML = `<div class="card" style="margin-top:16px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="assets/hyungaman-face.png" alt="" style="width:90px"><div style="flex:1;min-width:220px"><h2>추천: ${t.icon} ${esc(t.tool)} ${lvBadge(lv)}</h2><p>${esc(msg)}</p><a class="btn" href="#/track/${tid}?lv=${lv}">여기서 시작하기</a></div></div>${extra}</div>`;
+  $('#diagOut').innerHTML = `<div class="card" style="margin-top:16px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="assets/rpg/face.png" alt="" style="width:90px"><div style="flex:1;min-width:220px"><h2>추천: ${t.icon} ${esc(t.tool)} ${lvBadge(lv)}</h2><p>${esc(msg)}</p><a class="btn" href="#/track/${tid}?lv=${lv}">여기서 시작하기</a></div></div>${extra}</div>`;
   $('#diagOut h2').tabIndex = -1; $('#diagOut h2').focus();
 }
 function pageDiag(params) {
@@ -258,7 +258,7 @@ function pageDiag(params) {
       diagResult(w, l, `AI이솦 ${['자가 진단', '초급', '중급', '고급'][L]} 결과를 반영한 출발점이에요.`,
         `${notes.map(n => `<p class="small">• ${esc(n)}</p>`).join('')}
         ${weak.length ? `<h3 style="margin-top:12px">보완 역량 처방</h3>${weak.map(([k, n, room, ids]) => `<p><b>${k} ${esc(n)}</b> → ${esc(room)}<br>${termChips(ids)}</p>`).join('')}` : '<p class="small">보완 역량이 없어요. 추천 월드의 퀘스트를 바로 시작해요.</p>'}
-        <p class="small muted">월드 하나를 정복하면 AI이솦 레벨업·수료 진단으로 성장을 확인해요. (추천 규칙은 달인 연구소 기준이에요.)</p>`);
+        <p class="small muted">월드 하나를 정복하면 AI이솦 레벨업·수료 진단으로 성장을 확인해요.</p>`);
     };
     return;
   }
@@ -412,7 +412,7 @@ function pageQuest(id) {
   ${sideBar}
   <div id="qTalk"></div>
   <details class="card notebook"${sideOn ? ' open' : ''}><summary><b>📜 퀘스트 수첩</b> <span class="muted small">— 할 일 한눈에 보기</span></summary>
-    <ol class="steps steps-pick">${q.do.map((s, i) => `<li><button type="button" class="step-b${i ? '' : ' now'}" aria-pressed="${i ? 'false' : 'true'}">${esc(s)}</button></li>`).join('')}</ol><p class="small muted" style="margin:6px 0 0">하고 있는 줄을 누르면 표시돼요. 끝난 줄을 누르면 다음 줄로 넘어가요.</p>
+    <ol class="steps steps-pick">${q.do.map((s, i) => `<li class="step-i${i ? '' : ' now'}"><button type="button" class="step-b" aria-pressed="${i ? 'false' : 'true'}" aria-label="${i + 1}번 줄을 지금 하는 중으로 표시">${i ? '○' : '▶'}</button><span>${esc(s)}</span></li>`).join('')}</ol><p class="small muted" style="margin:6px 0 0">하고 있는 줄을 누르면 표시돼요. 끝난 줄을 누르면 다음 줄로 넘어가요.</p>
     ${q.hint ? `<p class="hint" style="margin-top:12px">💡 ${esc(q.hint)}</p>` : ''}</details>
   ${q.pdf ? '<p style="margin-top:12px"><a class="btn ghost" href="assets/practice-fieldtrip.pdf" download>📄 연습용 계획서 PDF 내려받기</a> <span class="small muted">가상의 학생·연락처만 들어 있어요</span></p>' : ''}
   ${q.copy ? `<section class="card scroll-item"><h2 class="sec" style="margin-top:0">🪄 막히면 이 주문을 복사해요</h2><div class="copybox">${esc(q.copy)}</div><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-copy="${esc(q.copy)}">📋 복사하기</button><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a></div></section>` : ''}
@@ -429,12 +429,14 @@ function pageQuest(id) {
   const npc = G.talk($('#qTalk'), lines, { endLabel: 'MISSION으로 ▼', onEnd: () => { const m = $('.mission'); m.classList.add('glow'); m.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); const f = m.querySelector('a.btn, input, textarea, button'); if (f) f.focus({ preventScroll: true }); } });
   if (!wasDone) G.banner('QUEST START', `STAGE ${sno} · ${q.title}`, `CH.${worldNo(t)} ${t.tool}`, 'start', 2000);
 
-  $$('.step-b').forEach((b, i, all) => b.onclick = () => {
-    const was = b.classList.contains('now');
-    all.forEach(x => { x.classList.remove('now'); x.setAttribute('aria-pressed', 'false'); });
-    if (was) { b.classList.add('done'); const n = all[i + 1]; if (n) { n.classList.add('now'); n.setAttribute('aria-pressed', 'true'); } }
-    else { b.classList.add('now'); b.setAttribute('aria-pressed', 'true'); b.classList.remove('done'); }
-  });
+  const items = $$('.step-i');
+  const mark = (li, st) => { li.classList.toggle('now', st === 'now'); li.classList.toggle('done', st === 'done'); const b = li.querySelector('.step-b'); b.setAttribute('aria-pressed', String(st === 'now')); b.textContent = st === 'now' ? '▶' : st === 'done' ? '✔' : '○'; };
+  items.forEach((li, i) => li.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return;
+    const was = li.classList.contains('now');
+    items.forEach(x => x.classList.contains('now') && mark(x, x.classList.contains('done') ? 'done' : ''));
+    if (was) { mark(li, 'done'); if (items[i + 1]) mark(items[i + 1], 'now'); } else mark(li, 'now');
+  }));
   if ($('#goLive')) $('#goLive').addEventListener('click', () => window.postMessage({ source: 'hgm-page', type: 'setCur', id: q.id }, location.origin));
   const res = $('#res');
   const success = () => {
@@ -569,13 +571,14 @@ function termDialog(id) {
   $('#dlgBody').innerHTML = `<div class="row">${lvBadge(t.level)}<span class="muted small">${window.CATS[t.cat][1]}</span></div><h2 id="dlgTitle" style="font-size:24px;margin:6px 0">${esc(t.ko)} <span class="muted small">${esc(t.en || '')}</span></h2>
     <div class="box easy" style="margin-top:6px"><p style="margin:0">${esc(t.easy)}</p></div>${t.like ? `<p style="margin-top:10px">🧸 ${esc(t.like)}</p>` : ''}
     ${demo ? '<div class="demo"><h3 style="font-size:16px">🧪 눌러 보세요</h3><div id="dlgDemo"></div></div>' : ''}
-    ${t.say ? `<div class="box good"><b>✅ 이렇게 말해요</b><p style="margin:4px 0 0">${esc(t.say)}</p></div>` : ''}
-    <div class="row" style="margin-top:12px"><a class="btn" href="#/t/${t.id}" id="dlgMore">💻 코드로 더 해 보기</a><button type="button" class="btn ghost" id="dlgClose">닫기</button></div>`;
+    ${t.say ? `<div class="box good"><b>✅ 이렇게 말해요</b><p style="margin:4px 0 8px">${esc(t.say)}</p><button type="button" class="btn ghost sm" data-copy="${esc(t.say)}">📋 복사하기</button></div>` : ''}
+    <div class="row" style="margin-top:12px"><a class="btn" href="#/t/${t.id}" id="dlgMore">${t.demo ? '💻 코드로 더 해 보기' : '자세히 보기 →'}</a><button type="button" class="btn ghost" id="dlgClose">닫기</button></div>`;
   if (demo) demo($('#dlgDemo'));
   $('#dlgClose').onclick = () => d.close(); $('#dlgMore').onclick = () => d.close();
   d.showModal();
 }
 
+window.termDialog = (id) => { if (!TERM[id]) return false; termDialog(id); return true; };
 /* ---------- 체험(데모) — 실제로 눌러 보며 바뀌는 모습 확인 ---------- */
 const stage = (html, ctrl = '', code = '') => `<div class="demo-stage">${html}</div>${ctrl ? `<div class="demo-ctrl">${ctrl}</div>` : ''}${code ? `<div class="demo-code" aria-live="polite">${code}</div>` : ''}`;
 const range = (id, label, min, max, val, unit = 'px') => `<label for="${id}">${label}</label><input type="range" id="${id}" min="${min}" max="${max}" value="${val}"><output for="${id}" id="${id}o">${val}${unit}</output>`;
@@ -662,7 +665,7 @@ function pagePrompt() {
 function pageAnti() {
   main.innerHTML = `<div class="crumb"><a href="#/track/antigravity">🤖 안티그래비티</a> › 화면 번역표</div>
   <h1>🔤 안티그래비티 화면 번역표</h1>
-  <p class="muted">안티그래비티는 화면이 영어예요. 이 표를 옆에 띄워 두고 따라 하세요. 메뉴 이름은 업데이트로 바뀔 수 있어요. (2026년 11월, 구글 공식 시작 안내 기준)</p>
+  <p class="muted">안티그래비티는 화면이 영어예요. 이 표를 옆에 띄워 두고 따라 하세요. 메뉴 이름은 업데이트로 바뀔 수 있어요.</p>
   <label class="lb" for="aq">찾기</label><input type="search" id="aq" placeholder="예: Proceed, 계획">
   <table class="tr" style="margin-top:12px"><caption class="sr-only">영어 화면 이름과 뜻</caption><thead><tr><th scope="col">화면에 보이는 말</th><th scope="col">우리말 뜻</th><th scope="col">어디서·언제</th></tr></thead><tbody id="ab"></tbody></table>
   <p class="hint" style="margin-top:14px">💡 모르는 영어가 나오면 그 부분을 캡처해서 제미나이에게 "이 화면 버튼들을 우리말로 설명해줘"라고 물어보세요.</p>`;

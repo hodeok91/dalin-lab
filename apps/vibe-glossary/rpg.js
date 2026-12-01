@@ -126,6 +126,86 @@ function fold(f) {
   document.documentElement.classList.toggle('dlg-folded', f);
 }
 /* lines: [{ t, pose, who }] — HGM.talk와 같은 모양으로 돌려줘요 */
+
+/* ---------- 어려운 말 → 쉬운 말 팝업 ---------- */
+const TALIAS = {
+  '바이브코딩': 'vibe', '프롬프트 인젝션': 'injection', '프롬프트': 'prompt', '할루시네이션': 'hallucination', '컨텍스트 윈도우': 'context-window',
+  'API 키': 'api-key', '비밀 키': 'api-key', 'API': 'api', '환경변수': 'secret', '시크릿': 'secret', 'service_role': 'secret', '.env': 'secret',
+  'JSON': 'json', '앱스 스크립트': 'apps-script', 'Apps Script': 'apps-script', '콘솔': 'console', '배포': 'deploy', '브라우저 저장': 'localstorage',
+  'localStorage': 'localstorage', '접근성': 'a11y', '코딩 에이전트': 'agent', '에이전트': 'agent', '터미널': 'terminal', '깃허브': 'github',
+  '커밋': 'git', 'git': 'git', '회귀 오류': 'regression', 'MCP': 'mcp', '서브에이전트': 'subagent', '스킬': 'skill', '플러그인': 'plugin', 'CLI': 'cli',
+  '커넥터': 'connector', '접근 제어': 'auth', '인증': 'auth', '권한': 'auth', '보안 규칙': 'security-rules', '기획서': 'prd', 'PRD': 'prd',
+  '레드팀': 'red-team', '출시 전 체크리스트': 'release-check', 'OWASP': 'owasp', 'RLS': 'rls', '해시': 'hash', 'bcrypt': 'hash', '평문': 'hash',
+  '초상권': 'portrait', 'EXIF': 'exif', '위치정보': 'exif', '가명': 'pseudonym', '개인정보': 'privacy', '수파베이스': 'db-rules', '파이어베이스': 'db-rules',
+  'Supabase': 'db-rules', 'Firebase': 'db-rules', '반응형': 'responsive', '미리보기': 'preview', 'HTML': 'html', 'CSS': 'css', '자바스크립트': 'js',
+  'DOM': 'o-js-09', '하드코딩': 'o-js-14', '서버리스': 'o-backend-09', '백엔드': 'o-backend-02', '프론트엔드': 'o-backend-02', '서버': 'o-backend-03',
+  '데이터베이스': 'o-db-02', '입력값': 'o-secset-09', 'XSS': 'o-secset-10', '.gitignore': 'o-git-14', '샌드박스': 'o-sec-02', 'npm': 'o-devenv-07',
+  'Node.js': 'o-devenv-06', '디버깅': 'o-devenv-09', '브랜치': 'o-git-03', 'RAG': 'o-aiorig-07', '멀티모달': 'o-aiorig-06', '로컬호스트': 'o-backend-06',
+  '/plan': 'plan', 'AI 스튜디오': 'aistudio', '구글 시트': 'sheet-db', '공유 링크': 'share-link', '명도 대비': 'contrast', '스프라이트 시트': 'sprite-sheet',
+  '스프라이트': 'sprite', '픽셀아트': 'pixel-art', '게임 엔진': 'game-engine', '오픈소스': 'oss-license', '라이선스': 'oss-license', '음성 합성': 'tts', 'TTS': 'tts',
+};
+const allTerms = () => (window.TERMS || []).concat(window.TERMS_MORE || []);
+let TMAP = null, TRE = null;
+function termIndex() {
+  if (TMAP) return !!TRE;
+  const T = allTerms(); TMAP = Object.fromEntries(T.map(t => [t.id, t]));
+  const keys = Object.keys(TALIAS).filter(k => TMAP[TALIAS[k]]).sort((a, b) => b.length - a.length);
+  if (keys.length) TRE = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|'), 'g');
+  return !!TRE;
+}
+const NO_LINK = 'a, button, h1, h2, h3, pre, code, kbd, textarea, input, select, option, label, summary, .copybox, .prompt, .chip, .tag, .ic, .mini-por, .rpg-box, .rpg-hud, .rpg-menu, .win-bar, .stage, .bld-n, .w-name, .w-no, .cl-toc, .sh-list, .sh-tabs, nav, [contenteditable], dialog';
+function linkTerms(root) {
+  if (!root || !termIndex()) return;
+  const seen = new Set([...root.querySelectorAll('a.tlink')].map(a => a.dataset.term));
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
+    const p = n.parentElement; if (!p || p.closest(NO_LINK)) return NodeFilter.FILTER_REJECT;
+    TRE.lastIndex = 0; return TRE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    const v = n.nodeValue; let out = '', last = 0, hit = false; TRE.lastIndex = 0; let m;
+    while ((m = TRE.exec(v))) {
+      const id = TALIAS[m[0]], pre = v[m.index - 1] || '', post = v[m.index + m[0].length] || '';
+      if (seen.has(id) || /[A-Za-z0-9_]/.test(m[0][0]) && /[A-Za-z0-9_]/.test(pre) || /[A-Za-z0-9_]$/.test(m[0]) && /[A-Za-z0-9_]/.test(post)) continue;
+      seen.add(id); hit = true;
+      out += esc(v.slice(last, m.index)) + `<a class="tlink" href="${TLINK(id)}" data-term="${id}">${esc(m[0])}</a>`; last = m.index + m[0].length;
+    }
+    if (!hit) continue;
+    const span = document.createElement('span'); span.innerHTML = out + esc(v.slice(last)); n.replaceWith(...span.childNodes);
+  }
+}
+const TLINK = (id) => (document.getElementById('main') ? '#/t/' : 'index.html#/t/') + id;
+function termPop(id) {
+  termIndex(); const t = TMAP[id]; if (!t) return false;
+  let d = document.getElementById('tpop');
+  if (!d) { d = document.createElement('dialog'); d.id = 'tpop'; d.className = 'tpop'; d.setAttribute('aria-labelledby', 'tpopH'); document.body.appendChild(d);
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); }
+  const lv = (window.LEVELS || {})[t.level];
+  d.innerHTML = `<div class="tpop-in"><p class="tpop-k">📖 쉬운 말 풀이${lv ? ` · ${lv[1]}` : ''}</p><h2 id="tpopH">${esc(t.ko)}</h2>${t.en ? `<p class="tpop-en">${esc(t.en)}</p>` : ''}
+    <p class="tpop-easy">${esc(t.easy || '')}</p>${t.like ? `<p class="tpop-like">💡 ${esc(t.like)}</p>` : ''}
+    ${t.say ? `<div class="tpop-say"><b>AI에게 이렇게 말해요</b><p>${esc(t.say)}</p><button type="button" class="btn ghost sm" id="tpopCopy">📋 복사하기</button></div>` : ''}
+    <div class="tpop-row"><a class="btn sm" href="${TLINK(id)}" id="tpopMore">자세히 보기 →</a><button type="button" class="btn ghost sm" id="tpopX">닫기</button></div></div>`;
+  d.querySelector('#tpopX').onclick = () => d.close();
+  d.querySelector('#tpopMore').onclick = () => d.close();
+  const c = d.querySelector('#tpopCopy'); if (c) c.onclick = () => { navigator.clipboard?.writeText(t.say).then(() => { c.textContent = '✅ 복사했어요'; }, () => {}); };
+  d.showModal(); d.querySelector('#tpopX').focus();
+  return true;
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href*="#/t/"]'); if (!a || a.id === 'tpopMore' || a.classList.contains('term-card') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const id = decodeURIComponent((a.getAttribute('href').split('#/t/')[1] || '').split(/[?#]/)[0]);
+  if (id && (window.termDialog ? window.termDialog(id) : termPop(id))) e.preventDefault();
+});
+/* Enter로도 대화를 넘겨요 (입력칸·다른 버튼에 있을 때는 그대로) */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const d = document.getElementById('rpgDlg'), next = document.getElementById('rpgNext');
+  if (!d || d.hidden || !next || document.documentElement.classList.contains('dlg-folded') || document.documentElement.classList.contains('dlg-off')) return;
+  if (document.querySelector('dialog[open]')) return;
+  const t = e.target;
+  if (t && t !== document.body && t !== next && (t.closest('input, textarea, select, [contenteditable], summary') || (t.closest('a, button') && !t.closest('.rpg-box')))) return;
+  if (t === next) return;
+  e.preventDefault(); next.click();
+});
 function talk(root, lines, opt = {}) {
   mount();
   if (root) root.innerHTML = '';
@@ -146,7 +226,8 @@ function talk(root, lines, opt = {}) {
     clearInterval(timer);
     timer = setInterval(() => { n += 2; txt.textContent = L.t.slice(0, n); if (n >= L.t.length) done(); }, 28);
   };
-  const end = () => { if (!ended) { ended = true; opt.onEnd && opt.onEnd(); } else if (opt.onEnd) opt.onEnd(); };
+  // 마지막 줄: 다음 할 일이 있으면 하고, 없으면 대화창을 접어요 (버튼이 반응 없는 일 없게)
+  const end = () => { ended = true; if (opt.onEnd) opt.onEnd(); else fold(true); };
   next.onclick = () => {
     if (typing) return done();
     window.HGM?.sfx?.('button');
@@ -160,7 +241,6 @@ function talk(root, lines, opt = {}) {
     txt.innerHTML = `<span class="rpg-list">${lines.map(l => esc(l.t)).join('<br>')}</span>`;
     draw(whoOf(lines[i]), lines[i].pose, false); cnt.textContent = ''; all.hidden = true;
     next.textContent = opt.endLabel || '알겠어요 ✔';
-    if (!ended) { ended = true; opt.onEnd && opt.onEnd(); }
   };
   show();
   return {
@@ -187,6 +267,7 @@ function repaint(root) {
     const face = /face/.test(img.src), r = img.getBoundingClientRect();
     const w = img.getAttribute('width') || Math.round(r.width) || 84, h = img.getAttribute('height') || Math.round(r.height) || w;
     const sp = document.createElement('span'); sp.className = 'mini-por' + (face ? ' face' : '');
+    if (!face) { const nm = (img.src.match(/npc\/([\w-]+)\./) || [])[1] || (/hyungaman\.png/.test(img.src) ? 'cheer' : 'idle'); const [c, r] = poseOf('hyungaman', nm === 'still' ? 'idle' : nm); sp.style.backgroundPosition = `${c * 100 / 3}% ${r * 100}%`; }
     sp.style.width = w + 'px'; sp.style.height = (face ? w : h) + 'px';
     sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', img.alt || '형아맨');
     if (!img.alt) sp.setAttribute('aria-hidden', 'true');
@@ -253,6 +334,7 @@ function scene(seg, main) {
   if (!dlg.hidden) document.documentElement.classList.remove('dlg-off');
   delete main.dataset.talked;
   iconize(main);
+  if (!/^(t|dict)$/.test(seg)) linkTerms(main);
   fit();
 }
 
@@ -277,7 +359,7 @@ function shopUI() {
   let cur = null;
   const pick = (t, focus) => {
     $$('.sh-list li[data-id]', ui).forEach(li => { const on = li.dataset.id === t.id; li.classList.toggle('on', on); li.firstElementChild.setAttribute('aria-selected', String(on)); });
-    det.innerHTML = card(t); iconize(det); det.scrollTop = 0;
+    det.innerHTML = card(t); iconize(det); linkTerms(det); det.scrollTop = 0;
     if (focus) det.focus({ preventScroll: true });
     history.replaceState(null, '', '#r-' + t.id);
   };
@@ -329,5 +411,7 @@ if (window.HGM) {
   };
 }
 
-window.RPG = { mount, hud, scene, village, talk, page, pageLab, fold, fit, shopUI, iconize };
+const _main = document.getElementById('main');
+if (_main) new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { repaint(n.matches?.('img') ? n.parentElement : n); } }).observe(_main, { childList: true, subtree: true });
+window.RPG = { linkTerms, termPop, mount, hud, scene, village, talk, page, pageLab, fold, fit, shopUI, iconize };
 })();
