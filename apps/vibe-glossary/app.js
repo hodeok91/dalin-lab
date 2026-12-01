@@ -80,7 +80,32 @@ const allLevelClears = () => window.TRACKS.reduce((a, t) => a + t.levels.filter(
 const xpNow = () => G.xpInfo(QUESTS.filter(q => isDone(q.id)).length, allLevelClears());
 const nextQuest = (t) => (t ? t.levels.flatMap(L => L.quests) : QUESTS).find(q => !isDone(q.id));
 const stageNo = (q) => { const L = q.track.levels.find(x => x.lv === q.lv); return `${q.lv}-${L.quests.indexOf(q) + 1}`; };
-const worldNo = (t) => window.TRACKS.indexOf(t) + 1;
+const worldNo = (t) => { const i = window.TRACKS.indexOf(t); return i < 2 ? i : i + 1; };
+const CH_DIAG = 2;
+/* 옆에 띄우기: 도구는 화면 오른쪽 반 창으로, 교실은 왼쪽 반으로 */
+function sideOpen(url) {
+  const W = screen.availWidth || 1280, H = screen.availHeight || 800, half = Math.round(W / 2);
+  const w = window.open(url, 'hgmTool', `popup=yes,left=${(screen.availLeft || 0) + half},top=${screen.availTop || 0},width=${half},height=${H}`);
+  try { if (window.opener == null) { window.moveTo(screen.availLeft || 0, screen.availTop || 0); window.resizeTo(half, H); } } catch {}
+  store.set('side-on', 1); document.body.classList.add('side-on');
+  return w;
+}
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-side]'); if (!a || DEV.mobile) return;
+  e.preventDefault(); const w = sideOpen(a.dataset.side || a.href);
+  if (!w) location.href = a.dataset.side || a.href;
+  const tip = document.getElementById('sideTip'); if (tip) tip.hidden = false;
+  a.dispatchEvent(new CustomEvent('side-opened', { bubbles: true }));
+});
+const SNAP = '교실 창은 <kbd>윈도우 키</kbd> + <kbd>←</kbd>로 왼쪽 반에 붙여요 (맥: 초록 버튼 → 화면 왼쪽 타일)';
+function sideCard(t) {
+  if (t.id === 'antigravity') return `<div class="card side-card"><b>🪟 옆에 띄워서 해요</b><p class="small" style="margin:4px 0 0">안티그래비티를 실행해 <kbd>윈도우 키</kbd> + <kbd>→</kbd>로 오른쪽 반에 두고, ${SNAP}. 영어 버튼은 <a href="#/anti">화면 번역표</a>를 보면 돼요.</p></div>`;
+  if (DEV.mobile) return `<div class="card side-card"><b>📱 휴대폰은 앱을 오가며 해요</b><p class="small" style="margin:4px 0 0">여기서 할 일을 읽고 → ${esc(t.tool)} 앱에서 따라 한 뒤 → 돌아와 확인해요. 주문서는 [📋 복사하기]로 옮겨요.</p></div>`;
+  return `<div class="card side-card"><b>🪟 옆에 띄워서 해요</b>
+    <div class="row" style="margin-top:6px"><a class="btn" href="${esc(t.url)}" data-side="${esc(t.url)}" target="_blank" rel="noopener">오른쪽에 ${esc(t.tool)} 띄우기 ↗</a></div>
+    <p class="small" style="margin:6px 0 0">${SNAP}. 왼쪽에서 읽고, 오른쪽에서 따라 해요.</p>
+    ${t.kind ? '' : `<details class="small" style="margin-top:6px"><summary>더 편하게: 형아맨 코치 확장 (선택)</summary>${coachCard('track')}</details>`}</div>`;
+}
 const stars = (t) => t.levels.map(L => levelDone(t, L.lv) ? '★' : '☆').join('');
 function drawHud() {
   const x = xpNow(); window.RPG?.hud(x);
@@ -97,11 +122,11 @@ try { if (window.top !== window) document.documentElement.classList.add('framed'
 function worldCard(t) {
   const pct = trackPct(t), n = worldNo(t);
   return `<a class="world w-${t.id}" href="#/track/${t.id}">
-    <span class="w-no">WORLD ${n}</span><span class="w-ic" aria-hidden="true">${t.icon}</span>
+    <span class="w-no">CH.${n}</span><span class="w-ic" aria-hidden="true">${t.icon}</span>
     <span class="w-name">${esc(t.tool)}</span>
     <span class="w-app">🏁 완성할 앱: ${esc(t.app)}</span>
-    <span class="w-dev">${t.id === 'antigravity' ? '💻 PC 전용 · 설치 2개' : '📱 휴대폰 · 💻 PC'}</span>
-    <span class="w-stars" aria-label="단계 별 ${t.levels.filter(L => levelDone(t, L.lv)).length}개 / 3개">${stars(t)}</span>
+    <span class="w-dev">${t.id === 'antigravity' ? '💻 PC 전용 · 설치 2개' : t.device === 'PC 권장' ? '💻 PC 권장' : '📱 휴대폰 · 💻 PC'}</span>
+    <span class="w-stars" aria-label="단계 별 ${t.levels.filter(L => levelDone(t, L.lv)).length}개 / ${t.levels.length}개">${stars(t)}</span>
     <span class="w-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
     <span class="w-go">${pct === 100 ? '👑 정복 완료' : pct ? `이어서 하기 ▶ <small>${pct}%</small>` : '입장하기 ▶'}</span></a>`;
 }
@@ -132,11 +157,11 @@ function pageHome() {
     <li><b>🇰🇷 한국어로 말해요</b> — "우리 반 발표 순서 뽑기 앱 만들어줘"처럼 평소 말투로 부탁하면 돼요.</li></ul></details>`;
   const lines = started && nq
     ? [{ t: `다시 왔군요, 모험가님! 지금은 Lv.${x.lv} ${x.title}예요.`, pose: 'clap' },
-       { t: `다음 스테이지는 WORLD ${worldNo(nq.track)}의 ${stageNo(nq)} «${nq.title}»이에요. 바로 이어서 가 볼까요?`, pose: 'point_right' }]
+       { t: `다음 스테이지는 CH.${worldNo(nq.track)}의 ${stageNo(nq)} «${nq.title}»이에요. 바로 이어서 가 볼까요?`, pose: 'point_right' }]
     : !nq ? [{ t: '모든 월드를 정복했어요! 진짜 바이브 마스터예요 👑', pose: 'clap' }, { t: '내 배지에서 합격증을 인쇄해 보세요.', pose: 'talk_open' }]
     : [{ t: '어서 와요, 모험가님! 저는 바이브코딩 코치 형아맨이에요 ⚡', pose: 'talk_open' },
-       { t: '여기서는 코딩을 몰라도 "말"로 앱을 만들어요. 3개의 월드에서 앱을 하나씩 완성하는 모험이에요.', pose: 'point_right' },
-       { t: '무엇부터 할지 모르겠다면 모험 가방의 🧭 현재 수준 알아보기를 먼저 해 보세요. 휴대폰이라면 WORLD 1부터 바로 시작해도 좋아요!', pose: 'encourage' }];
+       { t: '여기서는 코딩을 몰라도 "말"로 앱을 만들어요. 튜토리얼 → 준비사항 → 수준 체크 → 실습 → 보안 점검, 챕터 순서대로 차근차근 가요.', pose: 'point_right' },
+       { t: '무엇부터 할지 모르겠다면 모험 가방의 🧭 현재 수준 알아보기를 먼저 해 보세요. 처음이라면 모험 게시판의 CH.0 튜토리얼부터 시작해요!', pose: 'encourage' }];
   const endLabel = started && nq ? '이어서 하기 ▶' : !nq ? '내 배지 보기 ▶' : '모험 시작! ▶';
   const onEnd = () => { location.hash = started && nq ? '#/q/' + nq.id : !nq ? '#/me' : '#/track/canvas'; };
   if (window.RPG) { lines[lines.length - 1].t = lines[lines.length - 1].t.replace('모험 가방의 🧭 현재 수준 알아보기', '🗼 직업의 탑에서 현재 수준 알아보기'); return window.RPG.village(main, lines, endLabel, onEnd); }
@@ -149,9 +174,9 @@ const AISOF = {
   ct: 'https://www.ebsai.co.kr/coding/blkCodingCtView.do',
   my: 'https://www.ebsai.co.kr/mypage/lrn/dgns/myDgnsDetailView.do',
   ABCDE: [
-    ['A', 'AI 개념 및 원리', '💬 AI와 말하기 · WORLD 1 대화 퀘스트', ['hallucination', 'context-window', 'token', 'model-compare']],
+    ['A', 'AI 개념 및 원리', '💬 AI와 말하기 · CH.3 대화 퀘스트', ['hallucination', 'context-window', 'token', 'model-compare']],
     ['B', '데이터·수리·알고리즘', '🧪 코드 놀이터 · 🧰 웹의 재료', ['json', 'sheet-db', 'ct', 'o-js-03']],
-    ['C', 'AI 구현 및 설계', 'WORLD 2 업무 앱 · 계획 먼저 시키기', ['plan', 'prd', 'step', 'console']],
+    ['C', 'AI 구현 및 설계', 'CH.4 업무 앱 · 계획 먼저 시키기', ['plan', 'prd', 'step', 'console']],
     ['D', '창의적 활용·문제해결', '🪄 프롬프트 공식 · 🧰 도구 창고', ['prompt', 'context', 'example', 'vfx']],
     ['E', 'AI 윤리·인간중심 사고', '🛡️ 안전·보안 · 각 월드의 3단계', ['privacy', 'injection', 'oss-license', 'free-skill-paid-gen']]],
   CT: [['자료처리', ['sheet-db', 'json']], ['추론', ['o-talk-12', 'o-devenv-09']], ['추상화', ['prd', 'plan']], ['일반화', ['skill', 'keep']], ['자동화', ['apps-script', 'agent']]],
@@ -219,15 +244,15 @@ function pageDiag(params) {
       const v = (id) => $('#' + id).value, L = +v('axL'), T = v('axT'), I = +v('axI'), E = +v('axEng'), s = {};
       AISOF.ABCDE.forEach(([k]) => s[k] = +v('ax' + k));
       const notes = []; let w, l;
-      if (L === 0) { w = 'canvas'; l = 1; notes.push('역량 진단 수준이 없어서 WORLD 1 초급부터 시작해요. 1분 진단도 함께 해 보세요.'); }
+      if (L === 0) { w = 'canvas'; l = 1; notes.push('역량 진단 수준이 없어서 CH.3 초급부터 시작해요. 1분 진단도 함께 해 보세요.'); }
       else if (L === 1) { w = 'canvas'; l = (s.C > 0 || s.D > 0) ? 2 : 1; }
       else if (L === 2) { if (s.C > 0 || s.B > 0) { w = 'aistudio'; l = 1; } else { w = 'canvas'; l = 3; } }
       else { w = 'aistudio'; l = 2; if (I >= 1 && E >= 1 && s.C >= 0) { w = 'antigravity'; l = 1; } }
       if (['숨은 실력형', '숨은 보석형', '자신감 키움형'].includes(T) && L > 0) notes.push(`‘${T}’은 생각보다 실력이 높게 나온 유형이에요. 쉽게 느껴지면 한 단계 위로 넘어가도 좋아요.`);
       if (T === '자신감 앞섬형') notes.push('‘자신감 앞섬형’은 매 퀘스트 끝에 “점검시키기”로 AI 결과를 확인하는 습관부터 들여요.');
-      if (T === '새싹 출발형' && w !== 'canvas') { w = 'canvas'; l = 1; notes.push('‘새싹 출발형’이라 WORLD 1 초급부터 차근차근 가요.'); }
+      if (T === '새싹 출발형' && w !== 'canvas') { w = 'canvas'; l = 1; notes.push('‘새싹 출발형’이라 CH.3 초급부터 차근차근 가요.'); }
       if (s.E < 0 && (w === 'antigravity' || (w === 'aistudio' && l >= 2))) { w = 'aistudio'; l = 1; notes.push('E 윤리 역량이 보완 필요로 나와, 학교 데이터를 저장하기 전에 🛡️ 안전 용어부터 봐요.'); }
-      if (w === 'antigravity' && (I === 0 || E === 0)) { w = 'aistudio'; l = Math.max(l, 2); notes.push('설치나 영어 화면이 아직 부담돼서 WORLD 2에서 더 다져요.'); }
+      if (w === 'antigravity' && (I === 0 || E === 0)) { w = 'aistudio'; l = Math.max(l, 2); notes.push('설치나 영어 화면이 아직 부담돼서 CH.4에서 더 다져요.'); }
       const weak = AISOF.ABCDE.filter(([k]) => s[k] < 0);
       const tname = window.TRACKS.find(x => x.id === w).tool;
       diagResult(w, l, `AI이솦 ${['자가 진단', '초급', '중급', '고급'][L]} 결과를 반영한 출발점이에요.`,
@@ -261,9 +286,18 @@ function pageDiag(params) {
 
 /* ---------- 퀘스트(월드 고르기) ---------- */
 function pageQuests() {
-  main.innerHTML = `<h1>⚔️ 월드 고르기</h1><p class="muted">도구 하나가 월드 하나예요. 월드마다 초급·중급·고급 구역을 지나 앱 하나를 완성해요. 기록은 이 기기에만 저장돼요 (로그인 없음).</p>
-  <div class="worlds" style="margin-top:14px">${window.TRACKS.map(worldCard).join('')}</div>
-  ${window.TRACKS.map(t => `<h2 class="sec">WORLD ${worldNo(t)} · ${t.icon} ${esc(t.tool)}</h2>${zones(t)}`).join('')}`;
+  const T = window.TRACKS, by = (k) => T.filter(t => (t.kind || 'world') === k);
+  const diagLast = store.get('level-check', null);
+  const diagCard = `<a class="world w-diag" href="#/diag"><span class="w-no">CH.${CH_DIAG}</span><span class="w-ic" aria-hidden="true">🗼</span>
+    <span class="w-name">나의 수준 체크</span><span class="w-app">🏁 내게 맞는 실습 출발점 찾기</span><span class="w-dev">📱 휴대폰 · 💻 PC · 1분</span>
+    <span class="w-stars">${diagLast ? '★' : '☆'}</span><span class="w-bar" aria-hidden="true"><i style="width:${diagLast ? 100 : 0}%"></i></span>
+    <span class="w-go">${diagLast ? '✅ 진단 완료 · 다시 하기 ▶' : '진단하기 ▶'}</span></a>`;
+  const part = (n, title, desc, cards) => `<section class="chap"><h2 class="sec"><span class="kicker">PART ${n}</span> ${title}</h2><p class="small muted" style="margin:-4px 0 10px">${desc}</p><div class="worlds">${cards}</div></section>`;
+  main.innerHTML = `<h1>📜 모험 게시판 — 챕터 순서대로</h1><p class="muted">튜토리얼 → 준비사항 → 나의 수준 체크 → 실습(앱 만들기) → 보안 점검 순서로 차근차근 배워요. 실습은 <b>교실을 왼쪽, 도구를 오른쪽</b>에 띄워 놓고 해요. 기록은 이 기기에만 저장돼요 (로그인 없음).</p>
+  ${part(1, '시작하기', '교실 사용법과 옆에 띄우기, 실습 전 준비물, 내 수준 확인', by('intro').map(worldCard).join('') + diagCard)}
+  ${part(2, '실습 — 앱 만들기', '도구 하나가 챕터 하나예요. 처음이면 CH.3, 경험자는 진단 결과대로 시작해요.', by('world').map(worldCard).join(''))}
+  ${part(3, '보안 점검과 출시', '만든 앱을 공개하기 전에 꼭 거치는 마지막 챕터예요.', by('final').map(worldCard).join(''))}
+  ${T.map(t => `<h2 class="sec">CH.${worldNo(t)} · ${t.icon} ${esc(t.tool)}</h2>${zones(t)}`).join('')}`;
 }
 function zones(t, hl = 'h3') {
   const nq = nextQuest(t);
@@ -291,21 +325,20 @@ function antiSetup() {
 function pageTrack(id, params) {
   const t = window.TRACKS.find(x => x.id === id); if (!t) return notFound();
   const lv = +params.get('lv') || 0, nq = nextQuest(t), pct = trackPct(t);
-  main.innerHTML = `<div class="crumb"><a href="#/">월드맵</a> › WORLD ${worldNo(t)}</div>
-  <section class="world-head w-${t.id}"><span class="w-no">WORLD ${worldNo(t)}</span>
+  main.innerHTML = `<div class="crumb"><a href="#/">월드맵</a> › CH.${worldNo(t)}</div>
+  <section class="world-head w-${t.id}"><span class="w-no">CH.${worldNo(t)}</span>
     <h1><span aria-hidden="true">${t.icon}</span> ${esc(t.tool)}</h1>
     <p>🏁 완성할 앱: <b>${esc(t.app)}</b> · ${esc(t.device)}</p>
     <div class="w-bar" role="img" aria-label="월드 진행 ${pct}%"><i style="width:${pct}%"></i></div>
     <div class="row" style="margin-top:10px"><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a>${id === 'antigravity' ? '<a class="btn ghost" href="#/anti">🔤 화면 번역표</a>' : ''}</div></section>
   <div id="wTalk"></div>
-  ${id === 'antigravity' ? antiSetup() : coachCard('track')}
+  ${id === 'antigravity' ? antiSetup() + sideCard(t) : sideCard(t)}
   ${zones(t, 'h2')}`;
   const lines = [{ t: t.why, pose: 'talk_open' },
     id === 'antigravity' ? { t: '이 월드는 PC에서만 할 수 있어요. 아래 준비물 2개를 먼저 설치해 주세요!', pose: 'point_right' }
       : DEV.mobile ? { t: '휴대폰이면 여기서 퀘스트를 읽고, 제미나이 앱에서 따라 한 다음 돌아와 확인하면 돼요.', pose: 'point_right' }
-      : ext.on ? { t: '형아맨 코치가 연결돼 있어요! 실제 화면에서 하면 제가 옆에서 버튼을 짚어 주고 알아서 확인할게요.', pose: 'clap' }
-      : { t: 'PC라면 «형아맨 코치»를 설치해 보세요. 제미나이 화면 위에 제가 나타나서 도와줄 수 있어요.', pose: 'point_right' },
-    nq ? { t: `다음 스테이지는 ${stageNo(nq)} «${nq.title}»이에요. 출발!`, pose: 'encourage' } : { t: '이 월드는 모두 정복했어요! 다른 월드에도 도전해 볼까요?', pose: 'clap' }];
+      : { t: `PC라면 [오른쪽에 ${t.tool} 띄우기]를 누르고, 이 교실은 윈도우 키 + ←로 왼쪽 반에 붙여요. 왼쪽에서 읽고 오른쪽에서 따라 해요!`, pose: 'point_right' },
+    nq ? { t: `다음 스테이지는 ${stageNo(nq)} «${nq.title}»이에요. 출발!`, pose: 'encourage' } : { t: '이 챕터를 모두 끝냈어요! 다음 챕터로 가 볼까요?', pose: 'clap' }];
   G.talk($('#wTalk'), lines, { compact: true, endLabel: nq ? `${stageNo(nq)} 시작 ▶` : '월드맵으로 ▶', onEnd: () => { location.hash = nq ? '#/q/' + nq.id : '#/'; } });
   if (lv) { const el = $(`#lv-${id}-${lv}`); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50); }
 }
@@ -323,7 +356,7 @@ function pageQuest(id) {
   const prev = QUESTS[idx - 1], next = QUESTS[idx + 1];
   const c = q.check, sno = stageNo(q), wasDone = isDone(q.id);
   let checkHtml = '';
-  if (c.type === 'open') checkHtml = `<p>버튼을 눌러 새 창에서 열고, 열린 것을 확인한 뒤 돌아와 주세요.</p><div class="row"><a class="btn" id="openBtn" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.label)} ↗<span class="sr-only"> (새 창)</span></a></div>
+  if (c.type === 'open') checkHtml = `<p>버튼을 눌러 새 창에서 열고, 열린 것을 확인한 뒤 돌아와 주세요.</p><div class="row"><a class="btn" id="openBtn" href="${esc(c.url)}"${c.side ? ` data-side="${esc(c.url)}"` : ''} target="_blank" rel="noopener">${esc(c.label)} ↗<span class="sr-only"> (새 창)</span></a></div>
       <label class="ck" id="openConfirm" hidden><input type="checkbox" id="openOk"> ${esc(c.after || '열었어요! 로그인된 화면이 보여요')}</label>`;
   if (c.type === 'see') checkHtml = `<label class="ck"><input type="checkbox" id="seeOk"> ${esc(c.q)}</label>`;
   if (c.type === 'check') checkHtml = c.items.map((x, i) => `<label class="ck"><input type="checkbox" class="ckItem" id="ck${i}"> ${esc(x)}</label>`).join('');
@@ -332,16 +365,18 @@ function pageQuest(id) {
   if (c.type === 'link') checkHtml = `<label class="lb" for="lIn">복사한 공유 링크를 붙여 넣어 주세요</label><input type="text" id="lIn" inputmode="url" placeholder="${esc(c.example)}"><button class="btn" id="linkBtn" type="button" style="margin-top:8px">링크 확인</button>`;
   if (c.type === 'quiz') checkHtml = c.qs.map((x, i) => `<fieldset class="card" style="margin:0 0 8px"><legend><b>${i + 1}. ${esc(x.q)}</b></legend>${x.o.map((o, j) => `<label class="ck"><input type="radio" name="qz${i}" value="${j}"> ${esc(o)}</label>`).join('')}</fieldset>`).join('') + '<button class="btn" id="quizBtn" type="button">정답 확인</button>';
 
-  const autoNote = t.id === 'antigravity'
-    ? '<p class="hint">🖥️ 형아맨 데스크톱 도우미를 켜 두면 안티그래비티 화면 위에서 이 퀘스트를 안내하고 자동으로 확인해요. 도우미가 없으면 아래에서 직접 확인해요.</p>'
-    : ext.on && q.auto ? `<p class="hint ok">🧩 형아맨 코치 연결됨 — <b>${esc(t.tool)}</b> 화면에서 하면 제가 버튼을 짚어 주고 <b>자동으로 완료</b>해 줄게요. 아래는 직접 확인하는 방법이에요.</p><div class="row" style="margin-bottom:10px"><a class="btn" id="goLive" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)}에서 바로 하기 ↗<span class="sr-only"> (새 창)</span></a></div>`
-    : DEV.canExt && q.auto ? coachCard('quest') : '';
+  const sideOn = !DEV.mobile && store.get('side-on', 0);
+  const autoNote = ext.on && q.auto && !t.kind ? `<p class="hint ok">🧩 형아맨 코치 확장도 연결돼 있어요 — ${esc(t.tool)} 화면에서 하면 자동으로 완료돼요. 아래는 직접 확인하는 방법이에요.</p>` : '';
+  const sideBar = c.side ? '' : t.id === 'antigravity'
+    ? `<div class="side-bar"><span>🪟 안티그래비티는 오른쪽 반(<kbd>윈도우 키</kbd>+<kbd>→</kbd>), 교실은 왼쪽 반</span><a class="btn ghost sm" href="#/anti">🔤 번역표</a></div>`
+    : DEV.mobile ? '' : `<div class="side-bar"><span>🪟 ${sideOn ? '도구 창을 닫았다면 다시 띄워요' : '도구를 오른쪽에 띄우고, 교실은 <kbd>윈도우 키</kbd>+<kbd>←</kbd>'}</span><a class="btn sm" href="${esc(t.url)}" data-side="${esc(t.url)}" target="_blank" rel="noopener">오른쪽에 ${esc(t.tool)} 띄우기 ↗</a></div>`;
 
-  main.innerHTML = `<div class="crumb"><a href="#/">월드맵</a> › <a href="#/track/${t.id}">WORLD ${worldNo(t)} ${t.icon} ${esc(t.tool)}</a> › STAGE ${sno}</div>
+  main.innerHTML = `<div class="crumb"><a href="#/">월드맵</a> › <a href="#/track/${t.id}">CH.${worldNo(t)} ${t.icon} ${esc(t.tool)}</a> › STAGE ${sno}</div>
   <header class="stage-head"><span class="kicker">STAGE ${sno} · ${lvBadge(q.lv)} ${wasDone ? '<span class="zone-clear">CLEAR ★</span>' : ''}</span><h1>${esc(q.title)}</h1><p class="muted small" style="margin:0">🏁 ${esc(t.app)} 만들기</p></header>
+  ${sideBar}
   <div id="qTalk"></div>
-  <details class="card notebook"><summary><b>📜 퀘스트 수첩</b> <span class="muted small">— 할 일 한눈에 보기</span></summary>
-    <ol class="steps">${q.do.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+  <details class="card notebook"${sideOn ? ' open' : ''}><summary><b>📜 퀘스트 수첩</b> <span class="muted small">— 할 일 한눈에 보기</span></summary>
+    <ol class="steps steps-pick">${q.do.map((s, i) => `<li><button type="button" class="step-b${i ? '' : ' now'}" aria-pressed="${i ? 'false' : 'true'}">${esc(s)}</button></li>`).join('')}</ol><p class="small muted" style="margin:6px 0 0">하고 있는 줄을 누르면 표시돼요. 끝난 줄을 누르면 다음 줄로 넘어가요.</p>
     ${q.hint ? `<p class="hint" style="margin-top:12px">💡 ${esc(q.hint)}</p>` : ''}</details>
   ${q.pdf ? '<p style="margin-top:12px"><a class="btn ghost" href="assets/practice-fieldtrip.pdf" download>📄 연습용 계획서 PDF 내려받기</a> <span class="small muted">가상의 학생·연락처만 들어 있어요</span></p>' : ''}
   ${q.copy ? `<section class="card scroll-item"><h2 class="sec" style="margin-top:0">🪄 막히면 이 주문을 복사해요</h2><div class="copybox">${esc(q.copy)}</div><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-copy="${esc(q.copy)}">📋 복사하기</button><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a></div></section>` : ''}
@@ -356,8 +391,14 @@ function pageQuest(id) {
     ...(q.hint ? [{ t: `💡 비밀 힌트: ${q.hint}`, pose: 'thinking' }] : []),
     { t: wasDone ? '이미 깬 스테이지지만 다시 연습해도 좋아요. 다 했으면 아래 MISSION에서 확인해요!' : '다 했으면 아래 MISSION에서 확인해요. 할 수 있어요!', pose: 'encourage' }];
   const npc = G.talk($('#qTalk'), lines, { endLabel: 'MISSION으로 ▼', onEnd: () => { const m = $('.mission'); m.classList.add('glow'); m.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); const f = m.querySelector('a.btn, input, textarea, button'); if (f) f.focus({ preventScroll: true }); } });
-  if (!wasDone) G.banner('QUEST START', `STAGE ${sno} · ${q.title}`, `WORLD ${worldNo(t)} ${t.tool}`, 'start', 2000);
+  if (!wasDone) G.banner('QUEST START', `STAGE ${sno} · ${q.title}`, `CH.${worldNo(t)} ${t.tool}`, 'start', 2000);
 
+  $$('.step-b').forEach((b, i, all) => b.onclick = () => {
+    const was = b.classList.contains('now');
+    all.forEach(x => { x.classList.remove('now'); x.setAttribute('aria-pressed', 'false'); });
+    if (was) { b.classList.add('done'); const n = all[i + 1]; if (n) { n.classList.add('now'); n.setAttribute('aria-pressed', 'true'); } }
+    else { b.classList.add('now'); b.setAttribute('aria-pressed', 'true'); b.classList.remove('done'); }
+  });
   if ($('#goLive')) $('#goLive').addEventListener('click', () => window.postMessage({ source: 'hgm-page', type: 'setCur', id: q.id }, location.origin));
   const res = $('#res');
   const success = () => {

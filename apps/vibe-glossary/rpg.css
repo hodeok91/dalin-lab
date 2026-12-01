@@ -191,3 +191,18 @@
 .mini-por.face { background-size: 800% 400%; background-position: 3% 6%; border-radius: 50%; }
 .rpg main.rpg-win .coach, .rpg main.rpg-win .card.coach { background: #18245e; border: 2px solid #9fb0f0; color: #f4f1e6; }
 .rpg main.rpg-win .coach b, .rpg main.rpg-win .coach strong { color: #ffd75e; }
+
+/* ===== 옆에 띄우기 · 챕터 ===== */
+kbd { display: inline-block; padding: 0 6px; border: 1px solid rgba(255,255,255,.45); border-bottom-width: 2px; border-radius: 5px; font: inherit; font-size: .9em; background: rgba(255,255,255,.08); }
+.side-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; padding: 8px 12px; border: 2px solid #ffd54a; border-radius: 12px; background: rgba(255,213,74,.12); font-size: 15px; }
+.side-bar .btn.sm, .btn.sm { min-height: 36px; padding: 4px 12px; font-size: 15px; }
+.side-card { border: 2px solid #ffd54a !important; }
+.side-card details summary { cursor: pointer; }
+.steps-pick { list-style: decimal; }
+.steps-pick .step-b { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 6px 10px; border-radius: 8px; cursor: pointer; line-height: 1.5; }
+.steps-pick .step-b:focus-visible { outline: 3px solid #ffd54a; }
+.steps-pick .step-b.now { background: rgba(255,213,74,.22); box-shadow: inset 4px 0 0 #ffd54a; font-weight: 700; }
+.steps-pick .step-b.done { opacity: .6; text-decoration: line-through; }
+.chap { margin-top: 10px; }
+.world.w-diag { text-decoration: none; }
+body.side-on .notebook { position: sticky; top: 4px; z-index: 2; }
