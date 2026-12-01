@@ -373,9 +373,9 @@ function pageClass() {
   $$('[data-jump]').forEach(a => a.onclick = (e) => { e.preventDefault(); $('#' + a.dataset.jump).scrollIntoView({ block: 'start', behavior: 'smooth' }); });
   if (window.RPG) {
     main.dataset.talked = '1';
-    window.RPG.talk(null, [{ t: '연수실에 온 걸 환영하네. 오늘은 각자 구상한 앱을 설계부터 구현, 보안 점검까지 해 볼 걸세.', pose: 'explain', who: 'director' },
-      { t: '먼저 위에서 자료 세 개를 받게. 프롬프트는 단계마다 [복사하기]를 눌러 오른쪽 AI 창에 붙여 넣으면 되네.', pose: 'scroll', who: 'director' },
-      { t: '마지막 질의응답 시간에는 “원하는 결과를 얻는 요령”과 “보안 Q&A”를 함께 보세.', pose: 'nod', who: 'director' }], { who: 'director' });
+    window.RPG.talk(null, [{ t: '연수실에 오신 걸 환영해요! 오늘은 각자 구상한 앱을 설계부터 구현, 보안 점검까지 함께 해 봐요.', pose: 'explain', who: 'director' },
+      { t: '먼저 위에서 자료 세 개를 받아 주세요. 프롬프트는 단계마다 [복사하기]를 눌러 오른쪽 AI 창에 붙여 넣으면 돼요.', pose: 'scroll', who: 'director' },
+      { t: '마지막 질의응답 시간에는 “원하는 결과를 얻는 요령”과 “보안 Q&A”를 같이 봐요. 궁금한 건 언제든 물어보세요!', pose: 'nod', who: 'director' }], { who: 'director' });
   }
 }
 

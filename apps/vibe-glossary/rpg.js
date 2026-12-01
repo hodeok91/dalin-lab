@@ -316,8 +316,8 @@ function pageLab(main) {
     <li><a href="#/coach"><span aria-hidden="true">🧩</span><b>형아맨 코치</b><small>실제 화면 도우미 설치</small></a></li>
   </ul>`;
   main.dataset.talked = '1';
-  talk(null, [{ t: '어서 오게. 여기는 연습하는 곳이야. 프롬프트 공식으로 주문서를 만들어 보거나, 코드 놀이터에서 직접 고쳐 보게.', pose: 'explain', who: 'director' },
-    { t: '퀘스트에서 쓰는 예제 파일과 복사용 프롬프트는 모험 게시판의 각 스테이지 안에 그대로 있다네.', pose: 'scroll', who: 'director' }], { who: 'director' });
+  talk(null, [{ t: '어서 와요! 여기는 마음껏 연습하는 곳이에요. 프롬프트 공식으로 주문서를 만들어 보거나, 코드 놀이터에서 직접 고쳐 봐요.', pose: 'explain', who: 'director' },
+    { t: '퀘스트에 쓰는 예제 파일과 복사용 프롬프트는 모험 게시판의 각 스테이지 안에 다 들어 있어요.', pose: 'scroll', who: 'director' }], { who: 'director' });
 }
 
 /* ---------- 화면이 바뀔 때마다: 장소·창 제목 ---------- */
