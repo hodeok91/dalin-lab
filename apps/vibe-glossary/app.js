@@ -345,37 +345,46 @@ function pageTrack(id, params) {
 }
 
 /* ---------- 연수실: 이 페이지 하나로 연수 진행 ---------- */
-function pageClass() {
+function pageClass(arg) {
   const C = window.CLASS, F = window.CLASS_FILES || [];
   if (!C) return notFound();
-  const pr = ([n, p]) => `<div class="cl-pr"><div class="cl-pr-h"><b>${esc(n)}</b><button type="button" class="btn sm" data-copy="${esc(p)}">📋 복사하기</button></div><pre class="copybox">${esc(p)}</pre></div>`;
-  main.innerHTML = `<header class="cl-head"><span class="kicker">TEACHER WORKSHOP · 2시간</span><h1>📣 연수실 — ${esc(C.title)}</h1><p>${esc(C.sub)}</p>
-    <div class="cl-who">${C.who.map(([i, n, d]) => `<div class="card"><b><span aria-hidden="true">${i}</span> ${esc(n)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div></header>
-  <div id="clTalk"></div>
-  <section class="card cl-dl" aria-labelledby="dlH"><h2 id="dlH" class="sec" style="margin-top:0">📥 자료 바로 받기</h2>
+  const N = C.steps.length, n = Math.min(Math.max(parseInt(arg, 10) || 0, 0), N);
+  const pr = ([nm, p]) => `<div class="cl-pr"><div class="cl-pr-h"><b>${esc(nm)}</b><button type="button" class="btn sm" data-copy="${esc(p)}">📋 복사하기</button></div><pre class="copybox">${esc(p)}</pre></div>`;
+  const tabs = [['📣', '오늘의 안내'], ...C.steps.map(st => [st.icon, st.title.split(' — ')[0]])];
+  const nav = `<nav class="cl-toc" aria-label="연수 페이지">${tabs.map(([ic, t], i) => `<a href="#/class/${i}"${i === n ? ' aria-current="page" class="on"' : ''}><small>${i ? i + '단계' : '안내'}</small>${ic} ${esc(t)}</a>`).join('')}</nav>`;
+  const pager = `<nav class="cl-pager" aria-label="이전·다음 페이지">${n > 0 ? `<a class="btn ghost" href="#/class/${n - 1}">◀ ${esc(tabs[n - 1][1])}</a>` : '<span></span>'}<span class="cl-pg">${n + 1} / ${N + 1}</span>${n < N ? `<a class="btn" href="#/class/${n + 1}">${esc(tabs[n + 1][1])} ▶</a>` : '<a class="btn" href="#/class/0">처음으로 ↺</a>'}</nav>`;
+  const files = `<section class="card cl-dl" aria-labelledby="dlH"><h2 id="dlH" class="sec" style="margin-top:0">📥 자료 바로 받기</h2>
     <div class="cl-files">${F.map((f, i) => `<button type="button" class="cl-file" data-dl="${i}"><span aria-hidden="true">${f.icon}</span><b>${esc(f.title)}</b><small>${esc(f.small)} · .md</small></button>`).join('')}
     <button type="button" class="cl-file" id="dlAll"><span aria-hidden="true">📦</span><b>세 파일 한 번에</b><small>차례로 내려받아요</small></button></div>
-    <p class="small muted" style="margin:8px 0 0">.md 파일은 메모장·한글·구글 문서에서 열려요. 이 페이지 주소를 공유하면 누구나 직접 받을 수 있어요: <b>dalinlab.kr/apps/vibe-glossary/#/class</b> <button type="button" class="btn ghost sm" data-copy="https://dalinlab.kr/apps/vibe-glossary/#/class">🔗 주소 복사</button> <button type="button" class="btn ghost sm" onclick="print()">🖨️ 인쇄</button></p></section>
-  <nav class="cl-toc" aria-label="연수 순서">${C.steps.map((s, i) => `<a href="#cl-${i}" data-jump="cl-${i}"><small>${esc(s.time)}</small>${s.icon} ${esc(s.title.split(' — ')[0])}</a>`).join('')}</nav>
-  ${C.steps.map((s, i) => `<section class="card cl-step" id="cl-${i}" aria-labelledby="cl-${i}-h"><h2 class="sec" id="cl-${i}-h" style="margin-top:0"><span class="kicker">${esc(s.time)}</span> ${s.icon} ${esc(s.title)}</h2>
-    <ol class="steps">${s.what.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
-    ${(s.prompts || []).map(pr).join('')}
-    ${s.links ? `<div class="row" style="margin-top:10px">${s.links.map(([n, h]) => `<a class="btn ghost sm" href="${esc(h)}">${esc(n)} →</a>`).join('')}</div>` : ''}
-    ${i === C.steps.length - 1 ? `<h3 style="margin-top:14px">🎯 원하는 결과를 얻는 요령</h3><div class="cl-tips">${C.tips.map(([ic, t, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div>
-      <h3 style="margin-top:14px">🛡️ 보안 Q&A</h3>${C.faq.map(([q, a]) => `<details class="card cl-faq"><summary><b>Q. ${esc(q)}</b></summary><p style="margin:8px 0 0">${esc(a)}</p></details>`).join('')}` : ''}
-  </section>`).join('')}
-  <section class="card"><h2 class="sec" style="margin-top:0">🧭 도구 고르기 — 왜 제미나이로 시작하나요?</h2>
-    <div class="cl-tips">${C.tools.map(([ic, n, w, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(n)}</b><p class="small muted" style="margin:2px 0 4px">${esc(w)}</p><p class="small" style="margin:0">${esc(d)}</p></div>`).join('')}</div>
-    <p class="small muted" style="margin:8px 0 0">오늘 프롬프트는 어느 도구에서나 그대로 쓸 수 있어요.</p></section>`;
-  const save = (f) => { const b = new Blob(['\ufeff' + f.body()], { type: 'text/markdown;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+    <p class="small muted" style="margin:8px 0 0">.md 파일은 메모장·한글·구글 문서에서 열려요. <button type="button" class="btn ghost sm" data-copy="https://dalinlab.kr/apps/vibe-glossary/#/class">🔗 이 페이지 주소 복사</button> <button type="button" class="btn ghost sm" onclick="print()">🖨️ 인쇄</button></p></section>`;
+  let body;
+  if (n === 0) {
+    body = `<section class="card"><h2 class="sec" style="margin-top:0">🎯 오늘의 학습 목표</h2><div class="cl-tips">${C.goals.map(([ic, t, d], i) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${i + 1}. ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div></section>
+    ${files}
+    <section class="card"><h2 class="sec" style="margin-top:0">🧭 오늘 이렇게 진행해요</h2><ol class="cl-flow">${C.steps.map((st, i) => `<li><a href="#/class/${i + 1}"><span aria-hidden="true">${st.icon}</span><b>${esc(st.title.split(' — ')[0])}</b><small>${esc(st.title.split(' — ')[1] || '')}</small></a></li>`).join('')}</ol>
+    <p class="small" style="margin:10px 0 0">🪟 진행 내내 이 교실은 화면 왼쪽, AI 도구는 오른쪽에 띄워 두고 해요. 프롬프트는 단계마다 [📋 복사하기]로 가져가요.</p></section>`;
+  } else {
+    const st = C.steps[n - 1];
+    body = `<section class="card cl-step" aria-labelledby="clH"><h2 class="sec" id="clH" style="margin-top:0"><span class="kicker">${n}단계</span> ${st.icon} ${esc(st.title)}</h2>
+    <ol class="steps">${st.what.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
+    ${n === 3 ? `<div class="cl-tips" style="margin-top:12px">${C.who.map(([ic, t, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div>` : ''}
+    ${(st.prompts || []).map(pr).join('')}
+    ${st.links ? `<div class="row" style="margin-top:10px">${st.links.map(([nm, h]) => `<a class="btn ghost sm" href="${esc(h)}">${esc(nm)} →</a>`).join('')}</div>` : ''}</section>
+    ${n === 1 ? files : ''}
+    ${n === 3 ? `<section class="card"><h2 class="sec" style="margin-top:0">🧭 도구 고르기 — 왜 제미나이로 시작하나요?</h2><div class="cl-tips">${C.tools.map(([ic, nm, w, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(nm)}</b><p class="small muted" style="margin:2px 0 4px">${esc(w)}</p><p class="small" style="margin:0">${esc(d)}</p></div>`).join('')}</div><p class="small muted" style="margin:8px 0 0">오늘 프롬프트는 어느 도구에서나 그대로 쓸 수 있어요.</p></section>` : ''}
+    ${n === N ? `<section class="card"><h2 class="sec" style="margin-top:0">🎯 원하는 결과를 얻는 요령</h2><div class="cl-tips">${C.tips.map(([ic, t, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div></section>
+    <section class="card"><h2 class="sec" style="margin-top:0">🛡️ 보안 Q&amp;A</h2>${C.faq.map(([q, a]) => `<details class="card cl-faq"><summary><b>Q. ${esc(q)}</b></summary><p style="margin:8px 0 0">${esc(a)}</p></details>`).join('')}</section>` : ''}`;
+  }
+  main.innerHTML = `<header class="cl-head"><span class="kicker">TEACHER WORKSHOP</span><h1>📣 연수실 — ${esc(C.title)}</h1><p>${esc(C.sub)}</p></header>
+  ${nav}${body}${pager}`;
+  const save = (f) => { const b = new Blob(['﻿' + f.body()], { type: 'text/markdown;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
   $$('[data-dl]').forEach(b => b.onclick = () => { save(F[+b.dataset.dl]); announce(F[+b.dataset.dl].title + ' 내려받았어요'); });
-  $('#dlAll').onclick = () => F.forEach((f, i) => setTimeout(() => save(f), i * 600));
-  $$('[data-jump]').forEach(a => a.onclick = (e) => { e.preventDefault(); $('#' + a.dataset.jump).scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  if ($('#dlAll')) $('#dlAll').onclick = () => F.forEach((f, i) => setTimeout(() => save(f), i * 600));
+  window.scrollTo(0, 0); main.scrollTop = 0;
   if (window.RPG) {
     main.dataset.talked = '1';
-    window.RPG.talk(null, [{ t: '연수실에 오신 걸 환영해요! 오늘은 각자 구상한 앱을 설계부터 구현, 보안 점검까지 함께 해 봐요.', pose: 'explain', who: 'director' },
-      { t: '먼저 위에서 자료 세 개를 받아 주세요. 프롬프트는 단계마다 [복사하기]를 눌러 오른쪽 AI 창에 붙여 넣으면 돼요.', pose: 'scroll', who: 'director' },
-      { t: '마지막 질의응답 시간에는 “원하는 결과를 얻는 요령”과 “보안 Q&A”를 같이 봐요. 궁금한 건 언제든 물어보세요!', pose: 'nod', who: 'director' }], { who: 'director' });
+    const lines = (n === 0 ? C.guideTalk : C.steps[n - 1].talk) || [];
+    window.RPG.talk(null, lines.map(l => Object.assign({ who: 'director' }, l)), { who: 'director', endLabel: n < N ? '알겠어요 ✔' : '마칠게요 ✔' });
   }
 }
 
@@ -710,7 +719,7 @@ function route(keep) {
   stopSpeak();
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'); const params = new URLSearchParams(qs || '');
   const [seg, arg] = path.split('/');
-  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe, lab: () => window.RPG ? window.RPG.pageLab(main) : pagePrompt(), class: pageClass };
+  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe, lab: () => window.RPG ? window.RPG.pageLab(main) : pagePrompt(), class: () => pageClass(arg) };
   (R[seg || ''] || notFound)();
   window.RPG?.scene(seg || '', main);
   drawHud();
