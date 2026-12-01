@@ -355,7 +355,7 @@ function pageClass() {
   <section class="card cl-dl" aria-labelledby="dlH"><h2 id="dlH" class="sec" style="margin-top:0">📥 자료 바로 받기</h2>
     <div class="cl-files">${F.map((f, i) => `<button type="button" class="cl-file" data-dl="${i}"><span aria-hidden="true">${f.icon}</span><b>${esc(f.title)}</b><small>${esc(f.small)} · .md</small></button>`).join('')}
     <button type="button" class="cl-file" id="dlAll"><span aria-hidden="true">📦</span><b>세 파일 한 번에</b><small>차례로 내려받아요</small></button></div>
-    <p class="small muted" style="margin:8px 0 0">.md 파일은 메모장·한글·구글 문서에서 열려요. 이 페이지 주소를 공유하면 참가자가 직접 받을 수 있어요: <b>dalinlab.kr/apps/vibe-glossary/#/class</b> <button type="button" class="btn ghost sm" data-copy="https://dalinlab.kr/apps/vibe-glossary/#/class">🔗 주소 복사</button> <button type="button" class="btn ghost sm" onclick="print()">🖨️ 인쇄</button></p></section>
+    <p class="small muted" style="margin:8px 0 0">.md 파일은 메모장·한글·구글 문서에서 열려요. 이 페이지 주소를 공유하면 누구나 직접 받을 수 있어요: <b>dalinlab.kr/apps/vibe-glossary/#/class</b> <button type="button" class="btn ghost sm" data-copy="https://dalinlab.kr/apps/vibe-glossary/#/class">🔗 주소 복사</button> <button type="button" class="btn ghost sm" onclick="print()">🖨️ 인쇄</button></p></section>
   <nav class="cl-toc" aria-label="연수 순서">${C.steps.map((s, i) => `<a href="#cl-${i}" data-jump="cl-${i}"><small>${esc(s.time)}</small>${s.icon} ${esc(s.title.split(' — ')[0])}</a>`).join('')}</nav>
   ${C.steps.map((s, i) => `<section class="card cl-step" id="cl-${i}" aria-labelledby="cl-${i}-h"><h2 class="sec" id="cl-${i}-h" style="margin-top:0"><span class="kicker">${esc(s.time)}</span> ${s.icon} ${esc(s.title)}</h2>
     <ol class="steps">${s.what.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
