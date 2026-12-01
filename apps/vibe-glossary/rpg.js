@@ -201,8 +201,8 @@ document.addEventListener('keydown', (e) => {
   const d = document.getElementById('rpgDlg'), next = document.getElementById('rpgNext');
   if (!d || d.hidden || !next || document.documentElement.classList.contains('dlg-folded') || document.documentElement.classList.contains('dlg-off')) return;
   if (document.querySelector('dialog[open]')) return;
-  const t = e.target;
-  if (t && t !== document.body && t !== next && (t.closest('input, textarea, select, [contenteditable], summary') || (t.closest('a, button') && !t.closest('.rpg-box')))) return;
+  const t = e.target instanceof Element ? e.target : document.body;
+  if (t !== document.body && t !== next && (t.closest('input, textarea, select, [contenteditable], summary') || (t.closest('a, button') && !t.closest('.rpg-box')))) return;
   if (t === next) return;
   e.preventDefault(); next.click();
 });
