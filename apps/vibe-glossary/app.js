@@ -293,7 +293,8 @@ function pageQuests() {
     <span class="w-stars">${diagLast ? '★' : '☆'}</span><span class="w-bar" aria-hidden="true"><i style="width:${diagLast ? 100 : 0}%"></i></span>
     <span class="w-go">${diagLast ? '✅ 진단 완료 · 다시 하기 ▶' : '진단하기 ▶'}</span></a>`;
   const part = (n, title, desc, cards) => `<section class="chap"><h2 class="sec"><span class="kicker">PART ${n}</span> ${title}</h2><p class="small muted" style="margin:-4px 0 10px">${desc}</p><div class="worlds">${cards}</div></section>`;
-  main.innerHTML = `<h1>📜 모험 게시판 — 챕터 순서대로</h1><p class="muted">튜토리얼 → 준비사항 → 나의 수준 체크 → 실습(앱 만들기) → 보안 점검 순서로 차근차근 배워요. 실습은 <b>교실을 왼쪽, 도구를 오른쪽</b>에 띄워 놓고 해요. 기록은 이 기기에만 저장돼요 (로그인 없음).</p>
+  main.innerHTML = `<a class="class-banner" href="#/class"><span aria-hidden="true">📣</span><b>연수실 — 오늘 연수 자료 바로 받기</b><small>설계서 템플릿 · 프롬프트 모음 · 보안 점검표 · Q&A</small></a>
+  <h1>📜 모험 게시판 — 챕터 순서대로</h1><p class="muted">튜토리얼 → 준비사항 → 나의 수준 체크 → 실습(앱 만들기) → 보안 점검 순서로 차근차근 배워요. 실습은 <b>교실을 왼쪽, 도구를 오른쪽</b>에 띄워 놓고 해요. 기록은 이 기기에만 저장돼요 (로그인 없음).</p>
   ${part(1, '시작하기', '교실 사용법과 옆에 띄우기, 실습 전 준비물, 내 수준 확인', by('intro').map(worldCard).join('') + diagCard)}
   ${part(2, '실습 — 앱 만들기', '도구 하나가 챕터 하나예요. 처음이면 CH.3, 경험자는 진단 결과대로 시작해요.', by('world').map(worldCard).join(''))}
   ${part(3, '보안 점검과 출시', '만든 앱을 공개하기 전에 꼭 거치는 마지막 챕터예요.', by('final').map(worldCard).join(''))}
@@ -341,6 +342,41 @@ function pageTrack(id, params) {
     nq ? { t: `다음 스테이지는 ${stageNo(nq)} «${nq.title}»이에요. 출발!`, pose: 'encourage' } : { t: '이 챕터를 모두 끝냈어요! 다음 챕터로 가 볼까요?', pose: 'clap' }];
   G.talk($('#wTalk'), lines, { compact: true, endLabel: nq ? `${stageNo(nq)} 시작 ▶` : '월드맵으로 ▶', onEnd: () => { location.hash = nq ? '#/q/' + nq.id : '#/'; } });
   if (lv) { const el = $(`#lv-${id}-${lv}`); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50); }
+}
+
+/* ---------- 연수실: 이 페이지 하나로 연수 진행 ---------- */
+function pageClass() {
+  const C = window.CLASS, F = window.CLASS_FILES || [];
+  if (!C) return notFound();
+  const pr = ([n, p]) => `<div class="cl-pr"><div class="cl-pr-h"><b>${esc(n)}</b><button type="button" class="btn sm" data-copy="${esc(p)}">📋 복사하기</button></div><pre class="copybox">${esc(p)}</pre></div>`;
+  main.innerHTML = `<header class="cl-head"><span class="kicker">TEACHER WORKSHOP · 2시간</span><h1>📣 연수실 — ${esc(C.title)}</h1><p>${esc(C.sub)}</p>
+    <div class="cl-who">${C.who.map(([i, n, d]) => `<div class="card"><b><span aria-hidden="true">${i}</span> ${esc(n)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div></header>
+  <div id="clTalk"></div>
+  <section class="card cl-dl" aria-labelledby="dlH"><h2 id="dlH" class="sec" style="margin-top:0">📥 자료 바로 받기</h2>
+    <div class="cl-files">${F.map((f, i) => `<button type="button" class="cl-file" data-dl="${i}"><span aria-hidden="true">${f.icon}</span><b>${esc(f.title)}</b><small>${esc(f.small)} · .md</small></button>`).join('')}
+    <button type="button" class="cl-file" id="dlAll"><span aria-hidden="true">📦</span><b>세 파일 한 번에</b><small>차례로 내려받아요</small></button></div>
+    <p class="small muted" style="margin:8px 0 0">.md 파일은 메모장·한글·구글 문서에서 열려요. 이 페이지 주소를 공유하면 참가자가 직접 받을 수 있어요: <b>dalinlab.kr/apps/vibe-glossary/#/class</b> <button type="button" class="btn ghost sm" data-copy="https://dalinlab.kr/apps/vibe-glossary/#/class">🔗 주소 복사</button> <button type="button" class="btn ghost sm" onclick="print()">🖨️ 인쇄</button></p></section>
+  <nav class="cl-toc" aria-label="연수 순서">${C.steps.map((s, i) => `<a href="#cl-${i}" data-jump="cl-${i}"><small>${esc(s.time)}</small>${s.icon} ${esc(s.title.split(' — ')[0])}</a>`).join('')}</nav>
+  ${C.steps.map((s, i) => `<section class="card cl-step" id="cl-${i}" aria-labelledby="cl-${i}-h"><h2 class="sec" id="cl-${i}-h" style="margin-top:0"><span class="kicker">${esc(s.time)}</span> ${s.icon} ${esc(s.title)}</h2>
+    <ol class="steps">${s.what.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
+    ${(s.prompts || []).map(pr).join('')}
+    ${s.links ? `<div class="row" style="margin-top:10px">${s.links.map(([n, h]) => `<a class="btn ghost sm" href="${esc(h)}">${esc(n)} →</a>`).join('')}</div>` : ''}
+    ${i === C.steps.length - 1 ? `<h3 style="margin-top:14px">🎯 원하는 결과를 얻는 요령</h3><div class="cl-tips">${C.tips.map(([ic, t, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div>
+      <h3 style="margin-top:14px">🛡️ 보안 Q&A</h3>${C.faq.map(([q, a]) => `<details class="card cl-faq"><summary><b>Q. ${esc(q)}</b></summary><p style="margin:8px 0 0">${esc(a)}</p></details>`).join('')}` : ''}
+  </section>`).join('')}
+  <section class="card"><h2 class="sec" style="margin-top:0">🧭 도구 고르기 — 왜 제미나이로 시작하나요?</h2>
+    <div class="cl-tips">${C.tools.map(([ic, n, w, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(n)}</b><p class="small muted" style="margin:2px 0 4px">${esc(w)}</p><p class="small" style="margin:0">${esc(d)}</p></div>`).join('')}</div>
+    <p class="small muted" style="margin:8px 0 0">오늘 프롬프트는 어느 도구에서나 그대로 쓸 수 있어요.</p></section>`;
+  const save = (f) => { const b = new Blob(['\ufeff' + f.body()], { type: 'text/markdown;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+  $$('[data-dl]').forEach(b => b.onclick = () => { save(F[+b.dataset.dl]); announce(F[+b.dataset.dl].title + ' 내려받았어요'); });
+  $('#dlAll').onclick = () => F.forEach((f, i) => setTimeout(() => save(f), i * 600));
+  $$('[data-jump]').forEach(a => a.onclick = (e) => { e.preventDefault(); $('#' + a.dataset.jump).scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  if (window.RPG) {
+    main.dataset.talked = '1';
+    window.RPG.talk(null, [{ t: '연수실에 온 걸 환영하네. 오늘은 각자 구상한 앱을 설계부터 구현, 보안 점검까지 해 볼 걸세.', pose: 'explain', who: 'director' },
+      { t: '먼저 위에서 자료 세 개를 받게. 프롬프트는 단계마다 [복사하기]를 눌러 오른쪽 AI 창에 붙여 넣으면 되네.', pose: 'scroll', who: 'director' },
+      { t: '마지막 질의응답 시간에는 “원하는 결과를 얻는 요령”과 “보안 Q&A”를 함께 보세.', pose: 'nod', who: 'director' }], { who: 'director' });
+  }
 }
 
 /* ---------- 스테이지(퀘스트 한 개) ---------- */
@@ -671,7 +707,7 @@ function route(keep) {
   stopSpeak();
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'); const params = new URLSearchParams(qs || '');
   const [seg, arg] = path.split('/');
-  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe, lab: () => window.RPG ? window.RPG.pageLab(main) : pagePrompt() };
+  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe, lab: () => window.RPG ? window.RPG.pageLab(main) : pagePrompt(), class: pageClass };
   (R[seg || ''] || notFound)();
   window.RPG?.scene(seg || '', main);
   drawHud();

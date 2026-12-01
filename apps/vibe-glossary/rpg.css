@@ -206,3 +206,24 @@ kbd { display: inline-block; padding: 0 6px; border: 1px solid rgba(255,255,255,
 .chap { margin-top: 10px; }
 .world.w-diag { text-decoration: none; }
 body.side-on .notebook { position: sticky; top: 4px; z-index: 2; }
+
+/* ===== 연수실 ===== */
+.class-banner { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; margin: 0 0 12px; padding: 10px 14px; border: 2px solid #ffd54a; border-radius: 14px; background: linear-gradient(90deg, rgba(255,213,74,.22), rgba(255,213,74,.06)); color: inherit; text-decoration: none; }
+.class-banner > span { grid-row: span 2; font-size: 28px; }
+.class-banner small { opacity: .85; }
+.cl-head p { margin: 4px 0 10px; }
+.cl-who, .cl-tips { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.cl-who .card, .cl-tips .card { margin: 0; }
+.cl-files { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.cl-file { display: grid; gap: 2px; justify-items: start; text-align: left; padding: 12px; min-height: 84px; border: 2px solid #ffd54a; border-radius: 12px; background: rgba(255,213,74,.1); color: inherit; cursor: pointer; font: inherit; }
+.cl-file > span { font-size: 24px; } .cl-file small { opacity: .8; }
+.cl-file:hover, .cl-file:focus-visible { background: rgba(255,213,74,.25); }
+.cl-toc { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; overflow-x: auto; margin: 12px 0; padding: 6px 0; background: inherit; }
+.cl-toc a { flex: 0 0 auto; display: grid; padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.3); background: rgba(16,26,82,.92); color: inherit; text-decoration: none; font-size: 14px; }
+.cl-toc a small { color: #ffd54a; font-size: 12px; }
+.cl-step { scroll-margin-top: 60px; }
+.cl-pr { margin-top: 10px; }
+.cl-pr-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.cl-pr pre.copybox { margin: 0; white-space: pre-wrap; word-break: keep-all; font: inherit; font-size: 15px; line-height: 1.55; }
+.cl-faq { margin: 6px 0 0; } .cl-faq summary { cursor: pointer; }
+@media print { .rpg-hud, .rpg-menu, #rpgDlg, .cl-toc, .cl-files, .win-bar { display: none !important; } .cl-pr pre { border: 1px solid #999; } }

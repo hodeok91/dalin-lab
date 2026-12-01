@@ -35,7 +35,7 @@ const LOC = {
   inn: { bg: 'village', title: '🎒 모험가 여관', who: 'hyungaman' },
   shop: { bg: 'shop', title: '🧰 도구 상점', who: 'hyungaman' },
 };
-const ROUTE_LOC = { '': 'village', quests: 'board', track: 'board', q: 'board', anti: 'board', dict: 'library', t: 'library', diag: 'tower', play: 'lab', prompt: 'lab', coach: 'lab', lab: 'lab', me: 'inn' };
+const ROUTE_LOC = { '': 'village', quests: 'board', track: 'board', q: 'board', anti: 'board', dict: 'library', t: 'library', diag: 'tower', play: 'lab', prompt: 'lab', coach: 'lab', lab: 'lab', class: 'lab', me: 'inn' };
 const BLD = [
   { id: 'board', name: '모험 게시판', sub: '퀘스트 고르기', href: '#/quests' },
   { id: 'shop', name: '도구 상점', sub: '자료 받기 · 프롬프트', href: 'tools.html' },
@@ -227,6 +227,7 @@ addEventListener('resize', fit);
 /* ---------- 연구소 (연습장 모음) ---------- */
 function pageLab(main) {
   main.innerHTML = `<h1>🧪 달인 연구소</h1><p class="muted">연구소장이 내주는 연습 과제예요. 고른 곳으로 바로 들어가요.</p>
+  <a class="class-banner" href="#/class"><span aria-hidden="true">📣</span><b>연수실 — 오늘 연수 자료 바로 받기</b><small>설계서 템플릿 · 프롬프트 모음 · 보안 점검표 · Q&A</small></a>
   <ul class="bag">
     <li><a href="#/prompt"><span aria-hidden="true">🪄</span><b>프롬프트 공식</b><small>빈칸 채우기 → 완성 주문서 복사</small></a></li>
     <li><a href="#/play?k=html"><span aria-hidden="true">🧪</span><b>코드 놀이터</b><small>진짜 코드를 고쳐 보기</small></a></li>
