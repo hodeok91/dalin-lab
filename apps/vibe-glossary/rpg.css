@@ -185,3 +185,9 @@
 @media (max-width: 520px) { .rpg-menu .ic { width: 22px; height: 22px; } }
 .sh-tabs .ic { width: 20px; height: 20px; margin-right: 4px; vertical-align: -5px; }
 .sh-head .ic { width: 28px; height: 28px; vertical-align: -6px; }
+
+/* 화면 속 작은 형아맨도 새 화풍으로 */
+.mini-por { display: inline-block; flex: none; background: url(assets/rpg/portrait-hyungaman.webp) no-repeat; background-size: 400% 200%; background-position: 100% 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.mini-por.face { background-size: 800% 400%; background-position: 3% 6%; border-radius: 50%; }
+.rpg main.rpg-win .coach, .rpg main.rpg-win .card.coach { background: #18245e; border: 2px solid #9fb0f0; color: #f4f1e6; }
+.rpg main.rpg-win .coach b, .rpg main.rpg-win .coach strong { color: #ffd75e; }

@@ -180,8 +180,22 @@ const ICON = {
 };
 const ICON_RE = new RegExp(Object.keys(ICON).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gu');
 const icoHTML = (k, label) => { const [c, r, n] = ICON[k]; return `<span class="ic" style="--ix:${c};--iy:${r}" role="img" aria-label="${label ?? n}"></span>`; };
+// 예전 형아맨 그림(npc/still, hyungaman*.png)을 새 대화 시트의 칸으로 바꿔요
+function repaint(root) {
+  if (!root) return;
+  root.querySelectorAll('img[src*="npc/"], img[src*="hyungaman"]').forEach(img => {
+    const face = /face/.test(img.src), r = img.getBoundingClientRect();
+    const w = img.getAttribute('width') || Math.round(r.width) || 84, h = img.getAttribute('height') || Math.round(r.height) || w;
+    const sp = document.createElement('span'); sp.className = 'mini-por' + (face ? ' face' : '');
+    sp.style.width = w + 'px'; sp.style.height = (face ? w : h) + 'px';
+    sp.setAttribute('role', 'img'); sp.setAttribute('aria-label', img.alt || '형아맨');
+    if (!img.alt) sp.setAttribute('aria-hidden', 'true');
+    img.replaceWith(sp);
+  });
+}
 function iconize(root) {
   if (!root) return;
+  repaint(root);
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
     const p = n.parentElement; if (!p || p.closest('pre, code, textarea, script, style, .ic, [contenteditable], .rpg-text, option')) return NodeFilter.FILTER_REJECT;
     ICON_RE.lastIndex = 0; return ICON_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } });
