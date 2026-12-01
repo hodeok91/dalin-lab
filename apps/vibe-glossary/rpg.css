@@ -1,0 +1,187 @@
+/* 형아맨 RPG 껍데기 — rpg.js와 짝 */
+.rpg { --dlg-h: 150px; --por: min(300px, 78vw); --gold: #ffd75e; --dlg-bg: rgba(16, 26, 82, .93); }
+@media (min-width: 900px) { .rpg { --dlg-h: 172px; --por: min(480px, 58vh); } }
+
+/* 예전 머리글·아래 메뉴·펫은 RPG 메뉴와 대화창이 대신해요 */
+.rpg .top, .rpg .bnav, .rpg .pet, .rpg .pet-call, .rpg #homeTalk, .rpg #wTalk, .rpg #qTalk { display: none !important; }
+.rpg body { background: #142049; }
+
+/* 배경: 장소마다 바뀌어요 */
+.rpg-bg { position: fixed; inset: 0; z-index: -1; background: #8cc25a var(--bg-m) top center / cover no-repeat; }
+@media (min-aspect-ratio: 1/1) { .rpg-bg { background-image: var(--bg-d); } }
+.rpg:not([data-loc=village]) .rpg-bg::after { content: ""; position: absolute; inset: 0; background: rgba(12, 18, 48, .28); }
+.rpg[data-loc=village] .rpg-bg { background-size: 100% auto; background-color: #93c45b; }
+@media (min-aspect-ratio: 1/1) { .rpg[data-loc=village] .rpg-bg { background-color: #e6c595; } }
+
+/* 상태창 (왼쪽 위) */
+.rpg-hud { position: fixed; z-index: 50; top: 10px; left: 10px; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; max-width: min(250px, 52vw);
+  background: var(--dlg-bg); color: #fff; border: 2px solid #9fb0f0; border-radius: 14px; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.rpg-face { flex: none; width: 46px; height: 46px; border-radius: 10px; background: #2a3f72 url(assets/rpg/portrait-hyungaman.webp) -23px -6px / 800% 400% no-repeat; border: 2px solid var(--gold); }
+.rpg-hud-t { display: grid; font-size: 14px; line-height: 1.25; }
+.rpg-hud-t b { color: var(--gold); font-size: 16px; }
+.rpg-hud-t small { font-size: 11px; color: #c9d2f2; }
+.rpg-xp { display: block; height: 7px; border-radius: 4px; background: #0b1234; margin: 3px 0 1px; overflow: hidden; }
+.rpg-xp i { display: block; height: 100%; background: linear-gradient(90deg, #7ee081, var(--gold)); }
+
+/* 메뉴 (오른쪽 위) */
+.rpg-menu { position: fixed; z-index: 50; top: 10px; right: 10px; display: grid; grid-template-columns: repeat(5, 52px); gap: 6px; }
+@media (max-width: 520px) { .rpg-menu { grid-template-columns: repeat(5, 40px); gap: 3px; } .rpg-menu a, .rpg-menu button { min-height: 44px; font-size: 10px; } .rpg-menu span { font-size: 17px; } .rpg-hud { max-width: 148px; } .rpg-hud-t { font-size: 12px; } .rpg-face { width: 38px; height: 38px; background-position: -19px -5px; } }
+.rpg-menu a, .rpg-menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 2px; font: 700 11px/1.2 inherit; font-family: inherit;
+  color: #fff; text-decoration: none; background: var(--dlg-bg); border: 2px solid #9fb0f0; border-radius: 12px; cursor: pointer; }
+.rpg-menu span { font-size: 20px; }
+.rpg-menu [aria-current=page], .rpg-menu [aria-expanded=true] { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+.rpg-set { position: fixed; z-index: 60; top: 72px; right: 10px; width: min(300px, 92vw); padding: 14px; background: var(--dlg-bg); color: #fff; border: 2px solid var(--gold); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+
+.rpg-set-t { margin: 0 0 8px; font-weight: 800; color: var(--gold); }
+.rpg-set .tools { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rpg-set .tbtn { color: #fff; background: transparent; border: 1.5px solid #9fb0f0; justify-content: center; }
+.rpg-set .tbtn .lbl { display: inline !important; }
+.rpg-set .tbtn[aria-pressed=true] { background: var(--gold); color: #1b2559; border-color: var(--gold); }
+.rpg-set-lab { display: block; margin-top: 10px; color: #fff; }
+
+/* 하단 전체 폭 대화창 */
+.rpg-dlg { position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; height: var(--dlg-h); }
+.rpg-dlg[hidden] { display: none; }
+.rpg-por { position: absolute; left: calc(var(--por) * -.225); bottom: calc(var(--dlg-h) - var(--por) * .3); width: var(--por); height: var(--por);
+  background: no-repeat 0 0 / 400% 200%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.35)); pointer-events: none; }
+.rpg-dlg[data-who=director] .rpg-por { left: auto; right: calc(var(--por) * -.21); }
+.rpg-box { position: absolute; inset: 0; background: rgba(16, 26, 82, .84); backdrop-filter: blur(2px); color: #fff; border-top: 3px solid #9fb0f0; padding: 10px max(16px, calc(50vw - 640px)) 8px; display: flex; flex-direction: column; cursor: pointer; }
+.rpg-name { margin: 0 0 4px; } .rpg-name b { color: var(--gold); font-size: 18px; } .rpg-name small { color: #c9d2f2; font-size: 13px; }
+.rpg-text { flex: 1; margin: 0; font-size: 17px; line-height: 1.55; overflow: auto; }
+@media (min-width: 900px) { .rpg-text { font-size: 19px; } }
+.rpg-text::after { content: " ▼"; color: var(--gold); animation: rpgBlink 1s steps(2) infinite; }
+@keyframes rpgBlink { 50% { opacity: 0; } }
+.rpg-ctrl { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.rpg-cnt { margin-right: auto; font-size: 13px; color: #c9d2f2; }
+.rpg-ctrl button { font: inherit; font-size: 14px; min-height: 40px; padding: 4px 12px; border-radius: 10px; cursor: pointer; color: #fff; background: transparent; border: 1.5px solid #9fb0f0; }
+.rpg-ctrl .rpg-next { background: var(--gold); color: #1b2559; border-color: var(--gold); font-weight: 800; }
+.rpg-ctrl .rpg-all[hidden] { display: none; }
+.rpg-dlg.folded { height: 54px; }
+.rpg-dlg.folded .rpg-por, .rpg-dlg.folded .rpg-text, .rpg-dlg.folded .rpg-all, .rpg-dlg.folded .rpg-next, .rpg-dlg.folded .rpg-cnt { display: none; }
+.rpg-dlg.folded .rpg-box { flex-direction: row; align-items: center; justify-content: space-between; padding-top: 6px; }
+.rpg-dlg.folded .rpg-name { margin: 0; }
+
+/* 내용 화면 = 메뉴 창 */
+.rpg main.rpg-win { position: relative; max-width: 1040px; margin: 84px auto 0; padding: 0 20px 24px; background: rgba(16, 26, 82, .96); border: 2px solid #9fb0f0; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4);
+  --bg: #0f1736; --surface: #18245e; --surface2: #22307a; --line: #4a5aa0; --text: #f4f1e6; --muted: #c9d0f0; --strong: #ffffff;
+  --blue: #ffd75e; --blue-bg: #3a4fb0; --blue-soft: #24357f; --red: #ff9d94; --yellow: #ffd75e;
+  --l1: #7ddc8a; --l1-bg: #17331d; --l2: #ffd27a; --l2-bg: #3a2e10; --l3: #ff9d94; --l3-bg: #3d1a18; --focus: #ffd75e; --code: #070c22; --shadow: none; color: var(--text); }
+.rpg main.rpg-win h1, .rpg main.rpg-win h2 { font-family: Jua, sans-serif; font-weight: 400; color: var(--gold); }
+.rpg main.rpg-win input, .rpg main.rpg-win select, .rpg main.rpg-win textarea { background: #0f1736; color: #f4f1e6; border-color: #4a5aa0; }
+@media (max-width: 520px) { .rpg main.rpg-win { margin: 72px 6px 0; padding: 0 12px 20px; } }
+.rpg .win-bar { display: flex; align-items: center; justify-content: space-between; margin: 0 -20px 16px; padding: 8px 12px 8px 20px; background: #101a52; border-bottom: 1px solid #4a5aa0; color: var(--gold); border-radius: 6px 6px 0 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 22px; font-weight: 800; font-size: 18px; position: sticky; top: 0; z-index: 5; }
+@media (max-width: 520px) { .rpg .win-bar { margin: 0 -12px 12px; } }
+.rpg .win-x { color: #fff; text-decoration: none; font-size: 20px; min-width: 44px; min-height: 40px; display: grid; place-items: center; border-radius: 10px; }
+.rpg .win-x:hover { background: rgba(255,255,255,.12); }
+.rpg .vfoot { color: #fff; text-shadow: 0 1px 3px #000; padding-bottom: calc(var(--dlg-h) + var(--por) + 16px); }
+.rpg .vfoot a { color: #fff; }
+.rpg.dlg-off .vfoot { padding-bottom: 32px; }
+.rpg.dlg-folded .vfoot { padding-bottom: 80px; }
+.rpg[data-loc=village] .vfoot { display: none; }
+
+/* 마을 지도 */
+.rpg[data-loc=village] main { max-width: none; margin: 0; padding: 0; }
+.rpg-map { position: fixed; left: 0; top: 0; width: 100vw; aspect-ratio: 9 / 16; z-index: 1; }
+.rpg-map.desk { aspect-ratio: 16 / 9; }
+.rpg-blds { list-style: none; margin: 0; padding: 0; }
+.bld { position: absolute; width: 30%; transform: translate(-50%, -62%); }
+.bld a { display: block; text-decoration: none; text-align: center; border-radius: 16px; }
+.bld img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); transition: transform .15s; }
+.bld a:hover img, .bld a:focus-visible img { transform: translateY(-6px) scale(1.04); }
+.bld-n { display: inline-grid; margin-top: -8px; padding: 3px 10px; background: var(--dlg-bg); color: var(--gold); border: 2px solid var(--gold); border-radius: 10px; font-weight: 800; font-size: 14px; line-height: 1.2; white-space: nowrap; }
+.bld-n small { color: #fff; font-weight: 500; font-size: 11px; }
+/* 휴대폰(세로) 배경의 빈 땅 6곳 */
+.b-board, .b-shop { z-index: 3; } .b-tower, .b-library { z-index: 2; } .b-lab, .b-inn { z-index: 1; }
+.b-board { left: 25%; top: 24%; } .b-shop { left: 75%; top: 24%; }
+.b-tower { left: 17%; top: 41%; width: 25%; } .b-library { left: 83%; top: 41%; width: 25%; }
+.b-lab { left: 23%; top: 59%; } .b-inn { left: 77%; top: 59%; }
+/* PC(가로) 배경 */
+.desk .bld { width: 13%; }
+.desk .b-board { left: 27%; top: 22%; } .desk .b-shop { left: 73%; top: 22%; }
+.desk .b-tower { left: 19%; top: 42%; width: 11%; } .desk .b-library { left: 81%; top: 42%; width: 11%; }
+.desk .b-lab { left: 23%; top: 63%; } .desk .b-inn { left: 77%; top: 63%; }
+.desk .bld-n { font-size: 16px; } .desk .bld-n small { font-size: 12px; }
+
+/* 필드 캐릭터 (걷기 시트 4칸 × 4줄, 첫 줄 = 아래로 걷기) */
+.walker { position: absolute; width: 12%; aspect-ratio: 1; background: no-repeat 0 0 / 400% 400%; transform: translate(-50%, -90%); pointer-events: none; }
+.w-hyungaman { background-image: url(assets/rpg/walk-hyungaman.webp); left: 45%; top: 50%; animation: rpgWalk .8s steps(4) infinite; }
+.w-director { background-image: url(assets/rpg/walk-director.webp); background-position: 33.333% 0; left: 57%; top: 49%; }
+.desk .walker { width: 5.5%; }
+.desk .w-hyungaman { left: 46%; top: 63%; } .desk .w-director { left: 55%; top: 62%; }
+@keyframes rpgWalk { to { background-position: 133.333% 0; } }
+@media (prefers-reduced-motion: reduce) { .w-hyungaman { animation: none; background-position: 33.333% 0; } .rpg-text::after { animation: none; } .bld img { transition: none; } }
+
+/* 따로 된 페이지 (도구 상점) */
+.rpg-page body { padding: 76px 0 0; }
+
+.rpg-page .shop-win { position: relative; max-width: 1180px; margin: 0 auto calc(var(--dlg-h) + var(--por)); border: 3px solid var(--gold); border-radius: 18px; overflow: clip; box-shadow: 0 10px 30px rgba(0,0,0,.35); background: var(--bg, #fffdf6); }
+.rpg-page.dlg-folded .shop-win, .rpg-page.dlg-off .shop-win { margin-bottom: 80px; }
+@media print { .rpg-hud, .rpg-menu, .rpg-dlg, .rpg-bg, .rpg-set { display: none !important; } .rpg main.rpg-win { margin: 0; border: 0; box-shadow: none; } }
+
+.rpg-page .shop-win > .win-bar { margin: 0; border-radius: 0; position: relative; }
+.rpg-page .shop-win .nav { top: 0; }
+@media (max-width: 520px) { .rpg-page body { padding-top: 72px; } .rpg-page .shop-win { margin-left: 6px; margin-right: 6px; } }
+.rpg .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* 도구 상점: 탭 막대가 상태창·메뉴 아래에 붙게 */
+.rpg-page nav.tabs, .rpg-page .tabs { top: 80px; z-index: 40; }
+@media (max-width: 520px) { .rpg-page nav.tabs, .rpg-page .tabs { top: 72px; } }
+.rpg-page .shop-win { overflow: visible; }
+/* 내용 화면: 상태창·메뉴 뒤에 상단 띠를 깔아 스크롤한 내용이 비치지 않게 */
+.rpg:not([data-loc=village]) body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 80px; z-index: 30; background: #0e1530; border-bottom: 2px solid rgba(255,215,94,.5); }
+@media (max-width: 520px) { .rpg:not([data-loc=village]) body::before { height: 72px; } }
+.rpg .win-bar { top: 80px; }
+@media (max-width: 520px) { .rpg .win-bar { top: 72px; } }
+.rpg-page .shop-win > .win-bar { position: relative; top: 0; }
+@media (max-width: 520px) { .rpg-hud-t small { display: none; } .rpg-hud { padding: 4px 10px 4px 4px; } }
+
+/* 도구 상점 (시안: 탭 · ▶ 목록 · 상세 창) */
+.rpg-shop-on body { padding-top: 0 !important; }
+.rpg-shop { position: fixed; z-index: 30; left: 10px; right: 10px; top: 84px; bottom: calc(var(--dlg-h) + 8px); max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column;
+  background: rgba(16, 26, 82, .96); color: #f4f1e6; border: 2px solid #9fb0f0; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.4); overflow: hidden; font-family: 'Noto Sans KR', system-ui, sans-serif; }
+@media (max-width: 520px) { .rpg-shop { left: 6px; right: 6px; top: 62px; } }
+.rpg.dlg-folded .rpg-shop, .rpg.dlg-off .rpg-shop { bottom: 62px; }
+.sh-head { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-bottom: 1px solid #4a5aa0; }
+.sh-head h1 { margin: 0; flex: 1; font: 400 22px/1.2 Jua, sans-serif; color: var(--gold); }
+.sh-n { font-size: 12px; color: #c9d0f0; }
+.sh-x { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid #9fb0f0; border-radius: 6px; color: #fff; text-decoration: none; }
+.sh-tabs { display: flex; gap: 4px; padding: 8px 8px 0; overflow-x: auto; border-bottom: 1px solid #4a5aa0; flex: none; }
+.sh-tabs button { flex: none; min-height: 40px; padding: 6px 12px; font: 500 14px/1 inherit; font-family: inherit; color: #c9d0f0; background: transparent; border: 0; border-radius: 6px 6px 0 0; cursor: pointer; }
+.sh-tabs button small { margin-left: 4px; font-size: 11px; opacity: .8; }
+.sh-tabs button[aria-selected=true] { background: #3a4fb0; color: var(--gold); font-weight: 700; }
+.sh-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, 38%) 1fr; }
+@media (max-width: 899px) { .sh-body { grid-template-columns: 1fr; grid-template-rows: minmax(120px, 40%) 1fr; } }
+.sh-list { list-style: none; margin: 0; padding: 8px; overflow: auto; border-right: 1px solid #4a5aa0; }
+@media (max-width: 899px) { .sh-list { border-right: 0; border-bottom: 1px solid #4a5aa0; } }
+.sh-g { font-size: 12px; color: #9fb0f0; padding: 8px 6px 2px; }
+.sh-list button { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px; text-align: left; font: 14px/1.35 inherit; font-family: inherit; color: #f4f1e6; background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.sh-list button:hover { background: rgba(58, 79, 176, .45); }
+.sh-list .cur { width: 12px; color: var(--gold); visibility: hidden; }
+.sh-list .nm { flex: 1; }
+.sh-list .st { font-size: 11px; color: var(--gold); white-space: nowrap; }
+.sh-list li.on button { background: #3a4fb0; font-weight: 700; }
+.sh-list li.on .cur { visibility: visible; }
+.sh-list button:focus-visible, .sh-tabs button:focus-visible, .sh-x:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.sh-detail { overflow: auto; padding: 10px; background: #0f1736; }
+.sh-detail .card { background: transparent; border: 0; box-shadow: none; padding: 4px; color: #f4f1e6; }
+.sh-detail .card h3 { color: var(--gold); font-family: Jua, sans-serif; font-weight: 400; font-size: 20px; }
+.sh-detail .card p, .sh-detail .card li, .sh-detail .card label { color: #e8ebf8; }
+.sh-detail .muted, .sh-detail .small { color: #c9d0f0 !important; }
+.sh-detail .tag { background: #24357f; color: #fff; border-color: #4a5aa0; }
+.sh-detail .btn { background: transparent; color: #fff; border: 1px solid #9fb0f0; }
+.sh-detail .btn.main { background: var(--gold); color: #16204a; border-color: var(--gold); }
+.sh-detail details.fold > summary { background: #24357f; color: #fff; }
+.sh-detail .cp span { color: #c9d0f0; }
+.sh-detail pre { background: #070c22; color: #f3f1e8; border: 1px solid #4a5aa0; }
+.sh-detail .copy { background: var(--gold); color: #16204a; border: 0; }
+.sh-detail .warnbox { background: #3a2410; color: #ffe3b8; border-color: #b86b2a; }
+.sh-detail a { color: #ffd75e; }
+.sh-detail .tchips a.tag { color: #ffd75e; }
+
+/* 아이콘 시트 */
+.ic { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -0.28em; background: url(assets/rpg/icons.webp) no-repeat; background-size: 800% 600%;
+  background-position: calc(var(--ix) * 100% / 7) calc(var(--iy) * 100% / 5); }
+.rpg-menu .ic { width: 26px; height: 26px; }
+@media (max-width: 520px) { .rpg-menu .ic { width: 22px; height: 22px; } }
+.sh-tabs .ic { width: 20px; height: 20px; margin-right: 4px; vertical-align: -5px; }
+.sh-head .ic { width: 28px; height: 28px; vertical-align: -6px; }

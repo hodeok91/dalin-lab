@@ -83,7 +83,8 @@ const stageNo = (q) => { const L = q.track.levels.find(x => x.lv === q.lv); retu
 const worldNo = (t) => window.TRACKS.indexOf(t) + 1;
 const stars = (t) => t.levels.map(L => levelDone(t, L.lv) ? '★' : '☆').join('');
 function drawHud() {
-  const h = $('#hud'); if (!h) return; const x = xpNow();
+  const x = xpNow(); window.RPG?.hud(x);
+  const h = $('#hud'); if (!h) return;
   h.innerHTML = `<img src="assets/hyungaman-face.png" alt=""><span class="hud-t"><b>Lv.${x.lv}</b> <span class="hud-n">${esc(x.title)}</span><span class="hud-bar" aria-hidden="true"><i style="width:${x.pct}%"></i></span></span><span class="sr-only">, 경험치 ${x.into} / ${x.need}. 내 배지 보기</span>`;
 }
 const sfxBtn = $('#sfxBtn');
@@ -136,8 +137,10 @@ function pageHome() {
     : [{ t: '어서 와요, 모험가님! 저는 바이브코딩 코치 형아맨이에요 ⚡', pose: 'talk_open' },
        { t: '여기서는 코딩을 몰라도 "말"로 앱을 만들어요. 3개의 월드에서 앱을 하나씩 완성하는 모험이에요.', pose: 'point_right' },
        { t: '무엇부터 할지 모르겠다면 모험 가방의 🧭 현재 수준 알아보기를 먼저 해 보세요. 휴대폰이라면 WORLD 1부터 바로 시작해도 좋아요!', pose: 'encourage' }];
-  G.talk($('#homeTalk'), lines, { compact: true, endLabel: started && nq ? '이어서 하기 ▶' : !nq ? '내 배지 보기 ▶' : '모험 시작! ▶',
-    onEnd: () => { location.hash = started && nq ? '#/q/' + nq.id : !nq ? '#/me' : '#/track/canvas'; } });
+  const endLabel = started && nq ? '이어서 하기 ▶' : !nq ? '내 배지 보기 ▶' : '모험 시작! ▶';
+  const onEnd = () => { location.hash = started && nq ? '#/q/' + nq.id : !nq ? '#/me' : '#/track/canvas'; };
+  if (window.RPG) { lines[lines.length - 1].t = lines[lines.length - 1].t.replace('모험 가방의 🧭 현재 수준 알아보기', '🗼 직업의 탑에서 현재 수준 알아보기'); return window.RPG.village(main, lines, endLabel, onEnd); }
+  G.talk($('#homeTalk'), lines, { compact: true, endLabel, onEnd });
 }
 
 /* ---------- 현재 수준 알아보기 (1분 진단 · AI이솦 AI 역량 진단 · AI이솦 CT 테스트) ---------- */
@@ -627,8 +630,9 @@ function route(keep) {
   stopSpeak();
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'); const params = new URLSearchParams(qs || '');
   const [seg, arg] = path.split('/');
-  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe };
+  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe, lab: () => window.RPG ? window.RPG.pageLab(main) : pagePrompt() };
   (R[seg || ''] || notFound)();
+  window.RPG?.scene(seg || '', main);
   drawHud();
   const navKey = { track: 'quests', q: 'quests', diag: 'home', t: 'dict', play: 'dict', anti: 'quests', coach: 'home' }[seg] || seg || 'home';
   $$('[data-nav]').forEach(a => a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
