@@ -266,3 +266,9 @@ a.tlink:hover, a.tlink:focus-visible { background: rgba(255,213,74,.2); border-r
 .cl-flow a > span { font-size: 22px; } .cl-flow small { opacity: .8; font-size: 13px; }
 .cl-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 8px; }
 .cl-pg { opacity: .8; font-size: 14px; }
+/* 돌아가기 버튼 */
+.rpg .win-l { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rpg .win-l > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.win-back { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 10px; background: #ffd54a; color: #16204a !important; font-weight: 700; font-size: 15px; text-decoration: none; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.win-back:hover, .win-back:focus-visible { background: #ffe27a; outline: 3px solid #fff; outline-offset: 1px; }
+.sh-head .win-back { margin-right: 10px; }

@@ -321,6 +321,23 @@ function pageLab(main) {
 }
 
 /* ---------- 화면이 바뀔 때마다: 장소·창 제목 ---------- */
+
+/* ---------- 지나온 길 기억하기: 어디서 왔든 '◀ 돌아가기'로 바로 전 화면으로 ---------- */
+const HKEY = 'hgm:trail';
+const here = () => (/tools\.html$/.test(location.pathname) ? 'tools.html' : 'index.html') + (location.hash || '#/');
+function trail(title) {
+  let t = []; try { t = JSON.parse(sessionStorage.getItem(HKEY) || '[]'); } catch {}
+  const h = here(), clean = (title || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s+/g, ' ').trim().slice(0, 24) || '이전 화면';
+  if (/#\/$/.test(h) && !/tools/.test(h)) t = [{ h, t: '마을 지도' }];          // 마을로 나오면 길을 새로 시작
+  else if (t.length >= 2 && t[t.length - 2].h === h) t.pop();                     // 돌아가기(뒤로) 한 경우
+  else if (t.length && t[t.length - 1].h === h) t[t.length - 1].t = clean;      // 같은 화면 다시 그림
+  else t.push({ h, t: clean });
+  t = t.slice(-30); try { sessionStorage.setItem(HKEY, JSON.stringify(t)); } catch {}
+  const prev = t.length >= 2 ? t[t.length - 2] : null;
+  if (!prev || /#\/$/.test(prev.h) && !/tools/.test(prev.h)) return '';
+  const href = /^index\.html/.test(prev.h) && !/tools\.html$/.test(location.pathname) ? prev.h.replace(/^index\.html/, '') : prev.h;
+  return `<a class="win-back" href="${esc(href)}" aria-label="${esc(prev.t)}(으)로 돌아가기">◀ ${esc(prev.t)}</a>`;
+}
 function scene(seg, main) {
   mount(); place(ROUTE_LOC[seg] ?? 'board');
   curWho = LOC[curLoc].who;
@@ -328,9 +345,11 @@ function scene(seg, main) {
   if (seg) {
     // 내용 화면은 '메뉴 창' 안에 넣어요
     main.classList.add('rpg-win');
-    if (!$('.win-bar', main)) main.insertAdjacentHTML('afterbegin', `<div class="win-bar"><span>${esc(LOC[curLoc].title)}</span><a class="win-x" href="#/" aria-label="마을 지도로 나가기">✕</a></div>`);
+    const tab = $('.cl-toc a.on', main);
+    const back = trail(tab ? '연수실 · ' + tab.textContent.replace(/^(\d+단계|안내)/, '').replace(/^[^\p{L}\p{N}]+/u, '').trim() : (($('h1', main) || {}).textContent || LOC[curLoc].title));
+    if (!$('.win-bar', main)) main.insertAdjacentHTML('afterbegin', `<div class="win-bar"><span class="win-l">${back}<span>${esc(LOC[curLoc].title)}</span></span><a class="win-x" href="#/" aria-label="마을 지도로 나가기">✕</a></div>`);
     if (!main.dataset.talked) { dlg.hidden = true; document.documentElement.classList.add('dlg-off'); }
-  } else main.classList.remove('rpg-win');
+  } else { main.classList.remove('rpg-win'); trail('마을 지도'); }
   if (!dlg.hidden) document.documentElement.classList.remove('dlg-off');
   delete main.dataset.talked;
   iconize(main);
@@ -347,7 +366,7 @@ function shopUI() {
   const subOf = (t) => (SUB && SUB[t.id]) || '';
   const total = secs.reduce((a, x) => a + x.items.length, 0);
   const ui = document.createElement('section'); ui.className = 'rpg-shop'; ui.setAttribute('aria-label', '도구 상점');
-  ui.innerHTML = `<div class="sh-head"><h1>🧰 도구 상점</h1><span class="sh-n">아이템 ${total}</span><a class="sh-x" href="index.html#/" aria-label="상점 닫고 마을로">✕</a></div>
+  ui.innerHTML = `<div class="sh-head">${window.__hgmBack || ''}<h1>🧰 도구 상점</h1><span class="sh-n">아이템 ${total}</span><a class="sh-x" href="index.html#/" aria-label="상점 닫고 마을로">✕</a></div>
     <div class="sh-tabs" role="tablist">${secs.map(x => `<button type="button" role="tab" data-s="${x.id}">${esc(x.name.replace(/ 만들기$/, ''))}<small>${x.items.length}</small></button>`).join('')}</div>
     <div class="sh-body"><ul class="sh-list" role="listbox" aria-label="아이템 목록"></ul><div class="sh-detail" tabindex="-1" aria-live="polite"></div></div>`;
   document.body.appendChild(ui);
@@ -389,7 +408,8 @@ function shopUI() {
 function page(loc, lines) {
   const kids = [...document.body.children].filter(e => !/^(SCRIPT|STYLE|DIALOG)$/.test(e.tagName));
   const win = document.createElement('div'); win.className = 'shop-win';
-  win.innerHTML = `<div class="win-bar"><span>${esc(LOC[loc].title)}</span><a class="win-x" href="index.html#/" aria-label="마을 지도로 나가기">✕</a></div>`;
+  const back = trail(LOC[loc].title); window.__hgmBack = back;
+  win.innerHTML = `<div class="win-bar"><span class="win-l">${back}<span>${esc(LOC[loc].title)}</span></span><a class="win-x" href="index.html#/" aria-label="마을 지도로 나가기">✕</a></div>`;
   document.body.prepend(win); kids.forEach(k => win.appendChild(k));
   mount(); place(loc); curWho = LOC[curLoc].who;
   document.documentElement.classList.add('rpg-page');
