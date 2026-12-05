@@ -35,13 +35,13 @@ const LOC = {
   inn: { bg: 'village', title: '🎒 모험가 여관', who: 'hyungaman' },
   shop: { bg: 'shop', title: '🧰 도구 상점', who: 'hyungaman' },
 };
-const ROUTE_LOC = { '': 'village', quests: 'board', track: 'board', q: 'board', anti: 'board', dict: 'library', t: 'library', diag: 'tower', play: 'lab', prompt: 'lab', coach: 'lab', lab: 'lab', class: 'lab', me: 'inn' };
+const ROUTE_LOC = { '': 'village', classes: 'lab', learn: 'lab', quests: 'board', track: 'board', q: 'board', anti: 'board', dict: 'library', t: 'library', diag: 'tower', play: 'lab', prompt: 'lab', coach: 'lab', lab: 'lab', class: 'lab', me: 'inn' };
 const BLD = [
   { id: 'board', name: '모험 게시판', sub: '퀘스트 고르기', href: '#/quests' },
   { id: 'shop', name: '도구 상점', sub: '자료 받기 · 프롬프트', href: 'tools.html' },
   { id: 'tower', name: '직업의 탑', sub: '현재 수준 알아보기', href: '#/diag' },
   { id: 'library', name: '용어 도감', sub: '모르는 말 찾기', href: '#/dict' },
-  { id: 'lab', name: '달인 연구소', sub: '연습장 · 프롬프트 공식', href: '#/lab' },
+  { id: 'lab', name: '달인 연구소', sub: '연수 자료실 · 연습장', href: '#/lab' },
   { id: 'inn', name: '모험가 여관', sub: '내 배지 · 기록', href: '#/me' },
 ];
 
@@ -76,6 +76,7 @@ function mount() {
       <div class="rpg-ctrl">
         <span class="rpg-cnt" id="rpgCnt" aria-hidden="true"></span>
         <button type="button" class="rpg-all" id="rpgAll">대화 모두 보기</button>
+        <button type="button" class="rpg-all rpg-skip" id="rpgSkip">건너뛰기 ⏭</button>
         <button type="button" class="rpg-fold" id="rpgFold" aria-expanded="true">접기 ▼</button>
         <button type="button" class="rpg-next" id="rpgNext">다음 ▶</button>
       </div>
@@ -236,6 +237,8 @@ function talk(root, lines, opt = {}) {
   };
   $('.rpg-box').onclick = (e) => { if (!e.target.closest('button, a')) next.click(); };
   all.hidden = lines.length < 2;
+  const skip = $('#rpgSkip');
+  if (skip) { skip.hidden = lines.length < 2; skip.onclick = () => { clearInterval(timer); typing = false; ended = true; skip.hidden = true; fold(true); if (opt.onSkip) opt.onSkip(); }; }
   all.onclick = () => {
     clearInterval(timer); typing = false; i = lines.length - 1;
     txt.innerHTML = `<span class="rpg-list">${lines.map(l => esc(l.t)).join('<br>')}</span>`;
@@ -278,7 +281,7 @@ function iconize(root) {
   if (!root) return;
   repaint(root);
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => {
-    const p = n.parentElement; if (!p || p.closest('pre, code, textarea, script, style, .ic, [contenteditable], .rpg-text, option')) return NodeFilter.FILTER_REJECT;
+    const p = n.parentElement; if (!p || p.closest('pre, code, textarea, script, style, svg, .ic, [contenteditable], .rpg-text, option')) return NodeFilter.FILTER_REJECT;
     ICON_RE.lastIndex = 0; return ICON_RE.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } });
   const list = []; while (w.nextNode()) list.push(w.currentNode);
   list.forEach(n => {
@@ -293,6 +296,7 @@ function village(main, lines, endLabel, onEnd) {
   main.innerHTML = `<h1 class="sr-only">형아맨의 바이브코딩 교실 — 달인 마을</h1>
   <div class="rpg-map" id="rpgMap">
     <ul class="rpg-blds">${BLD.map(b => `<li class="bld b-${b.id}"><a href="${b.href}"><img src="${A}bld-${b.id}.webp" alt="" width="320" height="320" loading="eager"><span class="bld-n">${esc(b.name)}<small>${esc(b.sub)}</small></span></a></li>`).join('')}</ul>
+    <a class="map-sign" href="#/classes"><b>📣 연수 자료실</b><small>오늘 연수는 여기로</small></a>
     <span class="walker w-hyungaman" aria-hidden="true"></span>
     <span class="walker w-director" aria-hidden="true"></span>
   </div>`;
@@ -308,12 +312,12 @@ addEventListener('resize', fit);
 /* ---------- 연구소 (연습장 모음) ---------- */
 function pageLab(main) {
   main.innerHTML = `<h1>🧪 달인 연구소</h1><p class="muted">연구소장이 내주는 연습 과제예요. 고른 곳으로 바로 들어가요.</p>
-  <a class="class-banner" href="#/class"><span aria-hidden="true">📣</span><b>연수실 — 오늘 연수 자료 바로 받기</b><small>설계서 템플릿 · 프롬프트 모음 · 보안 점검표 · Q&A</small></a>
+  <a class="class-banner" href="#/classes"><span aria-hidden="true">🗂️</span><b>연수 자료실 — 연수별 자료 모아 보기</b><small>오늘 연수: 내 앱, 설계부터 바이브코딩까지</small></a>
   <ul class="bag">
     <li><a href="#/prompt"><span aria-hidden="true">🪄</span><b>프롬프트 공식</b><small>빈칸 채우기 → 완성 주문서 복사</small></a></li>
     <li><a href="#/play?k=html"><span aria-hidden="true">🧪</span><b>코드 놀이터</b><small>진짜 코드를 고쳐 보기</small></a></li>
     <li><a href="#/quests"><span aria-hidden="true">📜</span><b>퀘스트 연습</b><small>예제 파일 받기 · 프롬프트 복사</small></a></li>
-    <li><a href="#/coach"><span aria-hidden="true">🧩</span><b>형아맨 코치</b><small>실제 화면 도우미 설치</small></a></li>
+    <li><a href="#/learn"><span aria-hidden="true">🌐</span><b>바깥 배움터</b><small>AI이솦 · 무료 강좌 · 교사용 가이드</small></a></li>
   </ul>`;
   main.dataset.talked = '1';
   talk(null, [{ t: '어서 와요! 여기는 마음껏 연습하는 곳이에요. 프롬프트 공식으로 주문서를 만들어 보거나, 코드 놀이터에서 직접 고쳐 봐요.', pose: 'explain', who: 'director' },
@@ -362,7 +366,7 @@ function shopUI() {
   if (!window.SHOP) return false;
   const { SECS, card, SUB } = window.SHOP;
   const secs = SECS.filter(x => x.items && x.items.length);
-  const stars = (t) => { const m = (t.meta || []).join(' '); return /WORLD 3|고급/.test(m) ? '★★★' : /WORLD 2/.test(m) ? '★★' : '★'; };
+  const stars = (t) => { const m = (t.meta || []).join(' '); return /WORLD 3|CH\.5|CH\.6|CH\.7|고급/.test(m) ? '고급' : /WORLD 2|CH\.4|중급/.test(m) ? '중급' : '입문'; };
   const subOf = (t) => (SUB && SUB[t.id]) || '';
   const total = secs.reduce((a, x) => a + x.items.length, 0);
   const ui = document.createElement('section'); ui.className = 'rpg-shop'; ui.setAttribute('aria-label', '도구 상점');
@@ -386,7 +390,7 @@ function shopUI() {
     const x = secs.find(y => y.id === sid) || secs[0]; cur = x;
     $$('.sh-tabs button', ui).forEach(b => b.setAttribute('aria-selected', String(b.dataset.s === x.id)));
     let last = null;
-    list.innerHTML = x.items.map(t => { const g = subOf(t); const h = g && g !== last ? `<li class="sh-g" role="presentation">${esc(g)}</li>` : ''; last = g || last; return h + `<li data-id="${t.id}"><button type="button" role="option"><span class="cur" aria-hidden="true">▶</span><span class="nm">${esc(t.name)}</span><span class="st" aria-label="난이도 ${stars(t).length}">${stars(t)}</span></button></li>`; }).join('');
+    list.innerHTML = x.items.map(t => { const g = subOf(t); const h = g && g !== last ? `<li class="sh-g" role="presentation">${esc(g)}</li>` : ''; last = g || last; return h + `<li data-id="${t.id}"><button type="button" role="option"><span class="cur" aria-hidden="true">▶</span><span class="nm">${esc(t.name)}</span><span class="st lv-${stars(t)}">${stars(t)}</span></button></li>`; }).join('');
     pick(x.items.find(t => t.id === itemId) || x.items[0]);
   };
   ui.addEventListener('click', (e) => {

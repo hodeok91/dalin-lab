@@ -272,3 +272,84 @@ a.tlink:hover, a.tlink:focus-visible { background: rgba(255,213,74,.2); border-r
 .win-back { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 10px; background: #ffd54a; color: #16204a !important; font-weight: 700; font-size: 15px; text-decoration: none; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .win-back:hover, .win-back:focus-visible { background: #ffe27a; outline: 3px solid #fff; outline-offset: 1px; }
 .sh-head .win-back { margin-right: 10px; }
+/* 2026-12: 연수실 단계형 · 자료실 · 건너뛰기 */
+.rpg-ctrl .rpg-skip[hidden] { display: none; }
+.map-sign { position: absolute; left: 50%; top: 64%; translate: -50% 0; z-index: 4; display: inline-grid; padding: 6px 12px; background: var(--dlg-bg, #16204a); color: var(--gold, #ffd54a); border: 2px solid var(--gold, #ffd54a); border-radius: 12px; font-weight: 800; font-size: 15px; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.35); animation: signbob 2.4s ease-in-out infinite; }
+.map-sign small { color: #fff; font-weight: 500; font-size: 11px; }
+.map-sign:hover, .map-sign:focus-visible { background: var(--gold, #ffd54a); color: #16204a; }
+.map-sign:hover small, .map-sign:focus-visible small { color: #16204a; }
+@keyframes signbob { 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .map-sign { animation: none; } }
+.cl-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cl-pick { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 8px 0 12px; }
+.cl-pickb { display: grid; gap: 2px; padding: 12px 14px; border: 2px solid rgba(255,255,255,.3); border-radius: 14px; color: inherit; text-decoration: none; background: rgba(255,255,255,.05); }
+.cl-pickb > span { font-size: 24px; } .cl-pickb small { opacity: .85; font-size: 13px; }
+.cl-pickb:hover, .cl-pickb:focus-visible { border-color: #ffd54a; }
+.cl-pickb.on { border-color: #ffd54a; background: rgba(255,213,74,.18); box-shadow: 0 0 0 2px rgba(255,213,74,.35) inset; }
+.cl-stepper { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 4px 0 0; }
+.cl-stepper a { display: inline-block; padding: 6px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); color: inherit; text-decoration: none; font-size: 14px; }
+.cl-stepper a.on { background: #ffd54a; color: #16204a; border-color: #ffd54a; font-weight: 800; }
+.cl-stepper a.done { border-color: #7fd18b; color: #bff0c6; }
+.cl-sub { border: 2px solid #ffd54a; }
+.cl-subh { font-size: 22px; margin: 0; }
+.cl-sh { font-size: 16px; margin: 12px 0 4px; }
+.cl-subnav { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.cl-toc a.cl-arch { border-style: dashed; }
+.cl-arch-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.cl-arch-card { display: grid; gap: 4px; align-content: start; color: inherit; text-decoration: none; border: 2px solid rgba(255,213,74,.5); margin: 0; }
+.cl-arch-card:hover, .cl-arch-card:focus-visible { border-color: #ffd54a; background: rgba(255,213,74,.1); }
+.cl-arch-ic { font-size: 34px; }
+.cl-arch-card b { font-size: 19px; }
+.sh-list .st.lv-입문 { color: #8fe39b; } .sh-list .st.lv-중급 { color: #ffd54a; } .sh-list .st.lv-고급 { color: #ff9a8a; }
+.ln-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.ln-card { margin: 0; border-top: 4px solid var(--ln); }
+.ln-pic { width: 100%; height: auto; display: block; margin-bottom: 8px; }
+.ln-h { font-size: 19px; margin: 2px 0 4px; }
+.ln-card ul, .ln-card ol { margin: 4px 0 6px; padding-left: 20px; }
+/* 도구 상점 상세: 단계별 슬라이드 */
+.sl { display: flex; flex-direction: column; gap: 10px; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.sl-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; }
+.sl-tab { flex: 0 0 auto; font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); color: inherit; cursor: pointer; }
+.sl-tab.on { background: #ffd54a; color: #16204a; border-color: #ffd54a; font-weight: 800; }
+.sl-view { min-height: 340px; }
+.sl-page { animation: slin .25s ease; }
+@keyframes slin { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .sl-page { animation: none; } }
+.sl-hero h3 { font-size: 24px; margin: 8px 0 6px; color: #ffd54a; }
+.sl-lead { font-size: 17px; line-height: 1.7; margin: 0 0 10px; }
+.sl-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.sl-fact { padding: 6px 12px; border-radius: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); font-size: 14px; }
+.sl-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.sl-link { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; border: 1.5px solid rgba(255,255,255,.35); color: inherit; text-decoration: none; font-weight: 700; font-size: 14px; background: rgba(255,255,255,.05); }
+.sl-link.main { background: #ffd54a; color: #16204a; border-color: #ffd54a; }
+.sl-link.gh .sl-li { color: #8fe39b; } .sl-link.main.gh .sl-li { color: #16204a; }
+.sl-link:hover, .sl-link:focus-visible { border-color: #ffd54a; }
+.sl-li { font-size: 16px; }
+.sl-vids { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin: 6px 0 10px; }
+.sl-vid { position: relative; display: grid; gap: 6px; color: inherit; text-decoration: none; }
+.sl-vid img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; border: 2px solid rgba(255,255,255,.25); }
+.sl-play { position: absolute; left: 50%; top: 36%; translate: -50% -50%; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #e53935; color: #fff; font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.4); }
+.sl-vid b { font-size: 14px; }
+.sl-hint { font-size: 14px; color: #ffd54a; margin: 10px 0 0; }
+.sl-h { font-size: 19px; margin: 4px 0 10px; color: #ffd54a; }
+.sl-cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.sl-card { position: relative; padding: 14px 14px 12px 46px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(255,255,255,.18); }
+.sl-card p { margin: 0; line-height: 1.6; font-size: 15px; }
+.sl-n { position: absolute; left: 12px; top: 12px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #ffd54a; color: #16204a; font-weight: 800; font-size: 13px; }
+.sl-card:not(:has(.sl-n)) { padding-left: 14px; }
+.sl-step { display: grid; justify-items: center; text-align: center; gap: 14px; padding: 18px 10px; border-radius: 18px; background: linear-gradient(180deg, rgba(255,213,74,.14), rgba(255,255,255,.03)); border: 2px solid rgba(255,213,74,.45); }
+.sl-bar { width: 100%; height: 8px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; }
+.sl-bar i { display: block; height: 100%; background: #ffd54a; border-radius: 99px; }
+.sl-big { font-family: Jua, sans-serif; font-size: 64px; line-height: 1; color: #ffd54a; }
+.sl-big small { font-size: 22px; opacity: .7; margin-left: 4px; }
+.sl-steptext { font-size: 20px; line-height: 1.6; margin: 0; max-width: 34em; }
+.sl-chk { list-style: none; padding: 0; display: grid; gap: 8px; }
+.sl-chk label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 15px; }
+.sl-warns { display: grid; gap: 8px; margin-bottom: 10px; }
+.sl-warn { padding: 10px 14px; border-left: 5px solid #ff9a5a; border-radius: 10px; background: rgba(255,154,90,.12); font-size: 15px; line-height: 1.6; }
+.sl-list { font-size: 15px; line-height: 1.7; }
+.sl-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.15); }
+.sl-nav button { font: inherit; font-weight: 800; min-height: 42px; padding: 6px 16px; border-radius: 12px; cursor: pointer; border: 1.5px solid #9fb0f0; background: transparent; color: #fff; }
+.sl-nav .sl-next { background: #ffd54a; color: #16204a; border-color: #ffd54a; }
+.sl-nav button:disabled { opacity: .4; cursor: default; }
+.sl-count { font-size: 14px; opacity: .85; }

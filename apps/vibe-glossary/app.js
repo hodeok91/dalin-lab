@@ -69,7 +69,7 @@ async function copy(text, btn) {
   if (btn) { const o = btn.textContent; btn.textContent = '✅ 복사했어요'; setTimeout(() => btn.textContent = o, 1600); }
   announce('복사했어요');
 }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy, b); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; copy(b.dataset.copy, b); if (b.dataset.next) { b.textContent = '✅ 복사했어요! 오른쪽 AI에 붙여 넣어요'; const to = b.dataset.next; setTimeout(() => { location.hash = to; }, 1100); } });
 
 /* =========================================================
    화면: 월드맵(홈) — 게임처럼 월드를 골라요
@@ -102,7 +102,7 @@ function sideCard(t) {
   if (t.id === 'antigravity') return `<div class="card side-card"><b>🪟 옆에 띄워서 해요</b><p class="small" style="margin:4px 0 0">안티그래비티를 실행해 <kbd>윈도우 키</kbd> + <kbd>→</kbd>로 오른쪽 반에 두고, ${SNAP}. 영어 버튼은 <a href="#/anti">화면 번역표</a>를 보면 돼요.</p></div>`;
   if (DEV.mobile) return `<div class="card side-card"><b>📱 휴대폰은 앱을 오가며 해요</b><p class="small" style="margin:4px 0 0">여기서 할 일을 읽고 → ${esc(t.tool)} 앱에서 따라 한 뒤 → 돌아와 확인해요. 주문서는 [📋 복사하기]로 옮겨요.</p></div>`;
   return `<div class="card side-card"><b>🪟 옆에 띄워서 해요</b>
-    <div class="row" style="margin-top:6px"><a class="btn" href="${esc(t.url)}" data-side="${esc(t.url)}" target="_blank" rel="noopener">오른쪽에 ${esc(t.tool)} 띄우기 ↗</a></div>
+    <div class="row" style="margin-top:6px"><a class="btn" href="${esc(t.url)}" data-side="${esc(t.url)}" target="_blank" rel="noopener">오른쪽에 ${esc(t.openAs || t.tool)} 띄우기 ↗</a></div>
     <p class="small" style="margin:6px 0 0">${SNAP}. 왼쪽에서 읽고, 오른쪽에서 따라 해요.</p>
     ${t.kind ? '' : `<details class="small" style="margin-top:6px"><summary>더 편하게: 형아맨 코치 확장 (선택)</summary>${coachCard('track')}</details>`}</div>`;
 }
@@ -150,6 +150,7 @@ function pageHome() {
     <li><a href="#/me"><span aria-hidden="true">🏅</span><b>내 배지</b><small>Lv.${x.lv} · 합격증</small></a></li>
     <li><a href="#/coach"><span aria-hidden="true">🧩</span><b>형아맨 코치</b><small>${ext.on ? '연결됨 ✔' : '실제 화면 도우미'}</small></a></li>
     <li><a href="tools.html"><span aria-hidden="true">🧰</span><b>도구 창고</b><small>캐릭터·영상·게임·앱 만들기</small></a></li>
+    <li><a href="#/learn"><span aria-hidden="true">🌐</span><b>바깥 배움터</b><small>AI이솦 · 무료 강좌 · 가이드</small></a></li>
   </ul>
   <details class="card why"><summary><b>왜 제미나이로 시작해요?</b></summary>
     <ul><li><b>💸 무료예요</b> — 제미나이·AI 스튜디오·안티그래비티 모두 구글 계정으로 무료로 쓸 수 있어요. (사용량 한도는 있어요)</li>
@@ -162,9 +163,11 @@ function pageHome() {
     : [{ t: '어서 와요, 모험가님! 저는 바이브코딩 코치 형아맨이에요 ⚡', pose: 'talk_open' },
        { t: '여기서는 코딩을 몰라도 "말"로 앱을 만들어요. 튜토리얼 → 준비사항 → 수준 체크 → 실습 → 보안 점검, 챕터 순서대로 차근차근 가요.', pose: 'point_right' },
        { t: '무엇부터 할지 모르겠다면 모험 가방의 🧭 현재 수준 알아보기를 먼저 해 보세요. 처음이라면 모험 게시판의 CH.0 튜토리얼부터 시작해요!', pose: 'encourage' }];
-  const endLabel = started && nq ? '이어서 하기 ▶' : !nq ? '내 배지 보기 ▶' : '모험 시작! ▶';
-  const onEnd = () => { location.hash = started && nq ? '#/q/' + nq.id : !nq ? '#/me' : '#/track/canvas'; };
-  if (window.RPG) { lines[lines.length - 1].t = lines[lines.length - 1].t.replace('모험 가방의 🧭 현재 수준 알아보기', '🗼 직업의 탑에서 현재 수준 알아보기'); return window.RPG.village(main, lines, endLabel, onEnd); }
+  if (started && nq) lines[1].t += ' 모험 게시판에서 이어서 해도 되고, 지도를 둘러봐도 돼요.';
+  else if (nq) lines.push({ t: '먼저 지도를 천천히 둘러보세요. 건물을 누르면 들어가요. 오늘 연수에 오셨다면 📣 연수 자료실 팻말을 눌러요!', pose: 'point_right' });
+  const endLabel = '지도 둘러보기 ✔';
+  const onEnd = null;
+  if (window.RPG) { lines.forEach(l => { l.t = l.t.replace('모험 가방의 🧭 현재 수준 알아보기', '🗼 직업의 탑에서 현재 수준 알아보기'); }); return window.RPG.village(main, lines, endLabel, onEnd); }
   G.talk($('#homeTalk'), lines, { compact: true, endLabel, onEnd });
 }
 
@@ -293,11 +296,12 @@ function pageQuests() {
     <span class="w-stars">${diagLast ? '★' : '☆'}</span><span class="w-bar" aria-hidden="true"><i style="width:${diagLast ? 100 : 0}%"></i></span>
     <span class="w-go">${diagLast ? '✅ 진단 완료 · 다시 하기 ▶' : '진단하기 ▶'}</span></a>`;
   const part = (n, title, desc, cards) => `<section class="chap"><h2 class="sec"><span class="kicker">PART ${n}</span> ${title}</h2><p class="small muted" style="margin:-4px 0 10px">${desc}</p><div class="worlds">${cards}</div></section>`;
-  main.innerHTML = `<a class="class-banner" href="#/class"><span aria-hidden="true">📣</span><b>연수실 — 오늘 연수 자료 바로 받기</b><small>설계서 템플릿 · 프롬프트 모음 · 보안 점검표 · Q&A</small></a>
+  main.innerHTML = `<a class="class-banner" href="#/classes"><span aria-hidden="true">🗂️</span><b>연수 자료실 — 연수별 자료 모아 보기</b><small>오늘 연수: 내 앱, 설계부터 바이브코딩까지</small></a>
   <h1>📜 모험 게시판 — 챕터 순서대로</h1><p class="muted">튜토리얼 → 준비사항 → 나의 수준 체크 → 실습(앱 만들기) → 보안 점검 순서로 차근차근 배워요. 실습은 <b>교실을 왼쪽, 도구를 오른쪽</b>에 띄워 놓고 해요. 기록은 이 기기에만 저장돼요 (로그인 없음).</p>
   ${part(1, '시작하기', '교실 사용법과 옆에 띄우기, 실습 전 준비물, 내 수준 확인', by('intro').map(worldCard).join('') + diagCard)}
   ${part(2, '실습 — 앱 만들기', '도구 하나가 챕터 하나예요. 처음이면 CH.3, 경험자는 진단 결과대로 시작해요.', by('world').map(worldCard).join(''))}
   ${part(3, '보안 점검과 출시', '만든 앱을 공개하기 전에 꼭 거치는 마지막 챕터예요.', by('final').map(worldCard).join(''))}
+  ${by('extra').length ? part(4, '더 해 보기 — 활용 실습', '2시간 완성 코스, 특수교육 맞춤 화면, 정보 동아리 실습처럼 목적에 맞게 골라서 해요.', by('extra').map(worldCard).join('')) : ''}
   ${T.map(t => `<h2 class="sec">CH.${worldNo(t)} · ${t.icon} ${esc(t.tool)}</h2>${zones(t)}`).join('')}`;
 }
 function zones(t, hl = 'h3') {
@@ -331,7 +335,7 @@ function pageTrack(id, params) {
     <h1><span aria-hidden="true">${t.icon}</span> ${esc(t.tool)}</h1>
     <p>🏁 완성할 앱: <b>${esc(t.app)}</b> · ${esc(t.device)}</p>
     <div class="w-bar" role="img" aria-label="월드 진행 ${pct}%"><i style="width:${pct}%"></i></div>
-    <div class="row" style="margin-top:10px"><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a>${id === 'antigravity' ? '<a class="btn ghost" href="#/anti">🔤 화면 번역표</a>' : ''}</div></section>
+    <div class="row" style="margin-top:10px"><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.openAs || t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a>${id === 'antigravity' ? '<a class="btn ghost" href="#/anti">🔤 화면 번역표</a>' : ''}</div></section>
   <div id="wTalk"></div>
   ${id === 'antigravity' ? antiSetup() + sideCard(t) : sideCard(t)}
   ${zones(t, 'h2')}`;
@@ -339,53 +343,111 @@ function pageTrack(id, params) {
     id === 'antigravity' ? { t: '이 월드는 PC에서만 할 수 있어요. 아래 준비물 2개를 먼저 설치해 주세요!', pose: 'point_right' }
       : DEV.mobile ? { t: '휴대폰이면 여기서 퀘스트를 읽고, 제미나이 앱에서 따라 한 다음 돌아와 확인하면 돼요.', pose: 'point_right' }
       : { t: `PC라면 [오른쪽에 ${t.tool} 띄우기]를 누르고, 이 교실은 윈도우 키 + ←로 왼쪽 반에 붙여요. 왼쪽에서 읽고 오른쪽에서 따라 해요!`, pose: 'point_right' },
-    nq ? { t: `다음 스테이지는 ${stageNo(nq)} «${nq.title}»이에요. 출발!`, pose: 'encourage' } : { t: '이 챕터를 모두 끝냈어요! 다음 챕터로 가 볼까요?', pose: 'clap' }];
-  G.talk($('#wTalk'), lines, { compact: true, endLabel: nq ? `${stageNo(nq)} 시작 ▶` : '월드맵으로 ▶', onEnd: () => { location.hash = nq ? '#/q/' + nq.id : '#/'; } });
+    nq ? { t: `아래에서 하고 싶은 스테이지를 골라요. 순서대로라면 ${stageNo(nq)} «${nq.title}»부터예요.`, pose: 'encourage' } : { t: '이 챕터를 모두 끝냈어요! 다음 챕터로 가 볼까요?', pose: 'clap' }];
+  G.talk($('#wTalk'), lines, { compact: true, endLabel: '알겠어요 ✔' });
   if (lv) { const el = $(`#lv-${id}-${lv}`); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 50); }
 }
 
 /* ---------- 연수실: 이 페이지 하나로 연수 진행 ---------- */
-function pageClass(arg) {
+function pageClass(parts) {
   const C = window.CLASS, F = window.CLASS_FILES || [];
   if (!C) return notFound();
-  const N = C.steps.length, n = Math.min(Math.max(parseInt(arg, 10) || 0, 0), N);
-  const pr = ([nm, p]) => `<div class="cl-pr"><div class="cl-pr-h"><b>${esc(nm)}</b><button type="button" class="btn sm" data-copy="${esc(p)}">📋 복사하기</button></div><pre class="copybox">${esc(p)}</pre></div>`;
-  const tabs = [['📣', '오늘의 안내'], ...C.steps.map(st => [st.icon, st.title.split(' — ')[0]])];
-  const nav = `<nav class="cl-toc" aria-label="연수 페이지">${tabs.map(([ic, t], i) => `<a href="#/class/${i}"${i === n ? ' aria-current="page" class="on"' : ''}><small>${i ? i + '단계' : '안내'}</small>${ic} ${esc(t)}</a>`).join('')}</nav>`;
-  const pager = `<nav class="cl-pager" aria-label="이전·다음 페이지">${n > 0 ? `<a class="btn ghost" href="#/class/${n - 1}">◀ ${esc(tabs[n - 1][1])}</a>` : '<span></span>'}<span class="cl-pg">${n + 1} / ${N + 1}</span>${n < N ? `<a class="btn" href="#/class/${n + 1}">${esc(tabs[n + 1][1])} ▶</a>` : '<a class="btn" href="#/class/0">처음으로 ↺</a>'}</nav>`;
+  parts = Array.isArray(parts) ? parts : [parts];
+  const N = C.steps.length, n = Math.min(Math.max(parseInt(parts[0], 10) || 0, 0), N);
+  const st = n ? C.steps[n - 1] : null;
+  let tool = null;
+  if (st && st.tracks) { tool = st.tracks[parts[2]] ? parts[2] : (st.tracks[store.get('class-tool', '')] ? store.get('class-tool', '') : null); if (st.tracks[parts[2]]) store.set('class-tool', parts[2]); }
+  const subs = st ? (st.tracks ? (tool ? st.tracks[tool].subs : []) : (st.subs || [])) : [];
+  const m = subs.length ? Math.min(Math.max(parseInt(parts[1], 10) || 0, 0), subs.length - 1) : 0;
+  const href = (i, j, tl) => `#/class/${i}${j != null ? '/' + j : ''}${tl ? '/' + tl : ''}`;
+  const nextHref = () => m < subs.length - 1 ? href(n, m + 1, tool) : (n < N ? href(n + 1) : href(0));
+  const prevHref = () => m > 0 ? href(n, m - 1, tool) : (n > 1 && C.steps[n - 2] ? href(n - 1) : href(0));
+  const tabs = [['📣', '오늘의 안내'], ...C.steps.map(x => [x.icon, x.title.split(' — ')[0]])];
+  const nav = `<nav class="cl-toc" aria-label="연수 페이지"><a href="#/classes" class="cl-arch">🗂️ 연수 자료실</a>${tabs.map(([ic, t], i) => `<a href="${href(i)}"${i === n ? ' aria-current="page" class="on"' : ''}><small>${i ? i + '단계' : '안내'}</small>${ic} ${esc(t)}</a>`).join('')}</nav>`;
   const files = `<section class="card cl-dl" aria-labelledby="dlH"><h2 id="dlH" class="sec" style="margin-top:0">📥 자료 바로 받기</h2>
     <div class="cl-files">${F.map((f, i) => `<button type="button" class="cl-file" data-dl="${i}"><span aria-hidden="true">${f.icon}</span><b>${esc(f.title)}</b><small>${esc(f.small)} · .md</small></button>`).join('')}
     <button type="button" class="cl-file" id="dlAll"><span aria-hidden="true">📦</span><b>세 파일 한 번에</b><small>차례로 내려받아요</small></button></div>
     <p class="small muted" style="margin:8px 0 0">.md 파일은 메모장·한글·구글 문서에서 열려요. <button type="button" class="btn ghost sm" data-copy="https://dalinlab.kr/apps/vibe-glossary/#/class">🔗 이 페이지 주소 복사</button> <button type="button" class="btn ghost sm" onclick="print()">🖨️ 인쇄</button></p></section>`;
+  const box = (label, text, primary) => `<div class="cl-pr"><div class="cl-pr-h"><b>${esc(label)}</b></div><pre class="copybox">${esc(text)}</pre>
+    <div class="row" style="margin-top:8px">${primary ? `<button type="button" class="btn" data-copy="${esc(text)}" data-next="${esc(nextHref())}">📋 복사하고 ${m < subs.length - 1 ? '다음 단계로' : (n < N ? '다음 페이지로' : '처음으로')} ▶</button><button type="button" class="btn ghost sm" data-copy="${esc(text)}">복사만 하기</button>` : `<button type="button" class="btn ghost sm" data-copy="${esc(text)}">📋 복사하기</button>`}</div></div>`;
+  const cards = (arr) => `<div class="cl-tips">${arr.map(([ic, t, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div>`;
   let body;
   if (n === 0) {
-    body = `<section class="card"><h2 class="sec" style="margin-top:0">🎯 오늘의 학습 목표</h2><div class="cl-tips">${C.goals.map(([ic, t, d], i) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${i + 1}. ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div></section>
+    body = `<section class="card"><h2 class="sec" style="margin-top:0">🎯 오늘의 학습 목표</h2>${cards(C.goals.map(([ic, t, d], i) => [ic, `${i + 1}. ${t}`, d]))}</section>
     ${files}
-    <section class="card"><h2 class="sec" style="margin-top:0">🧭 오늘 이렇게 진행해요</h2><ol class="cl-flow">${C.steps.map((st, i) => `<li><a href="#/class/${i + 1}"><span aria-hidden="true">${st.icon}</span><b>${esc(st.title.split(' — ')[0])}</b><small>${esc(st.title.split(' — ')[1] || '')}</small></a></li>`).join('')}</ol>
-    <p class="small" style="margin:10px 0 0">🪟 진행 내내 이 교실은 화면 왼쪽, AI 도구는 오른쪽에 띄워 두고 해요. 프롬프트는 단계마다 [📋 복사하기]로 가져가요.</p></section>`;
+    <section class="card"><h2 class="sec" style="margin-top:0">🧭 오늘 이렇게 진행해요</h2><ol class="cl-flow">${C.steps.map((x, i) => `<li><a href="${href(i + 1)}"><span aria-hidden="true">${x.icon}</span><b>${esc(x.title.split(' — ')[0])}</b><small>${esc(x.title.split(' — ')[1] || '')}</small></a></li>`).join('')}</ol>
+    <p class="small" style="margin:10px 0 0">🪟 진행 내내 이 교실은 화면 왼쪽, AI 도구는 오른쪽에 띄워 두고 해요. 단계마다 프롬프트를 [📋 복사하고 다음 단계로]로 가져가면 화면도 다음 단계로 넘어가요.</p></section>`;
   } else {
-    const st = C.steps[n - 1];
-    body = `<section class="card cl-step" aria-labelledby="clH"><h2 class="sec" id="clH" style="margin-top:0"><span class="kicker">${n}단계</span> ${st.icon} ${esc(st.title)}</h2>
-    <ol class="steps">${st.what.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
-    ${n === 3 ? `<div class="cl-tips" style="margin-top:12px">${C.who.map(([ic, t, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div>` : ''}
-    ${(st.prompts || []).map(pr).join('')}
-    ${st.links ? `<div class="row" style="margin-top:10px">${st.links.map(([nm, h]) => `<a class="btn ghost sm" href="${esc(h)}">${esc(nm)} →</a>`).join('')}</div>` : ''}</section>
-    ${n === 1 ? files : ''}
-    ${n === 3 ? `<section class="card"><h2 class="sec" style="margin-top:0">🧭 도구 고르기 — 왜 제미나이로 시작하나요?</h2><div class="cl-tips">${C.tools.map(([ic, nm, w, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(nm)}</b><p class="small muted" style="margin:2px 0 4px">${esc(w)}</p><p class="small" style="margin:0">${esc(d)}</p></div>`).join('')}</div><p class="small muted" style="margin:8px 0 0">오늘 프롬프트는 어느 도구에서나 그대로 쓸 수 있어요.</p></section>` : ''}
-    ${n === N ? `<section class="card"><h2 class="sec" style="margin-top:0">🎯 원하는 결과를 얻는 요령</h2><div class="cl-tips">${C.tips.map(([ic, t, d]) => `<div class="card"><b><span aria-hidden="true">${ic}</span> ${esc(t)}</b><p class="small" style="margin:4px 0 0">${esc(d)}</p></div>`).join('')}</div></section>
-    <section class="card"><h2 class="sec" style="margin-top:0">🛡️ 보안 Q&amp;A</h2>${C.faq.map(([q, a]) => `<details class="card cl-faq"><summary><b>Q. ${esc(q)}</b></summary><p style="margin:8px 0 0">${esc(a)}</p></details>`).join('')}</section>` : ''}`;
+    const head = `<h2 class="sec cl-h" id="clH" style="margin-top:0"><span><span class="kicker">${n}단계</span> ${st.icon} ${esc(st.title)}</span>${st.tracks ? '<button type="button" class="btn ghost sm" id="toolWhy">🧭 도구 고르기</button>' : ''}</h2>`;
+    if (!st.subs && !st.tracks) {
+      body = `<section class="card cl-step" aria-labelledby="clH">${head}<ol class="steps">${st.what.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
+      ${st.ideas ? `<h3 class="cl-sh">💡 아이디어가 없다면 — 이런 앱 어때요?</h3>${cards(st.ideas)}<p class="small muted" style="margin:6px 0 0">마음에 드는 걸 골라 “누가 · 언제 · 무엇을” 한 줄로 바꿔 소개해요.</p>` : ''}
+      ${st.links ? `<div class="row" style="margin-top:10px">${st.links.map(([nm, h]) => `<a class="btn ghost sm" href="${esc(h)}">${esc(nm)} →</a>`).join('')}</div>` : ''}</section>${files}`;
+    } else {
+      const picker = st.tracks ? `<div class="cl-pick" role="group" aria-label="쓸 도구 고르기">${Object.entries(st.tracks).map(([k, tr]) => `<a class="cl-pickb${k === tool ? ' on' : ''}" href="${href(n, 0, k)}"${k === tool ? ' aria-current="true"' : ''}><span aria-hidden="true">${tr.icon}</span><b>${esc(tr.label)}</b><small>${esc(tr.small)}</small></a>`).join('')}</div>` : '';
+      const stepper = subs.length ? `<ol class="cl-stepper" aria-label="세부 단계">${subs.map((x, j) => `<li><a href="${href(n, j, tool)}" class="${j === m ? 'on' : j < m ? 'done' : ''}"${j === m ? ' aria-current="step"' : ''}>${j < m ? '✔ ' : ''}${esc(x.n)}</a></li>`).join('')}</ol>` : '';
+      const x = subs[m];
+      let sub = '';
+      if (!x) sub = '<p class="hint">👆 먼저 위에서 내가 쓸 도구를 골라요. 고르면 그 도구에 맞는 순서가 나와요.</p>';
+      else {
+        let inner = '';
+        if (x.kind === 'tips') inner = cards(C.tips);
+        else if (x.kind === 'faq') inner = C.faq.map(([q, a]) => `<details class="card cl-faq"><summary><b>Q. ${esc(q)}</b></summary><p style="margin:8px 0 0">${esc(a)}</p></details>`).join('');
+        else inner = `${x.do ? `<h3 class="cl-sh">👉 이렇게 해요</h3><ol class="steps">${x.do.map(w => `<li>${esc(w)}</li>`).join('')}</ol>` : ''}
+          ${x.expect ? `<div class="box easy"><b>🤖 AI는 이렇게 답해요</b>${x.expect.map(w => `<p style="margin:4px 0 0">${esc(w)}</p>`).join('')}</div>` : ''}
+          ${x.check ? `<h3 class="cl-sh">✅ 확인해요</h3>${x.check.map(w => `<label class="ck"><input type="checkbox"> ${esc(w)}</label>`).join('')}` : ''}
+          ${x.prompt ? box('🪄 ' + x.n + ' — 오른쪽 AI에 붙여 넣을 문장', x.prompt, true) : ''}
+          ${x.alt ? box(x.alt[0], x.alt[1]) : ''}${x.more ? box(x.more[0], x.more[1]) : ''}`;
+        sub = `<section class="card cl-sub" aria-labelledby="subH"><h3 id="subH" class="cl-subh">${esc(x.n)}</h3>${x.why ? `<p class="hint" style="margin:6px 0 10px">💡 ${esc(x.why)}</p>` : ''}${inner}
+          <nav class="cl-subnav" aria-label="세부 단계 이동"><a class="btn ghost sm" href="${prevHref()}">◀ 이전</a><a class="btn sm" href="${nextHref()}">${m < subs.length - 1 ? '다음 단계 ▶' : (n < N ? `${esc(tabs[n + 1][1])}로 ▶` : '처음으로 ↺')}</a></nav></section>`;
+      }
+      body = `<section class="card cl-step" aria-labelledby="clH">${head}${st.intro ? `<p style="margin:4px 0 10px">${esc(st.intro)}</p>` : ''}${picker}${stepper}</section>${sub}
+      ${st.links ? `<div class="row" style="margin-top:10px">${st.links.map(([nm, h]) => `<a class="btn ghost sm" href="${esc(h)}">${esc(nm)} →</a>`).join('')}</div>` : ''}`;
+    }
   }
+  const pager = `<nav class="cl-pager" aria-label="이전·다음 페이지">${n > 0 ? `<a class="btn ghost" href="${href(n - 1)}">◀ ${esc(tabs[n - 1][1])}</a>` : '<span></span>'}<span class="cl-pg">${n + 1} / ${N + 1}</span>${n < N ? `<a class="btn ghost" href="${href(n + 1)}">${esc(tabs[n + 1][1])} ▶</a>` : '<a class="btn ghost" href="#/class/0">처음으로 ↺</a>'}</nav>`;
   main.innerHTML = `<header class="cl-head"><span class="kicker">TEACHER WORKSHOP</span><h1>📣 연수실 — ${esc(C.title)}</h1><p>${esc(C.sub)}</p></header>
   ${nav}${body}${pager}`;
   const save = (f) => { const b = new Blob(['﻿' + f.body()], { type: 'text/markdown;charset=utf-8' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.file; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
   $$('[data-dl]').forEach(b => b.onclick = () => { save(F[+b.dataset.dl]); announce(F[+b.dataset.dl].title + ' 내려받았어요'); });
   if ($('#dlAll')) $('#dlAll').onclick = () => F.forEach((f, i) => setTimeout(() => save(f), i * 600));
+  if ($('#toolWhy')) $('#toolWhy').onclick = () => {
+    const d = $('#dlg');
+    $('#dlgBody').innerHTML = `<h2 id="dlgTitle" style="font-size:22px;margin:0 0 8px">🧭 도구 고르기 — 왜 제미나이로 시작하나요?</h2>${cards(C.tools.map(([ic, nm, w, dd]) => [ic, nm + ' · ' + w, dd]))}
+      <p class="small muted" style="margin:10px 0 0">오늘 프롬프트는 어느 도구에서나 그대로 쓸 수 있어요. 이미 쓰는 도구가 있다면 그걸로 해도 돼요.</p><div class="row" style="margin-top:12px"><button type="button" class="btn" id="dlgClose">닫기</button></div>`;
+    $('#dlgClose').onclick = () => d.close(); d.showModal();
+  };
   window.scrollTo(0, 0); main.scrollTop = 0;
   if (window.RPG) {
     main.dataset.talked = '1';
-    const lines = (n === 0 ? C.guideTalk : C.steps[n - 1].talk) || [];
-    window.RPG.talk(null, lines.map(l => Object.assign({ who: 'director' }, l)), { who: 'director', endLabel: n < N ? '알겠어요 ✔' : '마칠게요 ✔' });
+    const x = subs[m];
+    const first = !st || (m === 0 && !(st.tracks && tool && parts[2]));
+    const lines = n === 0 ? C.guideTalk : first ? (st.talk || []) : x ? [{ t: `${x.n} 단계예요. ${x.why || ''}`, pose: 'explain' }] : [];
+    if (lines.length) window.RPG.talk(null, lines.map(l => Object.assign({ who: 'director' }, l)), { who: 'director', endLabel: '알겠어요 ✔' });
   }
+}
+
+/* 연수 자료실 — 연수가 늘어나면 CLASSES에 카드를 추가해요 */
+function pageClasses() {
+  const L = window.CLASSES || [];
+  main.innerHTML = `<header class="cl-head"><span class="kicker">TRAINING ARCHIVE</span><h1>🗂️ 연수 자료실</h1><p>지금까지 진행한 연수 자료를 모아 두었어요. 카드를 누르면 그 연수 페이지로 들어가요.</p></header>
+  <div class="cl-arch-grid">${L.map(c => `<a class="card cl-arch-card" href="${esc(c.href)}"><span class="cl-arch-ic" aria-hidden="true">${c.icon}</span><span class="kicker">${esc(c.tag)}</span><b>${esc(c.title)}</b><p class="small" style="margin:4px 0 8px">${esc(c.sub)}</p><span class="row small">${c.chips.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</span><span class="btn sm" style="margin-top:10px">들어가기 ▶</span></a>`).join('')}</div>
+  <p class="small muted" style="margin-top:14px">새 연수가 생기면 이곳에 카드가 하나씩 늘어나요.</p>`;
+  if (window.RPG) { main.dataset.talked = '1'; window.RPG.talk(null, [{ who: 'director', t: '여기는 연수 자료실이에요. 듣고 싶은 연수 카드를 눌러 들어가요.', pose: 'talk' }], { who: 'director', endLabel: '알겠어요 ✔' }); }
+}
+
+
+/* 바깥 배움터 — 이럴 때 가 보세요 */
+function pageLearn() {
+  const L = window.LEARN || [];
+  const pic = (x) => `<svg class="ln-pic" viewBox="0 0 320 150" role="img" aria-label="${esc(x.name)} 주요 기능: ${x.pic.map(p => p[1]).join(', ')}"><rect x="4" y="4" width="312" height="142" rx="14" fill="#101a52" stroke="${x.color}" stroke-width="3"/><rect x="4" y="4" width="312" height="26" rx="14" fill="${x.color}"/><circle cx="22" cy="17" r="5" fill="#fff8"/><circle cx="38" cy="17" r="5" fill="#fff8"/><circle cx="54" cy="17" r="5" fill="#fff8"/><text x="300" y="22" text-anchor="end" font-size="12" font-weight="700" fill="#16204a">${esc(x.icon)} ${esc(x.name.split(' (')[0].split(' — ')[0].slice(0, 18))}</text>${x.pic.map((p, i) => { const w = 296 / x.pic.length, cx = 12 + w * i; return `<g><rect x="${cx}" y="42" width="${w - 8}" height="94" rx="10" fill="#ffffff14" stroke="#ffffff40"/><text x="${cx + (w - 8) / 2}" y="86" text-anchor="middle" font-size="30">${p[0]}</text><text x="${cx + (w - 8) / 2}" y="118" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">${esc(p[1])}</text></g>`; }).join('')}</svg>`;
+  main.innerHTML = `<header class="cl-head"><span class="kicker">LEARN MORE</span><h1>🌐 바깥 배움터</h1><p>우리 교실 밖에서 더 배울 수 있는 곳이에요. “이럴 때” 가 보세요.</p></header>
+  <div class="ln-grid">${L.map(x => `<article class="card ln-card" id="ln-${x.id}" style="--ln:${x.color}">${pic(x)}<span class="kicker">${esc(x.tag)}</span><h2 class="ln-h">${x.icon} ${esc(x.name)}</h2>
+    <h3 class="cl-sh">🙋 이럴 때 가요</h3><ul class="small">${x.when.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
+    <h3 class="cl-sh">👣 이렇게 시작해요</h3><ol class="small">${x.go.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
+    ${x.warn ? `<div class="warnbox small" style="margin:8px 0">⚠ ${esc(x.warn)}</div>` : ''}
+    <div class="row">${x.links.map(([n, u], i) => `<a class="btn${i ? ' ghost' : ''} sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗<span class="sr-only"> (새 창)</span></a>`).join('')}${(x.inside || []).map(([n, u]) => `<a class="btn ghost sm" href="${esc(u)}">${esc(n)} →</a>`).join('')}</div></article>`).join('')}</div>`;
+  if (window.RPG) { main.dataset.talked = '1'; window.RPG.talk(null, [{ who: 'director', t: '여기는 바깥 배움터예요. 카드마다 “이럴 때 가요”를 읽고, 지금 필요한 곳으로 가 보세요.', pose: 'explain' }], { who: 'director', endLabel: '알겠어요 ✔' }); }
 }
 
 /* ---------- 스테이지(퀘스트 한 개) ---------- */
@@ -414,7 +476,7 @@ function pageQuest(id) {
   const autoNote = ext.on && q.auto && !t.kind ? `<p class="hint ok">🧩 형아맨 코치 확장도 연결돼 있어요 — ${esc(t.tool)} 화면에서 하면 자동으로 완료돼요. 아래는 직접 확인하는 방법이에요.</p>` : '';
   const sideBar = c.side ? '' : t.id === 'antigravity'
     ? `<div class="side-bar"><span>🪟 안티그래비티는 오른쪽 반(<kbd>윈도우 키</kbd>+<kbd>→</kbd>), 교실은 왼쪽 반</span><a class="btn ghost sm" href="#/anti">🔤 번역표</a></div>`
-    : DEV.mobile ? '' : `<div class="side-bar"><span>🪟 ${sideOn ? '도구 창을 닫았다면 다시 띄워요' : '도구를 오른쪽에 띄우고, 교실은 <kbd>윈도우 키</kbd>+<kbd>←</kbd>'}</span><a class="btn sm" href="${esc(t.url)}" data-side="${esc(t.url)}" target="_blank" rel="noopener">오른쪽에 ${esc(t.tool)} 띄우기 ↗</a></div>`;
+    : DEV.mobile ? '' : `<div class="side-bar"><span>🪟 ${sideOn ? '도구 창을 닫았다면 다시 띄워요' : '도구를 오른쪽에 띄우고, 교실은 <kbd>윈도우 키</kbd>+<kbd>←</kbd>'}</span><a class="btn sm" href="${esc(t.url)}" data-side="${esc(t.url)}" target="_blank" rel="noopener">오른쪽에 ${esc(t.openAs || t.tool)} 띄우기 ↗</a></div>`;
 
   main.innerHTML = `<div class="crumb"><a href="#/">월드맵</a> › <a href="#/track/${t.id}">CH.${worldNo(t)} ${t.icon} ${esc(t.tool)}</a> › STAGE ${sno}</div>
   <header class="stage-head"><span class="kicker">STAGE ${sno} · ${lvBadge(q.lv)} ${wasDone ? '<span class="zone-clear">CLEAR ★</span>' : ''}</span><h1>${esc(q.title)}</h1><p class="muted small" style="margin:0">🏁 ${esc(t.app)} 만들기</p></header>
@@ -424,7 +486,7 @@ function pageQuest(id) {
     <ol class="steps steps-pick">${q.do.map((s, i) => `<li class="step-i${i ? '' : ' now'}"><button type="button" class="step-b" aria-pressed="${i ? 'false' : 'true'}" aria-label="${i + 1}번 줄을 지금 하는 중으로 표시">${i ? '○' : '▶'}</button><span>${esc(s)}</span></li>`).join('')}</ol><p class="small muted" style="margin:6px 0 0">하고 있는 줄을 누르면 표시돼요. 끝난 줄을 누르면 다음 줄로 넘어가요.</p>
     ${q.hint ? `<p class="hint" style="margin-top:12px">💡 ${esc(q.hint)}</p>` : ''}</details>
   ${q.pdf ? '<p style="margin-top:12px"><a class="btn ghost" href="assets/practice-fieldtrip.pdf" download>📄 연습용 계획서 PDF 내려받기</a> <span class="small muted">가상의 학생·연락처만 들어 있어요</span></p>' : ''}
-  ${q.copy ? `<section class="card scroll-item"><h2 class="sec" style="margin-top:0">🪄 막히면 이 주문을 복사해요</h2><div class="copybox">${esc(q.copy)}</div><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-copy="${esc(q.copy)}">📋 복사하기</button><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a></div></section>` : ''}
+  ${q.copy ? `<section class="card scroll-item"><h2 class="sec" style="margin-top:0">🪄 막히면 이 주문을 복사해요</h2><div class="copybox">${esc(q.copy)}</div><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-copy="${esc(q.copy)}">📋 복사하기</button><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.openAs || t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a></div></section>` : ''}
   <section class="mission" aria-labelledby="mH"><h2 id="mH"><span class="kicker">MISSION</span> 확인하기</h2>
   ${autoNote}
   <div class="check-area">${wasDone ? '<p class="result ok">✅ 이미 깬 스테이지예요. 다시 연습해도 좋아요!</p>' : ''}${checkHtml}<div id="res" aria-live="polite"></div></div></section>
@@ -719,7 +781,7 @@ function route(keep) {
   stopSpeak();
   const [path, qs] = location.hash.replace(/^#\/?/, '').split('?'); const params = new URLSearchParams(qs || '');
   const [seg, arg] = path.split('/');
-  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe, lab: () => window.RPG ? window.RPG.pageLab(main) : pagePrompt(), class: () => pageClass(arg) };
+  const R = { play: () => pagePlay(params), coach: pageCoach, '': pageHome, diag: () => pageDiag(params), quests: pageQuests, track: () => pageTrack(arg, params), q: () => pageQuest(arg), dict: () => pageDict(params), t: () => pageTerm(arg), prompt: pagePrompt, anti: pageAnti, me: pageMe, lab: () => window.RPG ? window.RPG.pageLab(main) : pagePrompt(), class: () => pageClass(path.split('/').slice(1)), classes: pageClasses, learn: pageLearn };
   (R[seg || ''] || notFound)();
   window.RPG?.scene(seg || '', main);
   drawHud();
