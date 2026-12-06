@@ -3,6 +3,7 @@
 'use strict';
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const josa = window.josa || ((w) => w);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k, d) { try { const v = localStorage.getItem('hgm:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('hgm:' + k, JSON.stringify(v)); } catch {} } };
 const main = $('#main');
@@ -11,15 +12,22 @@ const ALL_TERMS = [...window.TERMS, ...window.TERMS_MORE];
 const TERM = Object.fromEntries(ALL_TERMS.map(t => [t.id, t]));
 const QUESTS = []; window.TRACKS.forEach(tr => tr.levels.forEach(L => L.quests.forEach(q => QUESTS.push(Object.assign(q, { track: tr, lv: L.lv })))));
 const QMAP = Object.fromEntries(QUESTS.map(q => [q.id, q]));
+/* 퀘스트 ID 중복 검사 — 같은 ID가 두 트랙에 있으면 기록이 서로 덮어써져요 */
+(() => { const seen = {}, dup = []; QUESTS.forEach(q => { if (seen[q.id]) dup.push(`${q.id} (${seen[q.id]} ↔ ${q.track.id})`); else seen[q.id] = q.track.id; }); if (dup.length) console.error('[vibe-glossary] 퀘스트 ID 중복:', dup.join(', ')); window.__QDUP = dup; })();
 const LV = window.LEVELS;
+/* 챕터 안의 단계는 PART 1·2·3 (용어의 초급·중급·고급과 헷갈리지 않게) */
+const partBadge = (n) => `<span class="lv lv${n} part">PART ${n}</span>`;
 const lvBadge = (n) => `<span class="lv lv${n}"><span aria-hidden="true">${LV[n][0]}</span>${LV[n][1]}</span>`;
 
 /* ---------- 형아맨 코치 확장 연결 (설치돼 있으면 확장의 기록도 함께 보여요) ---------- */
 const COACH = window.COACH_LINKS || {};
 let ext = { on: false, version: '', done: {} };
+/* 확장 프로그램은 AI 스튜디오(CH.4) 단계를 예전 ID s1~s9로 보내요 → as1~as9로 바꿔 읽어요.
+   이 기기의 hgm:done 에 있는 s1~s9 는 CH.8(특수교육) 기록이라 그대로 둬요. */
+const extDone = (d) => { const o = {}; Object.entries(d || {}).forEach(([k, v]) => { o[/^s[1-9]$/.test(k) ? 'a' + k : k] = v; }); return o; };
 window.addEventListener('message', (e) => {
   if (e.source !== window || e.data?.source !== 'hgm-coach') return;
-  const was = ext.on; ext = { on: true, version: e.data.version, done: e.data.done || {} };
+  const was = ext.on; ext = { on: true, version: e.data.version, done: extDone(e.data.done) };
   if (!was) { document.documentElement.classList.add('ext-on'); window.hgmPet?.say?.('🧩 코치 연결됨! 제미나이 화면에서도 만나요', 5000); }
   if (!was || /^#\/(quests|track\/[\w-]+|me)?(\?.*)?$/.test(location.hash || '#/')) route(true);
 });
@@ -34,7 +42,7 @@ const coachCard = (ctx) => {
   return `<div class="card coach need"><div class="coach-in"><img src="assets/npc/still.webp" alt="" width="84" height="84"><div>
     <b>🧩 아직 «형아맨 코치»가 설치되지 않았어요!</b>
     <p class="small" style="margin:4px 0 8px">설치하면 제미나이·AI 스튜디오 <b>실제 화면 위에 형아맨이 겹쳐 나타나서</b> 버튼을 짚어 주고, 클릭·프롬프트를 자동으로 확인해 줘요. 무료, 1분이면 끝나요.</p>
-    <div class="row">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${name}에 형아맨 코치 설치 ↗<span class="sr-only"> (새 창)</span></a>` : ''}<a class="btn ghost" href="#/coach">설치 방법 보기</a></div>
+    <div class="row">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${name}에 형아맨 코치 설치 ↗<span class="sr-only"> (새 창)</span></a>` : ''}${ctx === 'coach' ? '<button type="button" class="btn ghost" id="toSteps">설치 순서 보기 ↓</button>' : '<a class="btn ghost" href="#/coach">설치 방법 보기</a>'}</div>
     <p class="small muted" style="margin:6px 0 0">설치한 뒤 이 페이지를 새로고침하면 “연결됨”으로 바뀌어요.</p></div></div></div>`;
 };
 
@@ -119,13 +127,21 @@ drawSfx();
 // 연구소 안(앱 실행 화면)에서 열렸으면 위쪽 막대에 '돌아가기'가 있으니 중복 버튼을 숨겨요
 try { if (window.top !== window) document.documentElement.classList.add('framed'); } catch { document.documentElement.classList.add('framed'); }
 
+function devLabel(t) {
+  const d = t.device || '';
+  if (t.id === 'antigravity') return '💻 PC 전용 · 설치 2개';
+  if (/설치|전용/.test(d)) return '💻 PC 전용';
+  if (/휴대폰/.test(d)) return '📱 휴대폰 · 💻 PC';
+  if (/태블릿/.test(d)) return '💻 PC · 📱 태블릿';
+  return '💻 ' + d.split('·')[0].trim();
+}
 function worldCard(t) {
   const pct = trackPct(t), n = worldNo(t);
   return `<a class="world w-${t.id}" href="#/track/${t.id}">
     <span class="w-no">CH.${n}</span><span class="w-ic" aria-hidden="true">${t.icon}</span>
     <span class="w-name">${esc(t.tool)}</span>
-    <span class="w-app">🏁 완성할 앱: ${esc(t.app)}</span>
-    <span class="w-dev">${t.id === 'antigravity' ? '💻 PC 전용 · 설치 2개' : t.device === 'PC 권장' ? '💻 PC 권장' : '📱 휴대폰 · 💻 PC'}</span>
+    <span class="w-app">🏁 ${t.kind === 'intro' ? '이번 단계 목표' : t.kind === 'final' ? '이번 챕터 목표' : '완성할 앱'}: ${esc(t.app)}</span>
+    <span class="w-dev">${devLabel(t)}</span>
     <span class="w-stars" aria-label="단계 별 ${t.levels.filter(L => levelDone(t, L.lv)).length}개 / ${t.levels.length}개">${stars(t)}</span>
     <span class="w-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
     <span class="w-go">${pct === 100 ? '👑 정복 완료' : pct ? `이어서 하기 ▶ <small>${pct}%</small>` : '입장하기 ▶'}</span></a>`;
@@ -189,9 +205,17 @@ const termChips = (ids) => ids.filter(x => TERM[x]).map(x => `<a class="chip" hr
 function diagResult(tid, lv, msg, extra = '') {
   const t = window.TRACKS.find(x => x.id === tid);
   store.set('level-check', { tid, lv, at: Date.now() });
-  $('#diagOut').innerHTML = `<div class="card" style="margin-top:16px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="assets/rpg/face.png" alt="" style="width:90px"><div style="flex:1;min-width:220px"><h2>추천: ${t.icon} ${esc(t.tool)} ${lvBadge(lv)}</h2><p>${esc(msg)}</p><a class="btn" href="#/track/${tid}?lv=${lv}">여기서 시작하기</a></div></div>${extra}</div>`;
+  $('#diagOut').innerHTML = `<div class="card" style="margin-top:16px"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><img src="assets/rpg/face.png" alt="" style="width:90px"><div style="flex:1;min-width:220px"><h2>추천: CH.${worldNo(t)} ${t.icon} ${esc(t.tool)} ${partBadge(lv)}</h2><p>${esc(msg)}</p><a class="btn" href="#/track/${tid}?lv=${lv}">여기서 시작하기</a></div></div>${extra}${tid === 'antigravity' || (tid === 'aistudio' && lv >= 2) ? fastLane() : ''}</div>`;
+  if (diagLive) { announce('답을 바꿔서 결과를 다시 계산했어요'); return; }
   $('#diagOut h2').tabIndex = -1; $('#diagOut h2').focus();
 }
+/* 1분 진단 등: 결과를 본 뒤 답을 바꾸면 결과를 바로 다시 계산해요 */
+let diagLive = false;
+document.addEventListener('change', (e) => {
+  const f = e.target.closest && e.target.closest('form#diag, form#ax, form#ctf'); const out = document.getElementById('diagOut');
+  if (!f || !out || !out.innerHTML.trim()) return;
+  diagLive = true; try { f.requestSubmit(); } finally { diagLive = false; }
+});
 function pageDiag(params) {
   const m = params ? params.get('m') : '';
   const crumb = (t) => `<div class="crumb"><a href="#/">홈</a> › <a href="#/diag">현재 수준 알아보기</a>${t ? ' › ' + t : ''}</div>`;
@@ -202,7 +226,7 @@ function pageDiag(params) {
       ['aisof', '📊', 'AI이솦 AI 역량 진단', '약 20분 · EBS 무료', 'AI 개념·데이터·구현·활용·윤리 5대 역량과 초·중·고급 수준을 진단받고, 결과를 옮겨 적으면 출발점과 보완할 용어를 알려 줘요.', '선생님 연수 기본'],
       ['ct', '🧩', 'AI이솦 컴퓨팅 사고력 테스트', '게임 5가지 · EBS 무료', '자료처리·추론·추상화·일반화·자동화 게임을 풀고, 낮게 나온 영역을 고르면 먼저 볼 용어와 연습을 알려 줘요.', '생각하는 힘 점검']];
     main.innerHTML = `${crumb('')}<h1>🧭 현재 수준 알아보기</h1><p class="muted">세 가지 중 하나를 골라요. 여러 개를 해 보면 더 정확해요. 결과는 이 기기에만 저장돼요.</p>
-    ${lt ? `<p class="card" style="margin-top:12px">지난 추천: <b>${lt.icon} ${esc(lt.tool)}</b> ${lvBadge(last.lv)} · <a href="#/track/${last.tid}?lv=${last.lv}">이어서 하기 ▶</a></p>` : ''}
+    ${lt ? `<p class="card" style="margin-top:12px">지난 추천: <b>${lt.icon} ${esc(lt.tool)}</b> ${partBadge(last.lv)} · <a href="#/track/${last.tid}?lv=${last.lv}">이어서 하기 ▶</a></p>` : ''}
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:16px">${C.map(([id, ic, n, meta, d, tag]) => `
       <a class="card" href="#/diag?m=${id}" style="margin:0;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:6px">
         <span class="small muted">${esc(tag)}</span><span style="font-size:40px" aria-hidden="true">${ic}</span><b style="font-size:1.2em">${esc(n)}</b><span class="small muted">${esc(meta)}</span><span>${esc(d)}</span><span class="btn" style="margin-top:auto;align-self:flex-start">선택하기 ▶</span></a>`).join('')}</div>
@@ -219,10 +243,10 @@ function pageDiag(params) {
     $('#diag').onsubmit = (e) => {
       e.preventDefault();
       const s = D.reduce((a, _, i) => a + +(new FormData(e.target).get('d' + i) || 0), 0);
-      const r = s <= 3 ? ['canvas', 1, '휴대폰으로 바로 되는 제미나이 캔버스 초급부터 시작해요. 10분이면 첫 페이지가 나와요!']
-        : s <= 6 ? ['canvas', 2, '제미나이 캔버스 중급이 딱 맞아요. 초급은 훑어보고 넘어가도 좋아요.']
-        : s <= 8 ? ['aistudio', 1, '저장되는 업무 앱에 도전할 때예요. 구글 AI 스튜디오 초급부터 가 볼까요?']
-        : ['antigravity', 1, 'AI 일꾼(에이전트)을 부릴 준비가 됐어요. 안티그래비티 초급 + 화면 번역표와 함께!'];
+      const r = s <= 3 ? ['canvas', 1, '휴대폰으로 바로 되는 제미나이 캔버스(CH.3) PART 1부터 시작해요. 10분이면 첫 페이지가 나와요!']
+        : s <= 6 ? ['canvas', 2, '제미나이 캔버스(CH.3) PART 2가 딱 맞아요. PART 1은 훑어보고 넘어가도 좋아요.']
+        : s <= 8 ? ['aistudio', 1, '저장되는 업무 앱에 도전할 때예요. 구글 AI 스튜디오(CH.4) PART 1부터 가 볼까요?']
+        : ['antigravity', 1, 'AI 일꾼(에이전트)을 부릴 준비가 됐어요. 안티그래비티(CH.5) PART 1 + 화면 번역표와 함께!'];
       diagResult(...r, `<p class="small muted" style="margin-top:10px">더 정확히 알고 싶다면 <a href="#/diag?m=aisof">AI이솦 AI 역량 진단</a>도 해 보세요.</p>`);
     };
     return;
@@ -247,13 +271,13 @@ function pageDiag(params) {
       const v = (id) => $('#' + id).value, L = +v('axL'), T = v('axT'), I = +v('axI'), E = +v('axEng'), s = {};
       AISOF.ABCDE.forEach(([k]) => s[k] = +v('ax' + k));
       const notes = []; let w, l;
-      if (L === 0) { w = 'canvas'; l = 1; notes.push('역량 진단 수준이 없어서 CH.3 초급부터 시작해요. 1분 진단도 함께 해 보세요.'); }
+      if (L === 0) { w = 'canvas'; l = 1; notes.push('역량 진단 수준이 없어서 CH.3 PART 1부터 시작해요. 1분 진단도 함께 해 보세요.'); }
       else if (L === 1) { w = 'canvas'; l = (s.C > 0 || s.D > 0) ? 2 : 1; }
       else if (L === 2) { if (s.C > 0 || s.B > 0) { w = 'aistudio'; l = 1; } else { w = 'canvas'; l = 3; } }
       else { w = 'aistudio'; l = 2; if (I >= 1 && E >= 1 && s.C >= 0) { w = 'antigravity'; l = 1; } }
       if (['숨은 실력형', '숨은 보석형', '자신감 키움형'].includes(T) && L > 0) notes.push(`‘${T}’은 생각보다 실력이 높게 나온 유형이에요. 쉽게 느껴지면 한 단계 위로 넘어가도 좋아요.`);
       if (T === '자신감 앞섬형') notes.push('‘자신감 앞섬형’은 매 퀘스트 끝에 “점검시키기”로 AI 결과를 확인하는 습관부터 들여요.');
-      if (T === '새싹 출발형' && w !== 'canvas') { w = 'canvas'; l = 1; notes.push('‘새싹 출발형’이라 CH.3 초급부터 차근차근 가요.'); }
+      if (T === '새싹 출발형' && w !== 'canvas') { w = 'canvas'; l = 1; notes.push('‘새싹 출발형’이라 CH.3 PART 1부터 차근차근 가요.'); }
       if (s.E < 0 && (w === 'antigravity' || (w === 'aistudio' && l >= 2))) { w = 'aistudio'; l = 1; notes.push('E 윤리 역량이 보완 필요로 나와, 학교 데이터를 저장하기 전에 🛡️ 안전 용어부터 봐요.'); }
       if (w === 'antigravity' && (I === 0 || E === 0)) { w = 'aistudio'; l = Math.max(l, 2); notes.push('설치나 영어 화면이 아직 부담돼서 CH.4에서 더 다져요.'); }
       const weak = AISOF.ABCDE.filter(([k]) => s[k] < 0);
@@ -276,10 +300,10 @@ function pageDiag(params) {
       e.preventDefault();
       const f = new FormData(e.target), sc = AISOF.CT.map((_, i) => +f.get('c' + i)), sum = sc.reduce((a, b) => a + b, 0);
       const low = AISOF.CT.filter((_, i) => sc[i] === 0);
-      const r = sum <= 3 ? ['canvas', 1, '생각을 나누는 연습부터! 제미나이 캔버스 초급에서 “한 번에 하나씩” 말하는 법을 익혀요.']
-        : sum <= 6 ? ['canvas', 2, '기본 사고력은 충분해요. 캔버스 중급에서 고치고 다듬는 연습을 해요.']
+      const r = sum <= 3 ? ['canvas', 1, '생각을 나누는 연습부터! 제미나이 캔버스(CH.3) PART 1에서 “한 번에 하나씩” 말하는 법을 익혀요.']
+        : sum <= 6 ? ['canvas', 2, '기본 사고력은 충분해요. 캔버스(CH.3) PART 2에서 고치고 다듬는 연습을 해요.']
         : sum <= 8 ? ['aistudio', 1, '규칙과 순서를 잘 잡아요. 데이터를 저장하는 AI 스튜디오 업무 앱에 도전해요.']
-        : ['aistudio', 2, '사고력이 탄탄해요. AI 스튜디오 중급에서 시트 연결까지 가 봐요. 설치가 괜찮다면 안티그래비티도 좋아요.'];
+        : ['aistudio', 2, '사고력이 탄탄해요. AI 스튜디오(CH.4) PART 2에서 시트 연결까지 가 봐요. 설치가 괜찮다면 안티그래비티도 좋아요.'];
       diagResult(...r, low.length ? `<h3 style="margin-top:12px">어려웠던 영역 먼저 채우기</h3>${low.map(([n, ids]) => `<p><b>${esc(n)}</b> → ${termChips(ids)}</p>`).join('')}` : '<p class="small">어려웠던 영역이 없어요. 바로 퀘스트를 시작해요!</p>');
     };
     return;
@@ -288,27 +312,35 @@ function pageDiag(params) {
 }
 
 /* ---------- 퀘스트(월드 고르기) ---------- */
+/* 유경험자 30분 핵심 코스: 에이전트 워크플로 → 보안 PART 3 → 배포 체크리스트 */
+const fastLane = () => `<a class="fast-lane" href="#/track/antigravity?lv=2"><span aria-hidden="true">⚡</span><b>유경험자 30분 핵심 코스</b><span class="small">① 에이전트 워크플로(CH.5 PART 2) → ② 보안 점검 PART 3 → ③ 배포 체크리스트(STAGE 3-5)</span></a><p class="small muted" style="margin:-4px 0 10px">바로 가기: <a href="#/track/antigravity?lv=2">① CH.5 PART 2</a> · <a href="#/track/security?lv=3">② CH.6 PART 3</a> · <a href="#/q/x12">③ 출시 전 체크리스트</a></p>`;
 function pageQuests() {
+  const narrow = matchMedia('(max-width: 700px)').matches;
   const T = window.TRACKS, by = (k) => T.filter(t => (t.kind || 'world') === k);
   const diagLast = store.get('level-check', null);
   const diagCard = `<a class="world w-diag" href="#/diag"><span class="w-no">CH.${CH_DIAG}</span><span class="w-ic" aria-hidden="true">🗼</span>
     <span class="w-name">나의 수준 체크</span><span class="w-app">🏁 내게 맞는 실습 출발점 찾기</span><span class="w-dev">📱 휴대폰 · 💻 PC · 1분</span>
     <span class="w-stars">${diagLast ? '★' : '☆'}</span><span class="w-bar" aria-hidden="true"><i style="width:${diagLast ? 100 : 0}%"></i></span>
     <span class="w-go">${diagLast ? '✅ 진단 완료 · 다시 하기 ▶' : '진단하기 ▶'}</span></a>`;
-  const part = (n, title, desc, cards) => `<section class="chap"><h2 class="sec"><span class="kicker">PART ${n}</span> ${title}</h2><p class="small muted" style="margin:-4px 0 10px">${desc}</p><div class="worlds">${cards}</div></section>`;
+  const part = (n, title, desc, cards) => `<section class="chap"><h2 class="sec"><span class="kicker">${['', '1부', '2부', '3부', '4부'][n]}</span> ${title}</h2><p class="small muted" style="margin:-4px 0 10px">${desc}</p><div class="worlds">${cards}</div></section>`;
   main.innerHTML = `<a class="class-banner" href="#/classes"><span aria-hidden="true">🗂️</span><b>연수 자료실 — 연수별 자료 모아 보기</b><small>오늘 연수: 내 앱, 설계부터 바이브코딩까지</small></a>
   <h1>📜 모험 게시판 — 챕터 순서대로</h1><p class="muted">튜토리얼 → 준비사항 → 나의 수준 체크 → 실습(앱 만들기) → 보안 점검 순서로 차근차근 배워요. 실습은 <b>교실을 왼쪽, 도구를 오른쪽</b>에 띄워 놓고 해요. 기록은 이 기기에만 저장돼요 (로그인 없음).</p>
+  <nav class="ch-jump" aria-label="챕터 바로 가기">${T.map(t => `<button type="button" class="chip" data-jump="ch-${t.id}" aria-label="CH.${worldNo(t)} ${esc(t.tool)} 스테이지로">CH.${worldNo(t)} ${t.icon}</button>`).join('')}</nav>
+  ${fastLane()}
   ${part(1, '시작하기', '교실 사용법과 옆에 띄우기, 실습 전 준비물, 내 수준 확인', by('intro').map(worldCard).join('') + diagCard)}
   ${part(2, '실습 — 앱 만들기', '도구 하나가 챕터 하나예요. 처음이면 CH.3, 경험자는 진단 결과대로 시작해요.', by('world').map(worldCard).join(''))}
   ${part(3, '보안 점검과 출시', '만든 앱을 공개하기 전에 꼭 거치는 마지막 챕터예요.', by('final').map(worldCard).join(''))}
   ${by('extra').length ? part(4, '더 해 보기 — 활용 실습', '2시간 완성 코스, 특수교육 맞춤 화면, 정보 동아리 실습처럼 목적에 맞게 골라서 해요.', by('extra').map(worldCard).join('')) : ''}
-  ${T.map(t => `<h2 class="sec">CH.${worldNo(t)} · ${t.icon} ${esc(t.tool)}</h2>${zones(t)}`).join('')}`;
+  <h2 class="sec" id="chList">📋 챕터별 스테이지 <button type="button" class="chip" id="chAll">모두 펼치기</button></h2>
+  ${T.map(t => { const open = !narrow || t === (nextQuest() || {}).track; return `<details class="ch-fold" id="ch-${t.id}"${open ? ' open' : ''}><summary><h3 class="sec">CH.${worldNo(t)} · ${t.icon} ${esc(t.tool)} <span class="small muted">${trackPct(t)}%</span></h3></summary>${zones(t, 'h4')}</details>`; }).join('')}`;
+  $$('[data-jump]').forEach(b => b.onclick = () => { const d = document.getElementById(b.dataset.jump); d.open = true; d.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); d.querySelector('summary').focus({ preventScroll: true }); });
+  $('#chAll').onclick = () => { const all = $$('.ch-fold'); const open = all.some(d => !d.open); all.forEach(d => d.open = open); $('#chAll').textContent = open ? '모두 접기' : '모두 펼치기'; };
 }
 function zones(t, hl = 'h3') {
   const nq = nextQuest(t);
   return t.levels.map(L => `
     <section class="zone lvz${L.lv}" aria-labelledby="lv-${t.id}-${L.lv}">
-      <${hl} class="zone-h" id="lv-${t.id}-${L.lv}"><span class="zone-k">ZONE ${L.lv}</span> ${lvBadge(L.lv)} ${esc(L.goal)} ${levelDone(t, L.lv) ? '<span class="zone-clear">CLEAR ★</span>' : ''}</${hl}>
+      <${hl} class="zone-h" id="lv-${t.id}-${L.lv}">${partBadge(L.lv)} ${esc(L.goal)} ${levelDone(t, L.lv) ? '<span class="zone-clear">CLEAR ★</span>' : ''}</${hl}>
       <ol class="stages">${L.quests.map((q, i) => { const d = isDone(q.id), nx = q === nq; return `<li><a class="stage ${d ? 's-done' : nx ? 's-next' : ''}" href="#/q/${q.id}"${nx ? ' aria-current="step"' : ''}>
         <span class="s-no">${L.lv}-${i + 1}</span><span class="s-ic" aria-hidden="true">${d ? '★' : nx ? '▶' : '⚔️'}</span><span class="s-t">${esc(q.title)}</span>${d ? '<span class="sr-only"> (완료)</span>' : nx ? '<span class="s-now">NOW</span><span class="sr-only"> (다음 차례)</span>' : ''}</a></li>`; }).join('')}</ol>
     </section>`).join('');
@@ -327,17 +359,49 @@ function antiSetup() {
   </ol>
   <p class="small muted" style="margin:8px 0 0">학교 PC에서 설치가 막히면 정보 담당 선생님께 “안티그래비티와 형아맨 도우미 실행 허용”을 요청하세요. 설치가 어려우면 이 페이지의 퀴즈·체크로도 진행할 수 있어요.</p></section>`;
 }
+/* 챕터 핵심 용어 3~5개 (스테이지 보상 용어 중 많이 나오는 순) */
+function coreTerms(t, n = 5) {
+  const c = {}; t.levels.forEach(L => L.quests.forEach(q => (q.terms || []).forEach((x, i) => { if (TERM[x]) c[x] = (c[x] || 0) + 10 - Math.min(i, 5) + (L.lv === 1 ? 2 : 0); })));
+  const ids = Object.keys(c).sort((a, b) => c[b] - c[a]).slice(0, n);
+  if (ids.length < 3) return '';
+  return `<div class="core-terms"><b>🔑 이 챕터 핵심 용어</b>${ids.map(x => `<a class="chip" href="#/t/${x}">${esc(TERM[x].ko)}</a>`).join('')}<a class="small" href="#/dict?mk=1">📌 복습함</a></div>`;
+}
+/* 막혔을 때: 에러 메시지 복사해 고치기 · 되돌리기 (CH.3~CH.4) */
+const FIX_PROMPT = '아래 에러 메시지가 났어. 원인을 쉬운 말로 먼저 설명하고, 고쳐야 할 부분만 바꿔 줘. 나머지 기능과 디자인은 그대로 둬.\n[에러 메시지 붙여 넣기]';
+const UNDO_PROMPT = '방금 바꾼 것 때문에 안 되던 게 생겼어. 바로 전 버전으로 되돌려 줘. 그다음 무엇을 바꾸다 문제가 생겼는지 알려 줘.';
+function debugGuide(t, open = false) {
+  if (!/^(canvas|aistudio)$/.test(t.id)) return '';
+  const cv = t.id === 'canvas';
+  return `<details class="card debug-guide"${open ? ' open' : ''}><summary><b>🐞 막혔을 때 — 에러 고치기 · 되돌리기</b></summary>
+    <ol class="steps">
+      <li><b>빨간 글씨·에러 문구를 그대로 복사</b>해요. ${cv ? '캔버스 미리보기에 오류가 뜨면 [오류 수정] 버튼이 보일 때가 있어요. 없으면 문구를 복사해요.' : '미리보기가 하얗게 나오면 <kbd>F12</kbd> → Console(콘솔)의 빨간 줄을 복사해요.'}</li>
+      <li>아래 문장 뒤에 붙여 넣어 보내요. <b>“고칠 부분만, 나머지는 그대로”</b>가 핵심이에요.<div class="copybox" style="margin-top:6px">${esc(FIX_PROMPT)}</div><button type="button" class="btn ghost sm" data-copy="${esc(FIX_PROMPT)}">📋 복사하기</button></li>
+      <li>고칠수록 더 망가지면 <b>되돌려요.</b> ${cv ? '캔버스 위쪽의 버전 기록(이전 버전)에서 잘 되던 때로 돌아가거나,' : '대화 기록에서 잘 되던 때의 버전으로 복원하거나,'} 아래 문장을 보내요.<div class="copybox" style="margin-top:6px">${esc(UNDO_PROMPT)}</div><button type="button" class="btn ghost sm" data-copy="${esc(UNDO_PROMPT)}">📋 복사하기</button></li>
+      <li>잘 될 때마다 <b>“지금 코드를 처음부터 끝까지 보여 줘”</b>로 받아 메모장에 저장(백업)해요. 같은 에러가 3번 반복되면 새 대화에서 설계서 + 백업 코드로 다시 시작해요.</li>
+    </ol></details>`;
+}
+/* 학습 도구 역할 구분표 (CH.1 준비사항 · 바깥 배움터) */
+const ROLE_TABLE = `<section class="card role-card" aria-labelledby="roleH"><h2 id="roleH" class="sec" style="margin-top:0">🧭 어떤 도구로 무엇을 배우나요?</h2>
+  <p class="small muted" style="margin:0 0 6px">세 곳은 경쟁이 아니라 <b>순서</b>예요. 원리 → 무설치 실습 → 실전 확장으로 이어져요.</p>
+  <table class="role-tbl"><thead><tr><th scope="col">단계</th><th scope="col">무엇을</th><th scope="col">어디서</th></tr></thead><tbody>
+    <tr><th scope="row" data-l="단계">① 기초 원리</th><td data-l="무엇을">AI 기초 원리 · 컴퓨팅 사고력 · 5종 AI(ChatGPT · Gemini · Claude · EXAONE · Solar) 무료 비교 실습(하루 4만 토큰)</td><td data-l="어디서"><a href="#/learn">EBS AI이솦</a></td></tr>
+    <tr><th scope="row" data-l="단계">② 무설치 입문</th><td data-l="무엇을">설치 없이 첫 앱 · 구글 시트 연동 · 연수 공통 실습</td><td data-l="어디서">구글 — <a href="#/track/canvas">제미나이 캔버스</a> · <a href="#/track/aistudio">AI 스튜디오</a> · <a href="#/track/antigravity">안티그래비티</a></td></tr>
+    <tr><th scope="row" data-l="단계">③ 실전 확장</th><td data-l="무엇을">본격 실전 · 대규모 수정 · 자동화. 이 교실에서 배운 <b>용어 · 5칸 프롬프트 · 개발 사이클 · 보안 원칙</b>을 그대로 써요.</td><td data-l="어디서">Claude Code · Codex (<a href="tools.html#app">도구 상점 › 앱 만들기</a>)</td></tr>
+  </tbody></table></section>`;
 function pageTrack(id, params) {
   const t = window.TRACKS.find(x => x.id === id); if (!t) return notFound();
   const lv = +params.get('lv') || 0, nq = nextQuest(t), pct = trackPct(t);
   main.innerHTML = `<div class="crumb"><a href="#/">월드맵</a> › CH.${worldNo(t)}</div>
   <section class="world-head w-${t.id}"><span class="w-no">CH.${worldNo(t)}</span>
     <h1><span aria-hidden="true">${t.icon}</span> ${esc(t.tool)}</h1>
-    <p>🏁 완성할 앱: <b>${esc(t.app)}</b> · ${esc(t.device)}</p>
+    <p>🏁 ${t.kind === 'intro' ? '이번 단계 목표' : t.kind === 'final' ? '이번 챕터 목표' : '완성할 앱'}: <b>${esc(t.app)}</b> · <span class="nw">${devLabel(t)}</span></p>
     <div class="w-bar" role="img" aria-label="월드 진행 ${pct}%"><i style="width:${pct}%"></i></div>
     <div class="row" style="margin-top:10px"><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.openAs || t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a>${id === 'antigravity' ? '<a class="btn ghost" href="#/anti">🔤 화면 번역표</a>' : ''}</div></section>
   <div id="wTalk"></div>
+  ${coreTerms(t)}
+  ${id === 'prep' ? ROLE_TABLE : ''}
   ${id === 'antigravity' ? antiSetup() + sideCard(t) : sideCard(t)}
+  ${debugGuide(t)}
   ${zones(t, 'h2')}`;
   const lines = [{ t: t.why, pose: 'talk_open' },
     id === 'antigravity' ? { t: '이 월드는 PC에서만 할 수 있어요. 아래 준비물 2개를 먼저 설치해 주세요!', pose: 'point_right' }
@@ -442,6 +506,7 @@ function pageLearn() {
   const L = window.LEARN || [];
   const pic = (x) => `<svg class="ln-pic" viewBox="0 0 320 150" role="img" aria-label="${esc(x.name)} 주요 기능: ${x.pic.map(p => p[1]).join(', ')}"><rect x="4" y="4" width="312" height="142" rx="14" fill="#101a52" stroke="${x.color}" stroke-width="3"/><rect x="4" y="4" width="312" height="26" rx="14" fill="${x.color}"/><circle cx="22" cy="17" r="5" fill="#fff8"/><circle cx="38" cy="17" r="5" fill="#fff8"/><circle cx="54" cy="17" r="5" fill="#fff8"/><text x="300" y="22" text-anchor="end" font-size="12" font-weight="700" fill="#16204a">${esc(x.icon)} ${esc(x.name.split(' (')[0].split(' — ')[0].slice(0, 18))}</text>${x.pic.map((p, i) => { const w = 296 / x.pic.length, cx = 12 + w * i; return `<g><rect x="${cx}" y="42" width="${w - 8}" height="94" rx="10" fill="#ffffff14" stroke="#ffffff40"/><text x="${cx + (w - 8) / 2}" y="86" text-anchor="middle" font-size="30">${p[0]}</text><text x="${cx + (w - 8) / 2}" y="118" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">${esc(p[1])}</text></g>`; }).join('')}</svg>`;
   main.innerHTML = `<header class="cl-head"><span class="kicker">LEARN MORE</span><h1>🌐 바깥 배움터</h1><p>우리 교실 밖에서 더 배울 수 있는 곳이에요. “이럴 때” 가 보세요.</p></header>
+  ${ROLE_TABLE}
   <div class="ln-grid">${L.map(x => `<article class="card ln-card" id="ln-${x.id}" style="--ln:${x.color}">${pic(x)}<span class="kicker">${esc(x.tag)}</span><h2 class="ln-h">${x.icon} ${esc(x.name)}</h2>
     <h3 class="cl-sh">🙋 이럴 때 가요</h3><ul class="small">${x.when.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
     <h3 class="cl-sh">👣 이렇게 시작해요</h3><ol class="small">${x.go.map(w => `<li>${esc(w)}</li>`).join('')}</ol>
@@ -473,23 +538,30 @@ function pageQuest(id) {
   if (c.type === 'quiz') checkHtml = c.qs.map((x, i) => `<fieldset class="card" style="margin:0 0 8px"><legend><b>${i + 1}. ${esc(x.q)}</b></legend>${x.o.map((o, j) => `<label class="ck"><input type="radio" name="qz${i}" value="${j}"> ${esc(o)}</label>`).join('')}</fieldset>`).join('') + '<button class="btn" id="quizBtn" type="button">정답 확인</button>';
 
   const sideOn = !DEV.mobile && store.get('side-on', 0);
+  /* 완료 전 3항목 자가 점검 (주요 실습 스테이지) */
+  const SELF = t.id === 'security'
+    ? ['AI가 “문제 없음”이라고만 하면 믿지 않고, 근거(어디를 어떻게 봤는지)를 물었어요', '찾은 문제를 고친 뒤 같은 점검을 한 번 더 부탁했어요', '진짜 비밀 키·학생 개인정보는 대화에 붙이지 않았어요']
+    : ['미리보기에서 버튼·입력을 직접 눌러 봤어요', '부탁한 것만 바뀌고 나머지 기능은 그대로예요', '학생 실명·연락처 같은 개인정보가 들어 있지 않아요'];
+  const needSelf = !wasDone && !t.kind ? ['prompt', 'check', 'link'].includes(c.type) : t.id === 'security' && ['prompt', 'check'].includes(c.type) && !wasDone;
+  const selfHtml = needSelf ? `<fieldset class="selfchk"><legend>✔ 완료 전 자가 점검 3가지</legend>${t.id === 'security' ? '<p class="small muted" style="margin:0 0 4px">이 교실은 코드를 자동으로 검사하는 스캐너가 아니에요. AI에게 점검을 맡기고 결과를 스스로 확인하는 <b>프롬프트 자가 점검 코칭</b>이에요.</p>' : ''}${SELF.map((x, i) => `<label class="ck"><input type="checkbox" class="selfItem" id="sf${i}"> ${esc(x)}</label>`).join('')}</fieldset>` : '';
   const autoNote = ext.on && q.auto && !t.kind ? `<p class="hint ok">🧩 형아맨 코치 확장도 연결돼 있어요 — ${esc(t.tool)} 화면에서 하면 자동으로 완료돼요. 아래는 직접 확인하는 방법이에요.</p>` : '';
   const sideBar = c.side ? '' : t.id === 'antigravity'
     ? `<div class="side-bar"><span>🪟 안티그래비티는 오른쪽 반(<kbd>윈도우 키</kbd>+<kbd>→</kbd>), 교실은 왼쪽 반</span><a class="btn ghost sm" href="#/anti">🔤 번역표</a></div>`
     : DEV.mobile ? '' : `<div class="side-bar"><span>🪟 ${sideOn ? '도구 창을 닫았다면 다시 띄워요' : '도구를 오른쪽에 띄우고, 교실은 <kbd>윈도우 키</kbd>+<kbd>←</kbd>'}</span><a class="btn sm" href="${esc(t.url)}" data-side="${esc(t.url)}" target="_blank" rel="noopener">오른쪽에 ${esc(t.openAs || t.tool)} 띄우기 ↗</a></div>`;
 
   main.innerHTML = `<div class="crumb"><a href="#/">월드맵</a> › <a href="#/track/${t.id}">CH.${worldNo(t)} ${t.icon} ${esc(t.tool)}</a> › STAGE ${sno}</div>
-  <header class="stage-head"><span class="kicker">STAGE ${sno} · ${lvBadge(q.lv)} ${wasDone ? '<span class="zone-clear">CLEAR ★</span>' : ''}</span><h1>${esc(q.title)}</h1><p class="muted small" style="margin:0">🏁 ${esc(t.app)} 만들기</p></header>
+  <header class="stage-head"><span class="kicker">STAGE ${sno} · ${partBadge(q.lv)} ${wasDone ? '<span class="zone-clear">CLEAR ★</span>' : ''}</span><h1>${esc(q.title)}</h1><p class="muted small" style="margin:0">🏁 ${esc(t.app)} 만들기</p></header>
   ${sideBar}
   <div id="qTalk"></div>
-  <details class="card notebook"${sideOn ? ' open' : ''}><summary><b>📜 퀘스트 수첩</b> <span class="muted small">— 할 일 한눈에 보기</span></summary>
+  <details class="card notebook" open><summary><b>📜 퀘스트 수첩</b> <span class="muted small">— 할 일 한눈에 보기</span></summary>
     <ol class="steps steps-pick">${q.do.map((s, i) => `<li class="step-i${i ? '' : ' now'}"><button type="button" class="step-b" aria-pressed="${i ? 'false' : 'true'}" aria-label="${i + 1}번 줄을 지금 하는 중으로 표시">${i ? '○' : '▶'}</button><span>${esc(s)}</span></li>`).join('')}</ol><p class="small muted" style="margin:6px 0 0">하고 있는 줄을 누르면 표시돼요. 끝난 줄을 누르면 다음 줄로 넘어가요.</p>
     ${q.hint ? `<p class="hint" style="margin-top:12px">💡 ${esc(q.hint)}</p>` : ''}</details>
   ${q.pdf ? '<p style="margin-top:12px"><a class="btn ghost" href="assets/practice-fieldtrip.pdf" download>📄 연습용 계획서 PDF 내려받기</a> <span class="small muted">가상의 학생·연락처만 들어 있어요</span></p>' : ''}
   ${q.copy ? `<section class="card scroll-item"><h2 class="sec" style="margin-top:0">🪄 막히면 이 주문을 복사해요</h2><div class="copybox">${esc(q.copy)}</div><div class="row" style="margin-top:8px"><button class="btn ghost" type="button" data-copy="${esc(q.copy)}">📋 복사하기</button><a class="btn ghost" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.openAs || t.tool)} 열기 ↗<span class="sr-only"> (새 창)</span></a></div></section>` : ''}
   <section class="mission" aria-labelledby="mH"><h2 id="mH"><span class="kicker">MISSION</span> 확인하기</h2>
   ${autoNote}
-  <div class="check-area">${wasDone ? '<p class="result ok">✅ 이미 깬 스테이지예요. 다시 연습해도 좋아요!</p>' : ''}${checkHtml}<div id="res" aria-live="polite"></div></div></section>
+  <div class="check-area">${wasDone ? '<p class="result ok">✅ 이미 깬 스테이지예요. 다시 연습해도 좋아요!</p>' : ''}${selfHtml}${checkHtml}<div id="res" aria-live="polite"></div></div></section>
+  ${debugGuide(t)}
   ${(q.terms || []).length ? `<h2 class="sec">🎁 이 스테이지의 보상: 용어 카드</h2><div class="row">${q.terms.filter(x => TERM[x]).map(x => `<a class="chip loot${wasDone ? ' got' : ''}" href="#/t/${x}">${wasDone ? '🃏' : '🔒'} ${esc(TERM[x].ko)}</a>`).join('')}</div>` : ''}
   <nav class="qnav" aria-label="스테이지 이동">${prev ? `<a class="btn ghost" href="#/q/${prev.id}">← 이전 스테이지</a>` : '<span></span>'}${next ? `<a class="btn ghost" href="#/q/${next.id}">다음 스테이지 →</a>` : '<a class="btn ghost" href="#/me">내 배지 보기 →</a>'}</nav>`;
 
@@ -508,16 +580,20 @@ function pageQuest(id) {
     items.forEach(x => x.classList.contains('now') && mark(x, x.classList.contains('done') ? 'done' : ''));
     if (was) { mark(li, 'done'); if (items[i + 1]) mark(items[i + 1], 'now'); } else mark(li, 'now');
   }));
-  if ($('#goLive')) $('#goLive').addEventListener('click', () => window.postMessage({ source: 'hgm-page', type: 'setCur', id: q.id }, location.origin));
+  if ($('#goLive')) $('#goLive').addEventListener('click', () => window.postMessage({ source: 'hgm-page', type: 'setCur', id: /^as[1-9]$/.test(q.id) ? q.id.slice(1) : q.id }, location.origin));
   const res = $('#res');
+  let pending = false;
+  const selfOk = () => $$('.selfItem').every(x => x.checked);
+  $$('.selfItem').forEach(x => x.onchange = () => { if (pending && selfOk()) { pending = false; success(); } });
   const success = () => {
+    if (!selfOk()) { pending = true; res.innerHTML = '<p class="result no" role="alert">거의 다 됐어요! 위의 <b>✔ 완료 전 자가 점검 3가지</b>를 체크하면 클리어돼요.</p>'; $('.selfchk').scrollIntoView({ block: 'center' }); $('.selfItem:not(:checked)')?.focus({ preventScroll: true }); return; }
     const before = xpNow(), first = !isDone(q.id); setDone(q.id);
     const after = xpNow(), lvClear = levelDone(t, q.lv);
     const loot = (q.terms || []).filter(x => TERM[x]);
     res.innerHTML = `<div class="clear show" role="status"><img src="${G.poseSrc('clap')}" alt=""><span class="kicker">QUEST COMPLETE</span><h2>🎉 스테이지 ${sno} 클리어!</h2>
       <p class="xp-gain">${first ? `⭐ EXP +${after.xp - before.xp}` : '복습 완료!'} ${after.lv > before.lv ? ` · <b>LEVEL UP! Lv.${after.lv} ${esc(after.title)}</b>` : ''}</p>
       ${loot.length ? `<p>🎁 획득한 용어 카드: ${loot.map(x => `<a class="chip loot got" href="#/t/${x}">🃏 ${esc(TERM[x].ko)}</a>`).join(' ')}</p>` : ''}
-      <p>${lvClear ? `<b>${esc(t.tool)} ZONE ${q.lv} (${LV[q.lv][1]})</b>를 모두 깼어요! 배지를 받았어요 🏅` : '좋아요! 다음 스테이지로 가 볼까요?'}</p>
+      <p>${lvClear ? `<b>${esc(t.tool)} PART ${q.lv}</b>를 모두 깼어요! 배지를 받았어요 🏅` : '좋아요! 다음 스테이지로 가 볼까요?'}</p>
       <div class="row" style="justify-content:center">${next ? `<a class="btn big" href="#/q/${next.id}">다음 스테이지 ${stageNo(next)} →</a>` : '<a class="btn big" href="#/me">내 배지 보기</a>'}<a class="btn ghost" href="#/track/${t.id}">월드 지도</a></div></div>`;
     $$('.loot:not(.got)').forEach(a => { a.classList.add('got'); a.textContent = a.textContent.replace('🔒', '🃏'); });
     npc && npc.say(after.lv > before.lv ? `레벨 업! 이제 Lv.${after.lv} ${after.title}예요! 정말 대단해요!` : '참 잘했어요! 이 기세로 다음 스테이지도 가 봐요!', 'clap');
@@ -548,29 +624,40 @@ function pageQuest(id) {
    용어사전
    ========================================================= */
 function pageDict(params) {
-  let lv = +params.get('lv') || 0, cat = params.get('c') || '', q = params.get('q') || '', more = store.get('more', false);
+  let lv = params.has('lv') ? +params.get('lv') || 0 : store.get('dict-lv', 1), cat = params.get('c') || '', q = params.get('q') || '', more = store.get('more', false), mk = params.get('mk') === '1';
+  if (q || cat) lv = params.has('lv') ? lv : 0;
   main.innerHTML = `<h1>📖 바이브코딩 용어사전</h1>
   <p class="muted">용어를 누르면 쉬운 뜻과 비유, <b>버튼으로 체험</b>, <b>진짜 코드를 고쳐 보는 코드 놀이터</b>, AI에게 이렇게 말하면 되는 예시가 나와요. <a href="#/play">🧪 코드 놀이터 바로 가기</a></p>
   <div class="card" style="margin:12px 0" role="search">
     <label class="lb" for="dq" style="margin-top:0">용어 찾기</label><input type="search" id="dq" value="${esc(q)}" placeholder="예: 사이드바, div, 모달, API">
-    <div class="row" style="margin-top:10px" role="group" aria-label="단계">${[0, 1, 2, 3].map(n => `<button type="button" class="chip" data-lv="${n}" aria-pressed="${lv === n}">${n ? LV[n][0] + ' ' + LV[n][1] : '전체 단계'}</button>`).join('')}</div>
+    <div class="row" style="margin-top:10px" role="group" aria-label="단계">${[1, 2, 3, 0].map(n => `<button type="button" class="chip" data-lv="${n}" aria-pressed="${lv === n}">${n ? LV[n][0] + ' ' + LV[n][1] : '전체 단계'}</button>`).join('')}<button type="button" class="chip" id="mkF" aria-pressed="${mk}">📌 복습함 <span id="mkN">${marks().length}</span></button></div>
+    <p class="small muted" style="margin:6px 0 0">처음에는 <b>🟢 초급</b>만 보여요. 익숙해지면 중급·고급이나 전체 단계를 눌러요.</p>
     <div class="row" style="margin-top:8px" role="group" aria-label="분류"><button type="button" class="chip" data-cat="" aria-pressed="${!cat}">전체 분류</button>${Object.entries(window.CATS).map(([k, [e, n]]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${cat === k}"><span aria-hidden="true">${e}</span> ${n}</button>`).join('')}</div>
-    <label class="ck" style="font-size:15px"><input type="checkbox" id="more" ${more ? 'checked' : ''}> 기존 달인 사전에서 고른 보충 용어 ${window.TERMS_MORE.length}개도 보기</label>
+    <label class="ck" style="font-size:15px"><input type="checkbox" id="more" ${more ? 'checked' : ''}> 심화·보충 용어 ${window.TERMS_MORE.length}개 함께 보기</label>
   </div>
   <p id="dcount" class="muted small" aria-live="polite"></p><div class="grid g3" id="dlist"></div>`;
   const draw = () => {
     const k = norm(q).trim();
-    const l = (more ? ALL_TERMS : window.TERMS).filter(t => (!lv || t.level === lv) && (!cat || t.cat === cat) && (!k || norm([t.ko, t.en, t.easy, t.like].join(' ')).includes(k)));
-    $('#dcount').textContent = `용어 ${l.length}개`;
-    $('#dlist').innerHTML = l.map(t => `<a class="card term-card" href="#/t/${t.id}"><div class="term-top">${lvBadge(t.level)}<span class="small muted">${window.CATS[t.cat][0]} ${window.CATS[t.cat][1]}${t.demo ? ' · 🧪체험' : ''}${window.PLAY[t.demo || t.id] ? ' · 💻코드' : ''}</span></div><h2 class="tk">${esc(t.ko)}</h2>${t.en ? `<span class="en">${esc(t.en)}</span>` : ''}<p>${esc(t.easy.length > 80 ? t.easy.slice(0, 78) + '…' : t.easy)}</p></a>`).join('') || '<p class="card">찾는 용어가 없어요. 다른 말로 찾아보거나 분류를 "전체"로 바꿔 보세요.</p>';
+    const M = new Set(marks());
+    const l = (mk ? ALL_TERMS.filter(t => M.has(t.id)) : (more ? ALL_TERMS : window.TERMS)).filter(t => (mk || !lv || t.level === lv) && (!cat || t.cat === cat) && (!k || norm([t.ko, t.en, t.easy, t.like].join(' ')).includes(k)));
+    $('#dcount').textContent = mk ? `📌 복습함 용어 ${l.length}개` : `용어 ${l.length}개`;
+    $('#dlist').innerHTML = l.map(t => `<a class="card term-card" href="#/t/${t.id}"><div class="term-top">${lvBadge(t.level)}<span class="small muted">${window.CATS[t.cat][0]} ${window.CATS[t.cat][1]}${t.demo ? ' · 🧪체험' : ''}${window.PLAY[t.demo || t.id] ? ' · 💻코드' : ''}</span></div><h2 class="tk">${M.has(t.id) ? '<span aria-label="복습함">📌</span> ' : ''}${esc(t.ko)}</h2>${t.en ? `<span class="en">${esc(t.en)}</span>` : ''}<p>${esc(t.easy.length > 80 ? t.easy.slice(0, 78) + '…' : t.easy)}</p></a>`).join('') || (mk ? '<p class="card">아직 복습함이 비어 있어요. 용어를 열고 <b>📌 복습함에 담기</b>를 눌러요.</p>' : '<p class="card">찾는 용어가 없어요. 다른 말로 찾아보거나 분류를 "전체"로 바꿔 보세요.</p>');
   };
   $('#dq').oninput = (e) => { q = e.target.value; draw(); };
-  $$('[data-lv]').forEach(b => b.onclick = () => { lv = +b.dataset.lv; $$('[data-lv]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+  $$('[data-lv]').forEach(b => b.onclick = () => { lv = +b.dataset.lv; mk = false; $('#mkF').setAttribute('aria-pressed', 'false'); store.set('dict-lv', lv); $$('[data-lv]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+  $('#mkF').onclick = () => { mk = !mk; $('#mkF').setAttribute('aria-pressed', String(mk)); draw(); };
   $$('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; $$('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
   $('#more').onchange = (e) => { more = e.target.checked; store.set('more', more); draw(); };
   draw();
 }
+/* 복습함(북마크) — 이 기기에만 저장 */
+const marks = () => store.get('marks', []);
+const isMarked = (id) => marks().includes(id);
+const toggleMark = (id) => { const m = marks(); const i = m.indexOf(id); if (i < 0) m.push(id); else m.splice(i, 1); store.set('marks', m); return i < 0; };
+const markBtn = (id) => `<button type="button" class="btn ghost sm mark-b" data-mark="${id}" aria-pressed="${isMarked(id)}">${isMarked(id) ? '📌 복습함에 담김' : '📌 복습함에 담기'}</button>`;
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-mark]'); if (!b) return; e.preventDefault(); const on = toggleMark(b.dataset.mark); $$(`[data-mark="${b.dataset.mark}"]`).forEach(x => { x.setAttribute('aria-pressed', String(on)); x.textContent = on ? '📌 복습함에 담김' : '📌 복습함에 담기'; }); announce(on ? '복습함에 담았어요' : '복습함에서 뺐어요'); });
 function pageTerm(id) {
+  if (!TERM[id] && (window.TERM_ALIAS || {})[id]) { location.replace('#/t/' + window.TERM_ALIAS[id]); return; }
   const t = TERM[id]; if (!t) return notFound();
   const demo = t.demo && DEMOS[t.demo];
   const usedIn = QUESTS.filter(q => (q.terms || []).includes(id));
@@ -578,6 +665,7 @@ function pageTerm(id) {
   <article class="term-detail">
     <div class="row">${lvBadge(t.level)}<span class="muted small">${window.CATS[t.cat][0]} ${window.CATS[t.cat][1]}${t.old ? ' · 기존 달인 사전' : ''}</span></div>
     <h1>${esc(t.ko)}</h1>${t.en ? `<p class="muted">${esc(t.en)}</p>` : ''}
+    <div class="row">${markBtn(t.id)}<a class="small" href="#/dict?mk=1">📌 복습함 보기</a></div>
     <div class="box easy"><h2>쉽게 말하면</h2><p style="margin:0">${esc(t.easy)}</p></div>
     ${t.like ? `<div class="box"><h2>🧸 비유하면</h2><p style="margin:0">${esc(t.like)}</p></div>` : ''}
     ${demo ? `<section class="demo" aria-labelledby="demoT"><h2 id="demoT">🧪 버튼으로 체험하기</h2><div id="demoBox"></div></section>` : ''}
@@ -599,7 +687,7 @@ function playground(el, key, opts = {}) {
   el.innerHTML = `${P.tip ? `<p class="hint">✏️ 이렇게 바꿔 보세요: ${esc(P.tip)}</p>` : ''}
   <div class="pg">
     <div class="pg-code">
-      <div role="tablist" aria-label="코드 종류" class="pg-tabs">${[['h', 'HTML 뼈대'], ['c', 'CSS 꾸미기'], ['j', 'JS 움직임']].map(([k, n], i) => `<button type="button" role="tab" id="${id}-t${k}" aria-selected="${!i}" aria-controls="${id}-p${k}" tabindex="${i ? -1 : 0}" data-k="${k}">${n}${cur[k] ? '' : ' (비어 있음)'}</button>`).join('')}</div>
+      <div role="tablist" aria-label="코드 종류" class="pg-tabs">${[['h', 'HTML 뼈대'], ['c', 'CSS 꾸미기'], ['j', 'JS 움직임']].map(([k, n], i) => `<button type="button" role="tab" id="${id}-t${k}" aria-selected="${!i}" aria-controls="${id}-p${k}" tabindex="${i ? -1 : 0}" data-k="${k}"><span class="pg-tn">${n}</span>${cur[k] ? '' : '<small class="pg-empty">비어 있음</small>'}</button>`).join('')}</div>
       ${['h', 'c', 'j'].map((k, i) => `<div role="tabpanel" id="${id}-p${k}" aria-labelledby="${id}-t${k}" ${i ? 'hidden' : ''}><label class="sr-only" for="${id}-e${k}">${{ h: 'HTML', c: 'CSS', j: '자바스크립트' }[k]} 코드</label><textarea id="${id}-e${k}" data-k="${k}" spellcheck="false" autocapitalize="off" class="code-ed">${esc(cur[k])}</textarea></div>`).join('')}
       <div class="row" style="margin-top:6px"><button type="button" class="btn ghost" data-act="reset">↺ 처음 코드로</button><button type="button" class="btn ghost" data-act="copy">📋 코드 복사</button></div>
     </div>
@@ -639,13 +727,14 @@ function pagePlay(params) {
 function termDialog(id) {
   const t = TERM[id]; if (!t) return;
   const d = $('#dlg'); const demo = t.demo && DEMOS[t.demo];
-  $('#dlgBody').innerHTML = `<div class="row">${lvBadge(t.level)}<span class="muted small">${window.CATS[t.cat][1]}</span></div><h2 id="dlgTitle" style="font-size:24px;margin:6px 0">${esc(t.ko)} <span class="muted small">${esc(t.en || '')}</span></h2>
+  $('#dlgBody').innerHTML = `<button type="button" class="dlg-x" id="dlgX" aria-label="닫기">✕</button><div class="row">${lvBadge(t.level)}<span class="muted small">${window.CATS[t.cat][1]}</span></div><h2 id="dlgTitle" style="font-size:24px;margin:6px 0">${esc(t.ko)} <span class="muted small">${esc(t.en || '')}</span></h2>
     <div class="box easy" style="margin-top:6px"><p style="margin:0">${esc(t.easy)}</p></div>${t.like ? `<p style="margin-top:10px">🧸 ${esc(t.like)}</p>` : ''}
     ${demo ? '<div class="demo"><h3 style="font-size:16px">🧪 눌러 보세요</h3><div id="dlgDemo"></div></div>' : ''}
     ${t.say ? `<div class="box good"><b>✅ 이렇게 말해요</b><p style="margin:4px 0 8px">${esc(t.say)}</p><button type="button" class="btn ghost sm" data-copy="${esc(t.say)}">📋 복사하기</button></div>` : ''}
-    <div class="row" style="margin-top:12px"><a class="btn" href="#/t/${t.id}" id="dlgMore">${t.demo ? '💻 코드로 더 해 보기' : '자세히 보기 →'}</a><button type="button" class="btn ghost" id="dlgClose">닫기</button></div>`;
+    <div class="row" style="margin-top:12px">${markBtn(t.id)}<a class="btn" href="#/t/${t.id}" id="dlgMore">${t.demo ? '💻 코드로 더 해 보기' : '자세히 보기 →'}</a><button type="button" class="btn ghost" id="dlgClose">닫기</button></div>`;
   if (demo) demo($('#dlgDemo'));
-  $('#dlgClose').onclick = () => d.close(); $('#dlgMore').onclick = () => d.close();
+  $('#dlgClose').onclick = () => d.close(); $('#dlgX').onclick = () => d.close();
+  $('#dlgMore').onclick = (e) => { e.preventDefault(); e.stopPropagation(); d.close(); const h = '#/t/' + t.id; if (location.hash === h) route(); else location.hash = h; };
   d.showModal();
 }
 
@@ -663,7 +752,17 @@ const DEMOS = {
   button: (el) => { el.innerHTML = stage(`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="d-btn" id="b">눌러 보세요</button><span id="o" class="d-mini" aria-live="polite">0번 눌렀어요</span></div>`, range('bs', '버튼 크기', 30, 90, 44)); let n = 0; $('#b', el).onclick = () => $('#o', el).textContent = `${++n}번 눌렀어요`; $('#bs', el).oninput = (e) => { $('#b', el).style.minHeight = e.target.value + 'px'; $('#b', el).style.fontSize = e.target.value / 3 + 'px'; $('#bso', el).textContent = e.target.value + 'px'; }; },
   tabs: (el) => { const T = ['오늘', '이번 주', '이번 달'], C = ['🎨 미술 활동', '🚌 현장체험학습', '🎂 생일 파티']; el.innerHTML = stage(`<div class="d-tabs" role="tablist" aria-label="일정">${T.map((t, i) => `<button role="tab" id="tb${i}" aria-selected="${!i}" aria-controls="tp" tabindex="${i ? -1 : 0}">${t}</button>`).join('')}</div><div class="d-panel" role="tabpanel" id="tp" aria-labelledby="tb0">${C[0]}</div>`); $$('[role=tab]', el).forEach((b, i) => b.onclick = () => { $$('[role=tab]', el).forEach((x, j) => { x.setAttribute('aria-selected', i === j); x.tabIndex = i === j ? 0 : -1; }); $('#tp', el).textContent = C[i]; $('#tp', el).setAttribute('aria-labelledby', 'tb' + i); }); },
   accordion: (el) => { const Q = [['준비물은요?', '도시락, 물, 모자'], ['몇 시에 모여요?', '오전 9시 학교 정문']]; el.innerHTML = stage(Q.map(([q, a], i) => `<div class="d-panel" style="margin-bottom:6px"><button class="d-btn" style="width:100%;text-align:left;background:#eef2f8;color:#1c2433" aria-expanded="false" aria-controls="ac${i}">▸ ${q}</button><div id="ac${i}" hidden style="padding:8px">${a}</div></div>`).join('')); $$('[aria-expanded]', el).forEach(b => b.onclick = () => { const o = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', o); b.textContent = (o ? '▾ ' : '▸ ') + b.textContent.slice(2); $('#' + b.getAttribute('aria-controls'), el).hidden = !o; }); },
-  modal: (el) => { el.innerHTML = stage(`<p style="margin:0 0 8px">문제: 🍎는 무슨 과일?</p><button class="d-btn" id="b">사과 (정답 누르기)</button><div class="d-modal-back" id="m" hidden><div class="d-modal" role="dialog" aria-modal="true" aria-label="정답"><div style="font-size:40px" aria-hidden="true">⭐</div><b>참 잘했어요!</b><br><button class="d-btn" id="c" style="margin-top:8px">닫기</button></div></div>`); $('#b', el).onclick = () => { $('#m', el).hidden = false; $('#c', el).focus(); }; $('#c', el).onclick = () => { $('#m', el).hidden = true; $('#b', el).focus(); }; },
+  modal: (el) => { const Q = [['🍎', '사과', '바나나'], ['🍌', '바나나', '포도'], ['🍇', '포도', '사과']]; let n = 0;
+    el.innerHTML = stage(`<p style="margin:0 0 8px" id="mq"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="d-btn" id="b"></button><button class="d-btn" id="w" style="background:#8a94a8"></button></div><p class="d-mini" id="mw" aria-live="polite" style="margin:8px 0 0"></p>
+      <div class="d-modal-back" id="m" hidden><div class="d-modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div style="font-size:40px" aria-hidden="true">⭐</div><b id="mt">참 잘했어요!</b><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="d-btn" id="nx">다음 문제 ▶</button><button class="d-btn" id="c" style="background:#5b6478">닫기</button></div></div></div>`, '', '정답을 누르면 모달 창이 떠요 → [다음 문제]로 넘어가요');
+    const draw = () => { const [e, a, x] = Q[n % Q.length]; $('#mq', el).textContent = `문제 ${n % Q.length + 1}: ${e}는 무슨 과일?`; $('#b', el).textContent = a; $('#w', el).textContent = x; $('#mw', el).textContent = ''; };
+    const close = (f) => { $('#m', el).hidden = true; (f || $('#b', el)).focus(); };
+    $('#b', el).onclick = () => { $('#m', el).hidden = false; $('#nx', el).focus(); };
+    $('#w', el).onclick = () => { $('#mw', el).textContent = '앗, 다시 골라 봐요!'; };
+    $('#nx', el).onclick = () => { n++; draw(); close(); };
+    $('#c', el).onclick = () => close();
+    $('#m', el).addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    draw(); },
   dropdown: (el) => { el.innerHTML = stage(`<label for="dd" style="color:inherit">반 고르기</label> <select id="dd" style="width:auto"><option>해님반</option><option>달님반</option><option>별님반</option></select><p id="o" class="d-mini" aria-live="polite" style="margin-top:8px">해님반을 골랐어요</p>`); $('#dd', el).onchange = (e) => $('#o', el).textContent = e.target.value + '을 골랐어요'; },
   tooltip: (el) => { el.innerHTML = stage(`<div style="padding-top:36px;display:flex;gap:18px">${[['🖨️', '인쇄하기'], ['💾', '저장하기'], ['🗑️', '지우기']].map(([i, t]) => `<span class="d-has-tip"><button class="d-btn" aria-label="${t}">${i}</button><span class="d-tip" aria-hidden="true">${t}</span></span>`).join('')}</div>`, '', '버튼에 마우스를 올리거나 Tab 키로 가 보세요'); },
   toast: (el) => { el.innerHTML = stage(`<button class="d-btn" id="b">저장하기</button><div class="d-toast" id="t" role="status" hidden>✅ 저장했어요</div>`); let tm; $('#b', el).onclick = () => { $('#t', el).hidden = false; clearTimeout(tm); tm = setTimeout(() => $('#t', el).hidden = true, 2500); }; },
@@ -708,7 +807,10 @@ function pagePrompt() {
     <label class="lb" for="f3">3. 꼭 필요한 기능은?</label><input type="text" id="f3" placeholder="예: 그림 보고 정답 고르기, 맞으면 박수 소리, 점수 보이기">
     <fieldset style="border:0;padding:0;margin:12px 0 0"><legend class="lb" style="margin:0 0 6px">4. 화면 모양 (용어사전 용어, 여러 개 골라요)</legend>
       <p class="small muted" style="margin:0 0 6px">모르는 말은 옆의 <b>?</b> 를 누르면 어떻게 생기고 움직이는지 바로 보여 줘요.</p>
-      <div class="row">${uiTerms.map(t => `<span class="chip q-chip"><label><input type="checkbox" class="uiT" value="${esc(t.ko.replace(/\(.*\)/, ''))}"> ${esc(t.ko)}</label><button type="button" class="qbtn" data-term="${t.id}" aria-label="${esc(t.ko)} 뜻과 체험 보기">?</button></span>`).join('')}</div></fieldset>
+      ${(() => { const chip = (t) => `<span class="chip q-chip"><label><input type="checkbox" class="uiT" value="${esc(t.ko.replace(/\(.*\)/, ''))}"> ${esc(t.ko)}</label><button type="button" class="qbtn" data-term="${t.id}" aria-label="${esc(t.ko)} 뜻과 체험 보기">?</button></span>`;
+        const b = uiTerms.filter(t => t.level === 1), m = uiTerms.filter(t => t.level !== 1);
+        return `<p class="small" style="margin:0 0 6px"><b>🌱 초급 ${b.length}개</b>부터 골라 보세요. 더 필요하면 아래 '중급 더 보기'를 펼쳐요.</p><div class="row">${b.map(chip).join('')}</div>
+        <details class="pf-more" style="margin-top:10px"><summary class="btn ghost small">🌿 중급 ${m.length}개 더 보기</summary><div class="row" style="margin-top:8px">${m.map(chip).join('')}</div></details>`; })()}</fieldset>
     <fieldset style="border:0;padding:0;margin:12px 0 0"><legend class="lb" style="margin:0 0 6px">5. 지킬 것</legend>
       <div class="row">${['버튼은 크게', '글자는 적게, 그림은 크게', '휴대폰에서 잘 보이게', '한국어로', '학생 실명·연락처 넣지 않기', '움직임은 약하게', '나머지 기능은 그대로'].map(x => `<label class="chip"><input type="checkbox" class="rule" value="${x}"> ${x}</label>`).join('')}</div></fieldset>
   </form>
@@ -723,8 +825,8 @@ function pagePrompt() {
   </div>`;
   const f = () => {
     const v = (id) => $('#' + id).value.trim();
-    const ui = $$('.uiT:checked').map(x => x.value.trim()), rules = $$('.rule:checked').map(x => x.value);
-    const s = [v('f1') && `${v('f1')}이(가) 쓸`, v('f2') ? `${v('f2')}을(를) 만들어줘.` : '앱을 만들어줘.', v('f3') && `꼭 필요한 기능: ${v('f3')}.`, ui.length && `화면은 ${ui.join(', ')}을(를) 써서 구성해줘.`, rules.length && `지킬 것: ${rules.join(', ')}.`].filter(Boolean).join(' ');
+    const ui = [...new Set($$('.uiT:checked').map(x => x.value.trim()))], rules = $$('.rule:checked').map(x => x.value);
+    const s = [v('f1') && `${josa(v('f1'), '이가')} 쓸`, v('f2') ? `${josa(v('f2'), '을를')} 만들어줘.` : '앱을 만들어줘.', v('f3') && `꼭 필요한 기능: ${v('f3')}.`, ui.length && `화면은 ${josa(ui.join(', '), '을를')} 써서 구성해줘.`, rules.length && `지킬 것: ${rules.join(', ')}.`].filter(Boolean).join(' ');
     $('#po').textContent = s;
   };
   $$('.qbtn').forEach(b => b.onclick = () => termDialog(b.dataset.term));
@@ -749,12 +851,30 @@ function pageMe() {
   const d = done(), total = QUESTS.length, n = QUESTS.filter(q => d[q.id]).length;
   main.innerHTML = `<h1>🏅 내 배지</h1><p class="muted">기록은 이 기기의 브라우저에만 저장돼요. 로그인이 필요 없어요. (다른 기기에서는 처음부터 보여요)</p>
   <div class="card" style="margin:12px 0"><b>전체 진행: ${n} / ${total} 퀘스트</b><div class="bar" style="margin-top:8px" role="img" aria-label="전체 진행 ${Math.round(n / total * 100)}%"><i style="width:${n / total * 100}%"></i></div></div>
-  <div class="grid g3">${window.TRACKS.flatMap(t => t.levels.map(L => { const ok = levelDone(t, L.lv); return `<div class="card" style="text-align:center;${ok ? '' : 'border-style:dashed'}"><div style="font-size:42px" aria-hidden="true">${ok ? t.icon : '🔒'}</div><b>${esc(t.tool)}</b><br>${lvBadge(L.lv)}<p class="small muted" style="margin:6px 0 0">${ok ? '획득!' : `${L.quests.filter(q => d[q.id]).length} / ${L.quests.length}`}</p></div>`; })).join('')}</div>
+  <div class="grid g3">${window.TRACKS.flatMap(t => t.levels.map(L => { const ok = levelDone(t, L.lv); return `<div class="card" style="text-align:center;${ok ? '' : 'border-style:dashed'}"><div style="font-size:42px" aria-hidden="true">${ok ? t.icon : '🔒'}</div><b>${esc(t.tool)}</b><br>${partBadge(L.lv)}<p class="small muted" style="margin:6px 0 0">${ok ? '획득!' : `${L.quests.filter(q => d[q.id]).length} / ${L.quests.length}`}</p></div>`; })).join('')}</div>
   <h2 class="sec">📜 합격증</h2>
-  <div class="card noprint"><label class="lb" for="nm" style="margin-top:0">합격증에 들어갈 이름</label><input type="text" id="nm" autocomplete="name" value="${esc(store.get('name', ''))}" placeholder="예: 홍길동 선생님"><p class="small muted" style="margin-top:6px">도구 하나의 초급·중급·고급을 모두 깨면 그 도구의 합격증을 인쇄할 수 있어요.</p>
+  <div class="card noprint"><label class="lb" for="nm" style="margin-top:0">합격증에 들어갈 이름</label><input type="text" id="nm" autocomplete="name" value="${esc(store.get('name', ''))}" placeholder="예: 홍길동 선생님"><p class="small muted" style="margin-top:6px">챕터 하나의 PART 1·2·3을 모두 깨면 그 도구의 합격증을 인쇄할 수 있어요.</p>
   <div class="row">${window.TRACKS.map(t => { const ok = t.levels.every(L => levelDone(t, L.lv)); return `<button type="button" class="btn${ok ? '' : ' ghost'}" data-cert="${t.id}" ${ok ? '' : 'disabled'}>${t.icon} ${esc(t.tool)} 합격증${ok ? '' : ' (잠김)'}</button>`; }).join('')}</div></div>
   <div id="cert"></div>
+  <h2 class="sec">💾 진행 기록 백업 · 복원</h2>
+  <div class="card noprint"><p class="small" style="margin-top:0">기록은 이 브라우저에만 있어요. 다른 기기로 옮기거나 브라우저를 정리하기 전에 <b>백업 글자</b>를 복사해 메모장·메일에 보관해요. 복원할 때는 그 글자를 붙여 넣어요.</p>
+    <div class="row"><button type="button" class="btn" id="bkCopy">📋 백업 글자 복사하기</button><button type="button" class="btn ghost" id="bkShow" aria-expanded="false">붙여 넣어 복원하기</button></div>
+    <div id="bkBox" hidden><label class="lb" for="bkIn">백업 글자 붙여 넣기</label><textarea id="bkIn" rows="4" placeholder='{"app":"vibe-glossary", …}'></textarea><div class="row" style="margin-top:8px"><button type="button" class="btn" id="bkGo">복원하기</button></div></div>
+    <p id="bkMsg" class="small" role="status" aria-live="polite"></p></div>
   <p class="small muted noprint" style="margin-top:20px"><button type="button" class="btn ghost" id="reset">기록 처음부터 다시 하기</button></p>`;
+  const BK_KEYS = ['done', 'marks', 'level-check', 'name', 'more', 'dict-lv', 'theme', 'font', 'class-tool', 'hud'];
+  $('#bkCopy').onclick = (e) => { const data = {}; BK_KEYS.forEach(k => { const v = store.get(k, undefined); if (v !== undefined) data[k] = v; }); copy(JSON.stringify({ app: 'vibe-glossary', v: 1, at: new Date().toISOString().slice(0, 10), data }), e.currentTarget); $('#bkMsg').textContent = `✅ 백업 글자를 복사했어요 (퀘스트 ${Object.keys(data.done || {}).length}개 · 복습함 ${(data.marks || []).length}개).`; };
+  $('#bkShow').onclick = (e) => { const b = $('#bkBox'); b.hidden = !b.hidden; e.currentTarget.setAttribute('aria-expanded', String(!b.hidden)); if (!b.hidden) $('#bkIn').focus(); };
+  $('#bkGo').onclick = () => {
+    let o; try { o = JSON.parse($('#bkIn').value.trim()); } catch { o = null; }
+    if (!o || o.app !== 'vibe-glossary' || typeof o.data !== 'object') { $('#bkMsg').textContent = '❌ 백업 글자가 아니에요. 복사한 글자 전체를 그대로 붙여 넣어 주세요.'; $('#bkIn').setAttribute('aria-invalid', 'true'); return; }
+    const d = o.data, n = Object.keys(d.done || {}).length;
+    if (!confirm(`백업(${o.at || '날짜 모름'}, 퀘스트 ${n}개)으로 합칠까요? 지금 기록은 지워지지 않고 합쳐져요.`)) return;
+    if (d.done && typeof d.done === 'object') store.set('done', Object.assign({}, store.get('done', {}), d.done));
+    if (Array.isArray(d.marks)) store.set('marks', [...new Set([...marks(), ...d.marks.filter(x => typeof x === 'string')])]);
+    BK_KEYS.filter(k => !['done', 'marks'].includes(k) && k in d).forEach(k => store.set(k, d[k]));
+    pageMe(); drawHud(); $('#bkMsg').textContent = `✅ 복원했어요 (퀘스트 ${n}개).`; announce('기록을 복원했어요');
+  };
   $('#nm').oninput = (e) => store.set('name', e.target.value);
   $$('[data-cert]').forEach(b => b.onclick = () => {
     const t = window.TRACKS.find(x => x.id === b.dataset.cert);
@@ -765,13 +885,14 @@ function pageMe() {
 function pageCoach() {
   main.innerHTML = `<div class="crumb"><a href="#/">홈</a> › 형아맨 코치</div><h1>🧩 형아맨 코치 설치하기</h1>
   <p>«형아맨 코치»는 크롬·엣지에 붙이는 작은 도우미(확장 프로그램)예요. 제미나이·구글 AI 스튜디오 <b>실제 화면 위에서</b> 형아맨이 버튼을 짚어 주고, 퀘스트를 했는지 알아서 확인해 줘요.</p>
-  ${coachCard()}
-  <h2 class="sec">설치 순서</h2>
+  ${coachCard('coach')}
+  <h2 class="sec" id="coachSteps" tabindex="-1">설치 순서</h2>
   <ol class="steps"><li>위의 [크롬에 설치] 또는 [엣지에 설치]를 눌러요.</li><li>스토어 화면에서 [Chrome에 추가] / [받기]를 눌러요.</li><li>브라우저 오른쪽 위 퍼즐 조각(🧩)을 눌러 <b>형아맨</b>을 고정(📌)해요.</li><li>제미나이(gemini.google.com)를 열고 형아맨 아이콘을 누르면 오른쪽에 코치 창이 열려요.</li></ol>
   <h2 class="sec">무엇을 확인하나요?</h2>
   <ul class="steps"><li>제미나이·AI 스튜디오 화면을 열었는지</li><li>Canvas를 켰는지, 캔버스 결과 화면이 열렸는지</li><li>보낸 프롬프트에 핵심 말이 들어 있는지</li><li>[Preview]·[링크 복사]를 눌렀는지</li></ul>
   <h2 class="sec">개인정보</h2>
   <p>형아맨 코치는 제미나이·AI 스튜디오 두 사이트에서만 동작해요. 보낸 프롬프트 글은 채점을 위해 <b>내 브라우저 안에서만</b> 잠깐 쓰고, 어디로도 보내지 않아요. 로그인 정보, 대화 내용, 파일은 읽지 않아요. <a href="privacy-coach.html">개인정보처리방침 자세히</a></p>`;
+  const ts = $('#toSteps'); if (ts) ts.onclick = () => { const h = $('#coachSteps'); h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); };
 }
 function notFound() { main.innerHTML = '<h1>페이지를 찾지 못했어요</h1><p><a href="#/">홈으로</a></p>'; }
 

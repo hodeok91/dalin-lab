@@ -75,8 +75,8 @@ function mount() {
       <p class="sr-only" id="rpgLive" aria-live="polite"></p>
       <div class="rpg-ctrl">
         <span class="rpg-cnt" id="rpgCnt" aria-hidden="true"></span>
-        <button type="button" class="rpg-all" id="rpgAll">대화 모두 보기</button>
-        <button type="button" class="rpg-all rpg-skip" id="rpgSkip">건너뛰기 ⏭</button>
+        <button type="button" class="rpg-all" id="rpgAll"><span class="nw-h">대화 </span>모두 보기</button>
+        <button type="button" class="rpg-all rpg-skip" id="rpgSkip">건너뛰기<span class="nw-h"> ⏭</span></button>
         <button type="button" class="rpg-fold" id="rpgFold" aria-expanded="true">접기 ▼</button>
         <button type="button" class="rpg-next" id="rpgNext">다음 ▶</button>
       </div>
@@ -122,7 +122,7 @@ function draw(who, p, talking) {
 }
 function fold(f) {
   const d = $('#rpgDlg'); d.classList.toggle('folded', f);
-  $('#rpgFold').textContent = f ? '대화 펼치기 ▲' : '접기 ▼';
+  $('#rpgFold').innerHTML = f ? '<span class="nw-h">대화 </span>펼치기 ▲' : '접기 ▼';
   $('#rpgFold').setAttribute('aria-expanded', String(!f));
   document.documentElement.classList.toggle('dlg-folded', f);
 }
@@ -186,13 +186,13 @@ function termPop(id) {
     ${t.say ? `<div class="tpop-say"><b>AI에게 이렇게 말해요</b><p>${esc(t.say)}</p><button type="button" class="btn ghost sm" id="tpopCopy">📋 복사하기</button></div>` : ''}
     <div class="tpop-row"><a class="btn sm" href="${TLINK(id)}" id="tpopMore">자세히 보기 →</a><button type="button" class="btn ghost sm" id="tpopX">닫기</button></div></div>`;
   d.querySelector('#tpopX').onclick = () => d.close();
-  d.querySelector('#tpopMore').onclick = () => d.close();
+  d.querySelector('#tpopMore').onclick = (e) => { d.close(); if (document.getElementById('main')) { e.preventDefault(); location.hash = '#/t/' + id; } };
   const c = d.querySelector('#tpopCopy'); if (c) c.onclick = () => { navigator.clipboard?.writeText(t.say).then(() => { c.textContent = '✅ 복사했어요'; }, () => {}); };
   d.showModal(); d.querySelector('#tpopX').focus();
   return true;
 }
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href*="#/t/"]'); if (!a || a.id === 'tpopMore' || a.classList.contains('term-card') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const a = e.target.closest('a[href*="#/t/"]'); if (!a || a.id === 'tpopMore' || a.id === 'dlgMore' || a.closest('dialog') || a.classList.contains('term-card') || e.ctrlKey || e.metaKey || e.shiftKey) return;
   const id = decodeURIComponent((a.getAttribute('href').split('#/t/')[1] || '').split(/[?#]/)[0]);
   if (id && (window.termDialog ? window.termDialog(id) : termPop(id))) e.preventDefault();
 });
@@ -207,6 +207,15 @@ document.addEventListener('keydown', (e) => {
   if (t === next) return;
   e.preventDefault(); next.click();
 });
+/* 같은 화면의 안내 대화는 처음 한 번만 펼쳐 보여 주고, 다음부터는 접힌 배지로 둬요 */
+const TKEY = 'hgm:talked';
+const talkKey = () => (/tools\.html$/.test(location.pathname) ? 'tools' : '') + (location.hash || '#/').split('?')[0].replace(/^#\/q\/.*/, '#/q');
+function firstTalk(key = talkKey()) {
+  let m = []; try { m = JSON.parse(localStorage.getItem(TKEY) || '[]'); } catch {}
+  if (m.includes(key)) return false;
+  m.push(key); try { localStorage.setItem(TKEY, JSON.stringify(m.slice(-200))); } catch {}
+  return true;
+}
 function talk(root, lines, opt = {}) {
   mount();
   if (root) root.innerHTML = '';
@@ -301,7 +310,10 @@ function village(main, lines, endLabel, onEnd) {
     <span class="walker w-director" aria-hidden="true"></span>
   </div>`;
   fit();
-  return talk(null, lines, { endLabel, onEnd, who: 'hyungaman' });
+  const first = firstTalk('#/');
+  const h = talk(null, lines, { endLabel, onEnd, who: 'hyungaman' });
+  if (!first) fold(true);
+  return h;
 }
 function fit() {
   const m = $('#rpgMap'); if (!m) return;
@@ -327,10 +339,22 @@ function pageLab(main) {
 /* ---------- 화면이 바뀔 때마다: 장소·창 제목 ---------- */
 
 /* ---------- 지나온 길 기억하기: 어디서 왔든 '◀ 돌아가기'로 바로 전 화면으로 ---------- */
+/* 한국어 조사: 받침 판정 — josa('앱','을를') → '앱을', josa('퀴즈','으로') → '퀴즈로' */
+function josa(w, pair) {
+  w = String(w ?? '').trim(); const m = w.match(/[가-힣0-9A-Za-z](?=[^가-힣0-9A-Za-z]*$)/); const ch = m ? m[0] : '';
+  let jong = 0, rieul = false;
+  if (/[가-힣]/.test(ch)) { const j = (ch.charCodeAt(0) - 0xAC00) % 28; jong = j ? 1 : 0; rieul = j === 8; }
+  else if (/[0-9]/.test(ch)) { jong = '013678'.includes(ch) ? 1 : 0; rieul = '178'.includes(ch); }
+  else if (/[A-Za-z]/.test(ch)) { jong = /[lmnr]$/i.test(ch) ? 1 : 0; rieul = /[lr]$/i.test(ch); }
+  const P = { '이가': ['이', '가'], '을를': ['을', '를'], '은는': ['은', '는'], '과와': ['과', '와'], '으로': ['으로', '로'], '아야': ['아', '야'] }[pair] || ['', ''];
+  return w + (pair === '으로' ? (jong && !rieul ? P[0] : P[1]) : (jong ? P[0] : P[1]));
+}
+window.josa = josa;
 const HKEY = 'hgm:trail';
 const here = () => (/tools\.html$/.test(location.pathname) ? 'tools.html' : 'index.html') + (location.hash || '#/');
 function trail(title) {
   let t = []; try { t = JSON.parse(sessionStorage.getItem(HKEY) || '[]'); } catch {}
+  if (/찾지 못했어요/.test(title || '')) { const p = t.length ? t[t.length - 1] : null; return p && !/#\/$/.test(p.h) ? `<a class="win-back" href="${esc(/^index\.html/.test(p.h) ? p.h.replace(/^index\.html/, '') : p.h)}">◀ ${esc(p.t)}</a>` : ''; }
   const h = here(), clean = (title || '').replace(/^[^\p{L}\p{N}]+/u, '').replace(/\s+/g, ' ').trim().slice(0, 24) || '이전 화면';
   if (/#\/$/.test(h) && !/tools/.test(h)) t = [{ h, t: '마을 지도' }];          // 마을로 나오면 길을 새로 시작
   else if (t.length >= 2 && t[t.length - 2].h === h) t.pop();                     // 돌아가기(뒤로) 한 경우
@@ -340,7 +364,7 @@ function trail(title) {
   const prev = t.length >= 2 ? t[t.length - 2] : null;
   if (!prev || /#\/$/.test(prev.h) && !/tools/.test(prev.h)) return '';
   const href = /^index\.html/.test(prev.h) && !/tools\.html$/.test(location.pathname) ? prev.h.replace(/^index\.html/, '') : prev.h;
-  return `<a class="win-back" href="${esc(href)}" aria-label="${esc(prev.t)}(으)로 돌아가기">◀ ${esc(prev.t)}</a>`;
+  return `<a class="win-back" href="${esc(href)}" aria-label="${esc(josa(prev.t, '으로'))} 돌아가기">◀ ${esc(prev.t)}</a>`;
 }
 function scene(seg, main) {
   mount(); place(ROUTE_LOC[seg] ?? 'board');
@@ -366,12 +390,12 @@ function shopUI() {
   if (!window.SHOP) return false;
   const { SECS, card, SUB } = window.SHOP;
   const secs = SECS.filter(x => x.items && x.items.length);
-  const stars = (t) => { const m = (t.meta || []).join(' '); return /WORLD 3|CH\.5|CH\.6|CH\.7|고급/.test(m) ? '고급' : /WORLD 2|CH\.4|중급/.test(m) ? '중급' : '입문'; };
+  const stars = (t) => { const m = (t.meta || []).join(' '); if ((t.k || []).includes('hold')) return '보류'; return /WORLD 3|CH\.5|CH\.6|CH\.7|고급/.test(m) ? '고급' : /WORLD 2|CH\.4|중급/.test(m) ? '중급' : '입문'; };
   const subOf = (t) => (SUB && SUB[t.id]) || '';
   const total = secs.reduce((a, x) => a + x.items.length, 0);
   const ui = document.createElement('section'); ui.className = 'rpg-shop'; ui.setAttribute('aria-label', '도구 상점');
   ui.innerHTML = `<div class="sh-head">${window.__hgmBack || ''}<h1>🧰 도구 상점</h1><span class="sh-n">아이템 ${total}</span><a class="sh-x" href="index.html#/" aria-label="상점 닫고 마을로">✕</a></div>
-    <div class="sh-tabs" role="tablist">${secs.map(x => `<button type="button" role="tab" data-s="${x.id}">${esc(x.name.replace(/ 만들기$/, ''))}<small>${x.items.length}</small></button>`).join('')}</div>
+    <div class="sh-tabs" role="tablist">${secs.map(x => `<button type="button" role="tab" data-s="${x.id}">${esc(x.name.replace(/ 만들기$/, ''))}<small class="sh-cnt">${x.items.length}<span class="sr-only">개</span></small></button>`).join('')}</div>
     <div class="sh-body"><ul class="sh-list" role="listbox" aria-label="아이템 목록"></ul><div class="sh-detail" tabindex="-1" aria-live="polite"></div></div>`;
   document.body.appendChild(ui);
   document.documentElement.classList.add('rpg-shop-on');
@@ -418,7 +442,7 @@ function page(loc, lines) {
   mount(); place(loc); curWho = LOC[curLoc].who;
   document.documentElement.classList.add('rpg-page');
   if (loc === 'shop' && shopUI()) win.hidden = true;
-  let seen = false; try { seen = sessionStorage.getItem('hgm:greet:' + loc) === '1'; sessionStorage.setItem('hgm:greet:' + loc, '1'); } catch {}
+  const seen = !firstTalk('page:' + loc);
   if (lines && lines.length) { talk(null, lines, { who: curWho, endLabel: '둘러볼게요 ✔', onEnd: () => fold(true) }); if (seen) fold(true); }
   else { $('#rpgDlg').hidden = true; document.documentElement.classList.add('dlg-off'); }
 }
@@ -430,8 +454,10 @@ if (window.HGM) {
     const seg = location.hash.replace(/^#\/?/, '').split(/[/?]/)[0];
     curWho = (LOC[ROUTE_LOC[seg] ?? 'board'] || LOC.board).who;
     document.documentElement.classList.remove('dlg-off');
-    const user = opt.onEnd;
-    return talk(root, lines, Object.assign({}, opt, { onEnd: () => { if (location.hash && location.hash !== '#/') fold(true); user && user(); } }));
+    const user = opt.onEnd, first = opt.force || firstTalk();
+    const h = talk(root, lines, Object.assign({}, opt, { onEnd: () => { if (location.hash && location.hash !== '#/') fold(true); user && user(); } }));
+    if (!first) fold(true);
+    return h;
   };
 }
 

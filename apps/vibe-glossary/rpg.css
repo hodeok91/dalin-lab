@@ -353,3 +353,44 @@ a.tlink:hover, a.tlink:focus-visible { background: rgba(255,213,74,.2); border-r
 .sl-nav .sl-next { background: #ffd54a; color: #16204a; border-color: #ffd54a; }
 .sl-nav button:disabled { opacity: .4; cursor: default; }
 .sl-count { font-size: 14px; opacity: .85; }
+
+/* ===== 2026-12 1차 통합 수정: 모바일·접근성 ===== */
+.sh-list .st.lv-보류 { color: #b9c0d8; }
+.rpg-ctrl button { white-space: nowrap; }
+@media (max-width: 520px) {
+  .nw-h { display: none; }
+  .rpg-ctrl { gap: 5px; }
+  .rpg-ctrl button { font-size: 13px; padding: 4px 9px; min-height: 40px; }
+  .rpg-cnt { font-size: 12px; }
+  /* 도구 상점 탭: 개수 숨기고 두 줄로 */
+  .sh-tabs { flex-wrap: wrap; overflow-x: visible; gap: 2px; padding: 6px 6px 0; }
+  .sh-tabs button { padding: 6px 8px; font-size: 13px; min-height: 38px; }
+  .sh-tabs button .sh-cnt { display: none; }
+}
+/* 좁은 화면: 장식 초상이 본문(메뉴 창·상점)을 덮지 않게 숨겨요 */
+@media (max-width: 700px) {
+  .rpg-shop-on .rpg-por, .rpg:not([data-loc=village]) .rpg-por { display: none; }
+}
+/* 상세 패널 가로 스크롤 없애기 */
+.sh-body > * { min-width: 0; }
+.sh-detail { overflow-x: hidden; }
+.sh-detail pre, .sh-detail .copybox, .sh-detail code { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+.sh-detail img, .sh-detail table { max-width: 100%; }
+.sl-view { min-width: 0; }
+/* 접힌 대화창 = 오른쪽 아래 작은 배지 (뒤쪽 카드·하단 버튼을 막지 않게) */
+.rpg-dlg.folded { left: auto; right: 10px; bottom: 10px; height: auto; width: auto; }
+.rpg-dlg.folded .rpg-box { position: static; border: 2px solid #9fb0f0; border-radius: 999px; padding: 4px 6px 4px 14px; gap: 8px; box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+.rpg-dlg.folded .rpg-name small, .rpg-dlg.folded .rpg-skip { display: none; }
+.rpg-dlg.folded .rpg-ctrl { gap: 4px; }
+.rpg-dlg.folded .rpg-fold { min-height: 40px; }
+.rpg.dlg-folded .rpg-shop, .rpg.dlg-off .rpg-shop { bottom: 64px; }
+/* 대화창이 펼쳐져 있으면 본문 끝이 가리지 않게 여백 */
+.rpg:not(.dlg-off):not(.dlg-folded) main.rpg-win { margin-bottom: calc(var(--dlg-h) + 16px); }
+.rpg.dlg-folded main.rpg-win { margin-bottom: 72px; }
+/* 기기별 배치: RPG 껍데기 버튼·탭·메뉴 글자 한 줄 유지 */
+.rpg-menu a, .rpg-menu button, .sh-tabs button, .sl-tab, .sl-nav button, .cl-toc a, .cl-pickb, .win-back, .map-sign b, .bld-n { white-space: nowrap; }
+.sh-list .nm { word-break: keep-all; }
+@media (max-width: 520px) { .cl-pickb { font-size: 13px; padding: 8px 10px; } .sl-tab { font-size: 12px; padding: 4px 9px; } }
+/* 목록형 버튼(아이템 이름 등)은 여러 줄 허용 */
+.sh-list button, .sh-list .nm, .step-b + span, .rpg-box, .cl-sub button.cl-opt, .d-card { white-space: normal; }
+.sh-list button { max-width: none; }
