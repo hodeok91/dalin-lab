@@ -209,12 +209,19 @@ document.addEventListener('keydown', (e) => {
 });
 /* 같은 화면의 안내 대화는 처음 한 번만 펼쳐 보여 주고, 다음부터는 접힌 배지로 둬요 */
 const TKEY = 'hgm:talked';
-const talkKey = () => (/tools\.html$/.test(location.pathname) ? 'tools' : '') + (location.hash || '#/').split('?')[0].replace(/^#\/q\/.*/, '#/q');
+const talkKey = () => (/tools\.html$/.test(location.pathname) ? 'tools' : '') + (location.hash || '#/').split('?')[0];
 function firstTalk(key = talkKey()) {
   let m = []; try { m = JSON.parse(localStorage.getItem(TKEY) || '[]'); } catch {}
   if (m.includes(key)) return false;
   m.push(key); try { localStorage.setItem(TKEY, JSON.stringify(m.slice(-200))); } catch {}
   return true;
+}
+/* 바깥에서 부르는 대화는 모두 이걸 거쳐요: 처음 온 화면이면 펼치고, 다시 온 화면이면 접힌 배지로 */
+function talkOnce(root, lines, opt = {}) {
+  const first = opt.force || firstTalk();
+  const h = talk(root, lines, opt);
+  if (!first) fold(true);
+  return h;
 }
 function talk(root, lines, opt = {}) {
   mount();
@@ -332,7 +339,7 @@ function pageLab(main) {
     <li><a href="#/learn"><span aria-hidden="true">🌐</span><b>바깥 배움터</b><small>AI이솦 · 무료 강좌 · 교사용 가이드</small></a></li>
   </ul>`;
   main.dataset.talked = '1';
-  talk(null, [{ t: '어서 와요! 여기는 마음껏 연습하는 곳이에요. 프롬프트 공식으로 주문서를 만들어 보거나, 코드 놀이터에서 직접 고쳐 봐요.', pose: 'explain', who: 'director' },
+  talkOnce(null, [{ t: '어서 와요! 여기는 마음껏 연습하는 곳이에요. 프롬프트 공식으로 주문서를 만들어 보거나, 코드 놀이터에서 직접 고쳐 봐요.', pose: 'explain', who: 'director' },
     { t: '퀘스트에 쓰는 예제 파일과 복사용 프롬프트는 모험 게시판의 각 스테이지 안에 다 들어 있어요.', pose: 'scroll', who: 'director' }], { who: 'director' });
 }
 
@@ -463,5 +470,5 @@ if (window.HGM) {
 
 const _main = document.getElementById('main');
 if (_main) new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { repaint(n.matches?.('img') ? n.parentElement : n); } }).observe(_main, { childList: true, subtree: true });
-window.RPG = { linkTerms, termPop, mount, hud, scene, village, talk, page, pageLab, fold, fit, shopUI, iconize };
+window.RPG = { linkTerms, termPop, mount, hud, scene, village, talk: talkOnce, page, pageLab, fold, fit, shopUI, iconize };
 })();
