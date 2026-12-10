@@ -434,15 +434,19 @@ html.ext-on .pet-btn::after { content: '🧩'; position: absolute; right: 2px; t
 .selfchk legend { font-weight: 800; padding: 0 6px; }
 .role-tbl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 15px; }
 .role-tbl th, .role-tbl td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-.role-tbl thead th { background: var(--soft, #eef2f8); }
-@media (max-width: 600px) { .role-tbl, .role-tbl tbody, .role-tbl tr, .role-tbl td, .role-tbl th { display: block; width: 100%; } .role-tbl thead { display: none; } .role-tbl tr { border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; } .role-tbl td, .role-tbl th { border: 0; border-bottom: 1px dashed var(--line); } .role-tbl td::before { content: attr(data-l); display: block; font-size: 12px; color: var(--muted); font-weight: 700; } }
+.role-tbl thead th { background: #1d4fbf; color: #fff; }
+@media (max-width: 600px) {
+  .role-tbl { font-size: 13px; table-layout: fixed; overflow-wrap: anywhere; }
+  .role-tbl th, .role-tbl td { padding: 6px; }
+  .role-tbl thead th:first-child { width: 23%; }
+  .role-tbl thead th:last-child { width: 31%; }
+}
 .fast-lane { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 2px solid #3a7bd5; background: rgba(58,123,213,.08); margin: 10px 0; text-decoration: none; color: inherit; }
 .fast-lane b { flex: 1 1 220px; }
 #dlg { position: fixed; }
 #dlgBody { position: relative; }
 .dlg-x { position: sticky; top: 0; float: right; margin: -4px -4px 4px 8px; width: 40px; height: 40px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface, #fff); color: var(--strong, #111); font-size: 18px; line-height: 1; cursor: pointer; z-index: 2; }
 .dlg-x:focus-visible { outline: 3px solid var(--focus, #1d4fbf); outline-offset: 2px; }
-.rpg .dlg-x { background: #18245e; color: #fff; border-color: #9fb0f0; }
 
 /* ===== 기기별 배치: 버튼·칩·UI 글자는 줄바꿈하지 않고, 자리가 없으면 버튼째 다음 줄로 ===== */
 html { word-break: keep-all; overflow-wrap: break-word; }            /* 한국어는 낱말 중간에서 끊지 않고 어절 단위로 */

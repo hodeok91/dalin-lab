@@ -207,7 +207,7 @@ window.TERMS = [
   easy:'색이나 크기가 툭 바뀌지 않고 스르륵 천천히 바뀌게 하는 효과예요.',
   like:'불을 탁 끄지 않고 서서히 어두워지는 조명이에요.',
   say:'화면이 바뀔 때 0.3초 동안 부드럽게 전환되게 해줘. 단, "움직임 줄이기" 설정이면 끄고.', rel:['hover'] },
-{ id:'reveal', level:2, cat:'fx', ko:'스크롤 리빌', en:'Scroll Reveal', demo:'reveal',
+{ id:'reveal', level:2, cat:'fx', ko:'스크롤 등장', en:'Scroll Reveal', also:['스크롤 리빌'], demo:'reveal',
   easy:'아래로 내리다가 그 부분이 보일 때 내용이 스르륵 나타나는 효과예요.',
   like:'커튼을 걷으면 무대가 드러나는 것과 같아요.',
   say:'각 섹션이 화면에 들어올 때 아래에서 위로 스르륵 나타나는 스크롤 리빌 효과를 넣어줘.', rel:['stagger','parallax'] },

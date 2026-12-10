@@ -1233,9 +1233,10 @@
   /* 같은 이름(공백 무시)의 용어가 이미 있으면 새로 넣지 않고, 옛 ID는 기존 용어로 이어 줘요 (호버 효과·태그·패럴랙스·스크롤 스냅 등) */
   const norm = (s) => String(s || '').replace(/\s+/g, '');
   const byName = Object.fromEntries(base.map(t => [norm(t.ko), t]));
-  window.TERM_ALIAS = window.TERM_ALIAS || {};
+  window.TERM_ALIAS = { ...window.TERM_ALIAS, 'u-scroll-reveal': 'reveal', 'o-talk-08': 'plan' };
+  window.TERMS_MORE = (window.TERMS_MORE || []).filter(t => !window.TERM_ALIAS[t.id]);
   const keep = ADD.filter(t => {
-    if (have.has(t.id)) return false;
+    if (have.has(t.id) || window.TERM_ALIAS[t.id]) return false;
     const twin = byName[norm(t.ko)];
     if (twin) { window.TERM_ALIAS[t.id] = twin.id; if (!twin.say && t.say) twin.say = t.say; return false; }
     return true;

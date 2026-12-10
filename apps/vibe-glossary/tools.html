@@ -9,7 +9,7 @@
 <style>
 
 /* VOICE: 형아맨 코치가 모험가(선생님)에게 건네는 친절한 장비 안내서
-   IDEA: 게임 속 '도구 상점 + 캐릭터 능력치 창' — 진단 결과를 능력치로 넣으면 출발 월드가 나오고, 도구는 아이템 카드로 진열
+   IDEA: 게임 속 '장비실 + 캐릭터 능력치 창' — 진단 결과를 능력치로 넣으면 출발 월드가 나오고, 도구는 아이템 카드로 진열
    PICTURE: 첫 화면 오른쪽에 픽셀로 그린 아이템 인벤토리(코인·번개·검·물약·지도) 격자
    COLOUR and TYPE: 번개 노랑 #ffc21a 주색, 밤하늘 남색 #1b2559 보조, 전기 파랑 #2f6bff 포인트 / Jua 제목 + Noto Sans KR 본문
    LAYOUT: 히어로 → 섹션 바로가기 → ① AI이솦 시작점 찾기 → ② 도구 창고 → ③ 새 용어 → ④ 수업 흐름 → 출처 */
@@ -84,7 +84,7 @@ details.more{margin-top:28px}details.more>summary{font-family:Jua;font-size:22px
 .steps-mini{margin:8px 0;padding-left:22px}.steps-mini li{margin:2px 0}.chk{list-style:none;padding-left:4px}.chk li{margin:4px 0}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<link rel="stylesheet" href="rpg.css?v=20261206c">
+<link rel="stylesheet" href="rpg.css?v=20261211a">
 </head>
 <body>
 <header class="band hero" id="top">
@@ -476,14 +476,15 @@ const ck=$('#ckList');if(ck){let done={};try{done=JSON.parse(localStorage.getIte
 window.SHOP={SECS,card,SUB:typeof SUB!=='undefined'?SUB:{}};
 }
 </script>
-<script src="data/terms.js?v=20261206c"></script>
-<script src="data/terms-more.js?v=20261206c"></script>
-<script src="data/terms-2026-11.js?v=20261206c"></script>
-<script src="data/terms-2026-12.js?v=20261206c"></script>
-<script src="data/terms-ui.js?v=20261206c"></script>
-<script src="rpg.js?v=20261206c"></script>
+<script src="data/terms.js?v=20261211a"></script>
+<script src="data/terms-more.js?v=20261211a"></script>
+<script src="data/terms-2026-11.js?v=20261211a"></script>
+<script src="data/terms-2026-12.js?v=20261211a"></script>
+<script src="data/terms-ui.js?v=20261211a"></script>
+<script src="lab-art.js?v=20261211a"></script>
+<script src="rpg.js?v=20261211a"></script>
 <script>RPG.page('shop', [
-  { t: '어서 와요, 도구 상점이에요! 캐릭터·영상·게임·앱 만들기에 쓰는 자료를 탭별로 모아 뒀어요.', pose: 'cheer' },
+  { t: '어서 와요, 장비실이에요! 캐릭터·영상·게임·앱 만들기에 쓰는 자료를 탭별로 모아 뒀어요.', pose: 'cheer' },
   { t: '받으러 가기를 누르면 자료를 내려받고, 복사 버튼을 누르면 프롬프트를 그대로 AI에 붙여 넣을 수 있어요.', pose: 'point' },
   { t: '앱을 공개하기 전에는 [앱] 탭의 출시 전 보안 점검도 꼭 해 봐요!', pose: 'thumbs' }]);</script>
 </body>

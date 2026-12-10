@@ -6,18 +6,11 @@
 .rpg .top, .rpg .bnav, .rpg .pet, .rpg .pet-call, .rpg #homeTalk, .rpg #wTalk, .rpg #qTalk { display: none !important; }
 .rpg body { background: #142049; }
 
-/* 배경: 장소마다 바뀌어요 */
-.rpg-bg { position: fixed; inset: 0; z-index: -1; background: #8cc25a var(--bg-m) top center / cover no-repeat; }
-@media (min-aspect-ratio: 1/1) { .rpg-bg { background-image: var(--bg-d); } }
-.rpg:not([data-loc=village]) .rpg-bg::after { content: ""; position: absolute; inset: 0; background: rgba(12, 18, 48, .28); }
-.rpg[data-loc=village] .rpg-bg { background-size: 100% auto; background-color: #93c45b; }
-@media (min-aspect-ratio: 1/1) { .rpg[data-loc=village] .rpg-bg { background-color: #e6c595; } }
-
 /* 상태창 (왼쪽 위) */
 .rpg-hud { position: fixed; z-index: 50; top: 10px; left: 10px; display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; max-width: min(250px, 52vw);
   background: var(--dlg-bg); color: #fff; border: 2px solid #9fb0f0; border-radius: 14px; text-decoration: none; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
 .rpg-face { flex: none; width: 46px; height: 46px; border-radius: 10px; background: #2a3f72 url(assets/rpg/portrait-hyungaman.webp) -23px -6px / 800% 400% no-repeat; border: 2px solid var(--gold); }
-.rpg-hud-t { display: grid; font-size: 14px; line-height: 1.25; }
+.rpg-hud-t { min-width: 0; overflow-wrap: anywhere; display: grid; font-size: 14px; line-height: 1.25; }
 .rpg-hud-t b { color: var(--gold); font-size: 16px; }
 .rpg-hud-t small { font-size: 11px; color: #c9d2f2; }
 .rpg-xp { display: block; height: 7px; border-radius: 4px; background: #0b1234; margin: 3px 0 1px; overflow: hidden; }
@@ -25,10 +18,10 @@
 
 /* 메뉴 (오른쪽 위) */
 .rpg-menu { position: fixed; z-index: 50; top: 10px; right: 10px; display: grid; grid-template-columns: repeat(5, 52px); gap: 6px; }
-@media (max-width: 520px) { .rpg-menu { grid-template-columns: repeat(5, 40px); gap: 3px; } .rpg-menu a, .rpg-menu button { min-height: 44px; font-size: 10px; } .rpg-menu span { font-size: 17px; } .rpg-hud { max-width: 148px; } .rpg-hud-t { font-size: 12px; } .rpg-face { width: 38px; height: 38px; background-position: -19px -5px; } }
-.rpg-menu a, .rpg-menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 2px; font: 700 11px/1.2 inherit; font-family: inherit;
+@media (max-width: 520px) { .rpg-menu { grid-template-columns: repeat(5, 40px); gap: 3px; } .rpg-menu a, .rpg-menu button { min-height: 44px; font-size: 10px; } .rpg-menu span { font-size: 17px; } .rpg-hud { max-width: min(148px, calc(100vw - 232px)); } .rpg-hud-t { font-size: 12px; } .rpg-face { width: 38px; height: 38px; background-position: -19px -5px; } }
+.rpg-menu a, .rpg-menu button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 2px; font-family: inherit;
   color: #fff; text-decoration: none; background: var(--dlg-bg); border: 2px solid #9fb0f0; border-radius: 12px; cursor: pointer; }
-.rpg-menu span { font-size: 20px; }
+.rpg-menu a, .rpg-menu button { font-size: 11px; font-weight: 700; line-height: 1.2; }
 .rpg-menu [aria-current=page], .rpg-menu [aria-expanded=true] { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
 .rpg-set { position: fixed; z-index: 60; top: 72px; right: 10px; width: min(300px, 92vw); padding: 14px; background: var(--dlg-bg); color: #fff; border: 2px solid var(--gold); border-radius: 16px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 
@@ -72,6 +65,8 @@
 .rpg .win-bar { display: flex; align-items: center; justify-content: space-between; margin: 0 -20px 16px; padding: 8px 12px 8px 20px; background: #101a52; border-bottom: 1px solid #4a5aa0; color: var(--gold); border-radius: 6px 6px 0 0; font-family: Jua, sans-serif; font-weight: 400; font-size: 22px; font-weight: 800; font-size: 18px; position: sticky; top: 0; z-index: 5; }
 @media (max-width: 520px) { .rpg .win-bar { margin: 0 -12px 12px; } }
 .rpg .win-x { color: #fff; text-decoration: none; font-size: 20px; min-width: 44px; min-height: 40px; display: grid; place-items: center; border-radius: 10px; }
+.rpg .win-l { min-width: 0; }
+.rpg .win-x { flex: none; }
 .rpg .win-x:hover { background: rgba(255,255,255,.12); }
 .rpg .vfoot { color: #fff; text-shadow: 0 1px 3px #000; padding-bottom: calc(var(--dlg-h) + var(--por) + 16px); }
 .rpg .vfoot a { color: #fff; }
@@ -79,37 +74,184 @@
 .rpg.dlg-folded .vfoot { padding-bottom: 80px; }
 .rpg[data-loc=village] .vfoot { display: none; }
 
-/* 마을 지도 */
+/* 연구소 단면도 */
+.rpg[data-loc=village] body {
+  background: #e5eddf;
+}
 .rpg[data-loc=village] main { max-width: none; margin: 0; padding: 0; }
-.rpg-map { position: fixed; left: 0; top: 0; width: 100vw; aspect-ratio: 9 / 16; z-index: 1; }
-.rpg-map.desk { aspect-ratio: 16 / 9; }
-.rpg-blds { list-style: none; margin: 0; padding: 0; }
-.bld { position: absolute; width: 30%; transform: translate(-50%, -62%); }
-.bld a { display: block; text-decoration: none; text-align: center; border-radius: 16px; }
-.bld img { display: block; width: 100%; height: auto; filter: drop-shadow(0 6px 6px rgba(0,0,0,.25)); transition: transform .15s; }
-.bld a:hover img, .bld a:focus-visible img { transform: translateY(-6px) scale(1.04); }
-.bld-n { display: inline-grid; margin-top: -8px; padding: 3px 10px; background: var(--dlg-bg); color: var(--gold); border: 2px solid var(--gold); border-radius: 10px; font-weight: 800; font-size: 14px; line-height: 1.2; white-space: nowrap; }
-.bld-n small { color: #fff; font-weight: 500; font-size: 11px; }
-/* 휴대폰(세로) 배경의 빈 땅 6곳 */
-.b-board, .b-shop { z-index: 3; } .b-tower, .b-library { z-index: 2; } .b-lab, .b-inn { z-index: 1; }
-.b-board { left: 25%; top: 24%; } .b-shop { left: 75%; top: 24%; }
-.b-tower { left: 17%; top: 41%; width: 25%; } .b-library { left: 83%; top: 41%; width: 25%; }
-.b-lab { left: 23%; top: 59%; } .b-inn { left: 77%; top: 59%; }
-/* PC(가로) 배경 */
-.desk .bld { width: 13%; }
-.desk .b-board { left: 27%; top: 22%; } .desk .b-shop { left: 73%; top: 22%; }
-.desk .b-tower { left: 19%; top: 42%; width: 11%; } .desk .b-library { left: 81%; top: 42%; width: 11%; }
-.desk .b-lab { left: 23%; top: 63%; } .desk .b-inn { left: 77%; top: 63%; }
-.desk .bld-n { font-size: 16px; } .desk .bld-n small { font-size: 12px; }
+.rpg {
+  --lab-ink: #1a2b40;
+  --lab-blue: #1d4fbf;
+  --lab-paper: #fffaf0;
+  --lab-ice: #dfeddf;
+  --lab-red: #f34c50;
+}
+.lab-map {
+  width: min(100% - 36px, 1180px);
+  margin-inline: auto;
+  padding-block: 92px calc(var(--dlg-h) + 36px);
+  color: var(--lab-ink);
+}
+.dlg-folded .lab-map { padding-bottom: 80px; }
+.lab-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 14px; }
+.lab-title { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.lab-title > .ic { width: clamp(48px, 7vw, 76px); height: auto; }
+.lab-title h1 { margin: 0; color: var(--lab-ink); font: 400 clamp(34px, 5vw, 60px)/1.08 Jua, sans-serif; }
+.lab-title p { margin: 4px 0 0; color: #283f72; font-size: 15px; font-weight: 700; }
+.lab-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.lab-quick a, .lab-elevator button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
+  padding: 6px 11px; border: 2px solid var(--lab-ink); border-radius: 10px; background: var(--lab-paper);
+  color: var(--lab-ink); box-shadow: 0 3px 0 var(--lab-ink); font-family: inherit;
+  font-size: 15px; font-weight: 800; line-height: 1.25; text-decoration: none; cursor: pointer;
+}
+.lab-quick a:hover, .lab-elevator button:hover { background: var(--lab-ice); }
+.lab-quick a .ic { width: 24px; height: 24px; }
+.lab-elevator { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.lab-elevator button { font-size: 13px; }
+.lab-elevator b { color: var(--lab-blue); }
+.lab-building {
+  background: var(--lab-ink); border: 3px solid var(--lab-ink); border-radius: 15px;
+  box-shadow: 6px 7px 0 #8eace7; overflow: hidden;
+}
+.lab-floor {
+  display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: stretch;
+  border-bottom: 5px solid var(--lab-ink); background: #c4d8ff;
+}
+.lab-floor:last-child { border-bottom: 0; }
+.lab-floor h2 {
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px;
+  min-width: 0; margin: 0; padding: 11px; border-right: 3px solid var(--lab-ink);
+  background: var(--lab-blue); color: #fff; font-size: 14px; line-height: 1.2; scroll-margin-top: 86px;
+}
+.lab-floor h2 b { font: 400 30px/1 Jua, sans-serif; }
+.lab-roof { background: #c5e8f9; }
+.lab-roof h2 { background: #18428f; }
+.lab-basement { background: #a8b9db; }
+.lab-basement h2 { background: #263d76; }
+.lab-rooms {
+  min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;
+  margin: 0; padding: 0; list-style: none; background: var(--lab-ink);
+}
+.lab-roof .lab-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lab-basement .lab-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lab-cell { position: relative; min-width: 0; display: flex; }
+.lab-room {
+  min-width: 0; flex: 1; position: relative; display: flex; flex-direction: column;
+  background: #d8c6aa; color: var(--lab-ink); text-decoration: none;
+}
+.lab-room:focus-visible { outline: 3px solid var(--lab-red); outline-offset: -4px; z-index: 1; }
+.lab-floor-body { min-width: 0; padding-bottom: 3px; background: var(--lab-ink); }
+.floor-art { display: block; width: 100%; height: auto; aspect-ratio: 1100 / 265; }
+.lab-roof .floor-art { aspect-ratio: 1100 / 215; }
+.research-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.research-header p { margin: 2px 0 0; }
+.lab-rooms .lab-next { top: -29px; left: 9px; z-index: 1; }
 
-/* 필드 캐릭터 (걷기 시트 4칸 × 4줄, 첫 줄 = 아래로 걷기) */
-.walker { position: absolute; width: 12%; aspect-ratio: 1; background: no-repeat 0 0 / 400% 400%; transform: translate(-50%, -90%); pointer-events: none; }
-.w-hyungaman { background-image: url(assets/rpg/walk-hyungaman.webp); left: 45%; top: 50%; animation: rpgWalk .8s steps(4) infinite; }
-.w-director { background-image: url(assets/rpg/walk-director.webp); background-position: 33.333% 0; left: 57%; top: 49%; }
-.desk .walker { width: 5.5%; }
-.desk .w-hyungaman { left: 46%; top: 63%; } .desk .w-director { left: 55%; top: 62%; }
-@keyframes rpgWalk { to { background-position: 133.333% 0; } }
-@media (prefers-reduced-motion: reduce) { .w-hyungaman { animation: none; background-position: 33.333% 0; } .rpg-text::after { animation: none; } .bld img { transition: none; } }
+.village-scene {
+  position: relative; aspect-ratio: 1080 / 540;
+  border: 3px solid #284c51; border-radius: 18px; background: #b4d7a5;
+  box-shadow: 0 6px 0 #74937c; isolation: isolate;
+}
+.village-art { display: block; width: 100%; height: 100%; position: absolute; inset: 0; border-radius: 14px; }
+.village-small { display: none; }
+.village-lots { margin: 0; padding: 0; list-style: none; }
+.village-lot {
+  position: absolute; top: var(--lot-y); left: var(--lot-x); width: 25%;
+  transform: translateX(-50%); z-index: 3;
+}
+.lot-board { --lot-x: 17%; --lot-y: 2%; }
+.lot-lab { --lot-x: 50%; --lot-y: 0%; }
+.lot-shop { --lot-x: 83%; --lot-y: 2%; }
+.lot-tower { --lot-x: 17%; --lot-y: 53%; }
+.lot-library { --lot-x: 50%; --lot-y: 53%; }
+.lot-inn { --lot-x: 83%; --lot-y: 53%; }
+.village-link {
+  display: grid; justify-items: stretch; text-decoration: none; border-radius: 10px; color: var(--lab-ink);
+}
+.village-link:hover .lab-door, .village-link:focus-visible .lab-door { background: #e7f5e8; }
+.village-link:focus-visible { outline: 3px solid var(--lab-blue); outline-offset: 3px; }
+.village-building { display: block; width: 100%; height: clamp(103px, 14vw, 168px); }
+.lot-lab .village-building { height: clamp(113px, 15vw, 185px); }
+.village-link .lab-door { margin: -4px 0 0; }
+.village-lot .lab-next { top: 4%; left: 4%; z-index: 1; }
+.town-walker {
+  position: absolute; left: 59%; top: 46%; z-index: 2; width: clamp(46px, 7.2vw, 84px); aspect-ratio: 1;
+  background: url(assets/rpg/walk-hyungaman.webp) 33.333% 0 / 400% 400% no-repeat;
+  pointer-events: none;
+}
+.lab-door {
+  position: relative; flex: 1; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: 7px; min-width: 0; min-height: 66px; margin: 0 6px 7px;
+  border: 2px solid var(--lab-ink); border-left: 5px solid var(--lab-blue); border-radius: 8px;
+  padding: 5px 6px; background: var(--lab-paper); box-shadow: 0 2px 0 #182f5d80;
+}
+.lab-room:hover .lab-door, .lab-room:focus-visible .lab-door { background: #e5efff; }
+.lab-door > .ic { width: 27px; height: 27px; }
+.lab-door-text { display: grid; gap: 3px; line-height: 1.16; overflow-wrap: anywhere; }
+.lab-door-text b { font-size: clamp(13px, 1.35vw, 17px); }
+.lab-door-text small { font-size: 11px; font-weight: 650; color: #334d7b; }
+.lab-progress {
+  display: grid; place-items: center; width: 35px; aspect-ratio: 1; white-space: nowrap;
+  color: #152b60; font: 800 10px/1 system-ui, sans-serif;
+}
+.lab-progress > * { grid-area: 1 / 1; }
+.lab-progress svg { width: 100%; fill: none; stroke: #ccd9ef; stroke-width: 3; }
+.lab-progress .lab-meter { stroke: var(--lab-blue); transform-origin: center; transform: rotate(-90deg); }
+.lab-next {
+  position: absolute; top: 9px; left: 6px; display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px 2px 3px; border: 2px solid var(--lab-ink); border-radius: 6px;
+  background: var(--lab-red); color: #181321; font-size: 12px; font-weight: 850; text-decoration: none;
+}
+.lab-next:hover { background: #ffb0a4; }
+.lab-next b { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 4px; background: #fff; font-size: 13px; }
+.rpg[data-loc=village] body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: 80px; z-index: 30;
+  background: #172e42; border-bottom: 2px solid #86b4a2;
+}
+.rpg[data-loc=village] { --gold: #b4e0c7; --dlg-bg: #20374e; }
+@media (max-width: 920px) {
+  .lab-floor { grid-template-columns: 70px minmax(0, 1fr); }
+  .lab-door > .ic { width: 22px; height: 22px; }
+  .lab-door { gap: 4px; padding-inline: 4px; margin-inline: 4px; }
+}
+@media (max-width: 700px) {
+  .lab-floor { grid-template-columns: minmax(0, 1fr); }
+  .floor-art { height: clamp(103px, 32vw, 185px); aspect-ratio: auto; }
+  .lab-roof .floor-art { height: clamp(84px, 25vw, 150px); aspect-ratio: auto; }
+  .village-scene { aspect-ratio: 520 / 800; }
+  .village-wide { display: none; }
+  .village-small { display: block; }
+  .village-lot { width: 43%; }
+  .lot-board { --lot-x: 25%; --lot-y: 4%; }
+  .lot-lab { --lot-x: 75%; --lot-y: 2%; }
+  .lot-shop { --lot-x: 25%; --lot-y: 34%; }
+  .lot-tower { --lot-x: 75%; --lot-y: 34%; }
+  .lot-library { --lot-x: 25%; --lot-y: 65%; }
+  .lot-inn { --lot-x: 75%; --lot-y: 65%; }
+  .village-building { height: clamp(81px, 27vw, 168px); }
+  .lot-lab .village-building { height: clamp(91px, 30vw, 185px); }
+  .town-walker { left: 46%; top: 39%; }
+  .lab-floor h2 { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; border-right: 0; border-bottom: 3px solid var(--lab-ink); padding: 6px 10px; }
+  .lab-floor h2 b { font-size: 23px; }
+  .lab-rooms, .lab-basement .lab-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-basement .lab-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .rpg[data-loc=village] body::before { height: 72px; }
+  .lab-map { width: calc(100% - 24px); padding-top: 82px; }
+  .village-scene { aspect-ratio: 520 / 730; }
+  .village-building { height: clamp(77px, 24vw, 125px); }
+  .lot-lab .village-building { height: clamp(88px, 27vw, 140px); }
+  .lab-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .lab-quick { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-elevator { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-door { gap: 4px; }
+  .lab-door > .ic { width: 19px; height: 19px; }
+  .lab-progress { width: 32px; }
+  .lab-floor h2 { scroll-margin-top: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .rpg-text::after { animation: none; } }
 
 /* 따로 된 페이지 (도구 상점) */
 .rpg-page body { padding: 76px 0 0; }
@@ -178,9 +320,8 @@
 .sh-detail a { color: #ffd75e; }
 .sh-detail .tchips a.tag { color: #ffd75e; }
 
-/* 아이콘 시트 */
-.ic { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -0.28em; background: url(assets/rpg/icons.webp) no-repeat; background-size: 800% 600%;
-  background-position: calc(var(--ix) * 100% / 7) calc(var(--iy) * 100% / 5); }
+/* 공통 인라인 SVG 아이콘 */
+.ic { display: inline-block; flex: none; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
 .rpg-menu .ic { width: 26px; height: 26px; }
 @media (max-width: 520px) { .rpg-menu .ic { width: 22px; height: 22px; } }
 .sh-tabs .ic { width: 20px; height: 20px; margin-right: 4px; vertical-align: -5px; }
@@ -256,6 +397,8 @@ a.tlink:hover, a.tlink:focus-visible { background: rgba(255,213,74,.2); border-r
 .rpg #dlg .box.easy { background: rgba(255,255,255,.1); color: #fff; border: 0; }
 .rpg #dlg .box.good { background: rgba(255,213,74,.1); color: #fff; border: 1px solid rgba(255,213,74,.5); border-left: 5px solid #ffd54a; }
 .rpg #dlg .demo { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.25); color: #fff; }
+.rpg #dlg .dlg-x { background: #1d4fbf; color: #fff; border-color: #ccd9ef; }
+.rpg #dlg .dlg-x svg { width: 17px; height: 17px; display: block; margin: auto; }
 .rpg #dlg .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
 /* 연수실: 한 페이지씩 */
 .cl-toc a.on { background: #ffd54a; color: #16204a; border-color: #ffd54a; font-weight: 700; }
