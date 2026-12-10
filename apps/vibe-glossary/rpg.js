@@ -29,10 +29,10 @@ const poseOf = (who, p) => { const W = WHO[who]; const k = W.pose[p] ? p : (ALIA
 /* ---------- 장소 ---------- */
 const BLD = [
   { id: 'board', icon: 'desk', name: '과제 접수 데스크', sub: '챕터별 퀘스트 고르기', href: '#/quests' },
+  { id: 'lab', icon: 'building', name: '본관 실험동', sub: '연습장과 활용 실습', href: '#/lab', who: 'director' },
   { id: 'shop', icon: 'kit', name: '장비실', sub: '도구·프롬프트 찾기', href: 'tools.html' },
   { id: 'tower', icon: 'chart', name: '역량 진단실', sub: '내 출발점 확인하기', href: '#/diag', who: 'director' },
   { id: 'library', icon: 'archive', name: '데이터 아카이브', sub: '용어 풀이와 코드 체험', href: '#/dict' },
-  { id: 'lab', icon: 'flask', name: '본관 실험동', sub: '연습장과 활용 실습', href: '#/lab', who: 'director' },
   { id: 'inn', icon: 'trophy', name: '라운지 · 성과 벽', sub: '진행 기록·합격증', href: '#/me' },
 ];
 const LOC = {
@@ -41,22 +41,11 @@ const LOC = {
 };
 const ROUTE_LOC = { '': 'village', classes: 'lab', learn: 'lab', quests: 'board', track: 'board', q: 'board', anti: 'board', dict: 'library', t: 'library', diag: 'tower', play: 'lab', prompt: 'lab', coach: 'lab', lab: 'lab', class: 'lab', me: 'inn' };
 
-const ROOMS = Object.fromEntries([
-  ...BLD,
-  { id: 'lobby', icon: 'building', name: '로비', sub: 'CH.0 교실 튜토리얼', href: '#/track/tutorial' },
-  { id: 'seminar', icon: 'person', name: '세미나실', sub: '연수별 자료 모아 보기', href: '#/classes' },
-  { id: 'canvas', icon: 'flask', name: '실험실 A', sub: 'CH.3 제미나이 캔버스', href: '#/track/canvas' },
-  { id: 'studio', icon: 'chip', name: '실험실 B', sub: 'CH.4 구글 AI 스튜디오', href: '#/track/aistudio' },
-  { id: 'agent', icon: 'code', name: '에이전트 랩', sub: 'CH.5 안티그래비티', href: '#/track/antigravity' },
-  { id: 'server', icon: 'shield', name: '보안 서버실', sub: 'CH.6 보안 점검', href: '#/track/security' },
-  { id: 'gate', icon: 'launch', name: '배포 관문', sub: '출시 전 체크리스트', href: '#/q/x12' },
-].map(b => [b.id, b]));
-
-const FLOORS = [
-  { id: 'floor1', level: '1F', name: '안내와 준비', rooms: ['lobby', 'board', 'shop', 'seminar'] },
-  { id: 'floor2', level: '2F', name: '앱 제작', rooms: ['canvas', 'studio', 'agent', 'lab'] },
-  { id: 'basement', level: 'B1', name: '보안과 진단', rooms: ['server', 'library', 'tower'] },
-  { id: 'roof', level: '옥상', name: '배포와 성과', rooms: ['gate', 'inn'] },
+const STATIONS = [
+  { id: 'canvas', icon: 'scope', name: '실험실 A', sub: '제미나이 캔버스', href: '#/track/canvas' },
+  { id: 'studio', icon: 'flask', name: '실험실 B', sub: '구글 AI 스튜디오', href: '#/track/aistudio' },
+  { id: 'agent', icon: 'robot', name: '에이전트 랩', sub: '안티그래비티', href: '#/track/antigravity' },
+  { id: 'workbench', icon: 'code', name: '공용 실험대', sub: '코드 놀이터', href: '#/play?k=html' },
 ];
 
 let curLoc = 'village', curWho = 'hyungaman';
@@ -165,7 +154,7 @@ function termIndex() {
   if (keys.length) TRE = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|'), 'g');
   return !!TRE;
 }
-const NO_LINK = 'a, button, h1, h2, h3, pre, code, kbd, textarea, input, select, option, label, summary, .copybox, .prompt, .chip, .tag, .ic, .mini-por, .rpg-box, .rpg-hud, .rpg-menu, .win-bar, .stage, .bld-n, .w-name, .w-no, .cl-toc, .sh-list, .sh-tabs, nav, .lab-map, [contenteditable], dialog';
+const NO_LINK = 'a, button, h1, h2, h3, pre, code, kbd, textarea, input, select, option, label, summary, .copybox, .prompt, .chip, .tag, .ic, .mini-por, .rpg-box, .rpg-hud, .rpg-menu, .win-bar, .stage, .bld-n, .w-name, .w-no, .cl-toc, .sh-list, .sh-tabs, nav, .lab-map, .workshop, [contenteditable], dialog';
 function linkTerms(root) {
   if (!root || !termIndex()) return;
   const seen = new Set([...root.querySelectorAll('a.tlink')].map(a => a.dataset.term));
@@ -279,7 +268,7 @@ function talk(root, lines, opt = {}) {
 /* 화면 데이터에 있는 그림문자를 공통 SVG로 바꿔요. */
 const ICON = {
   '🗺️': 'map', '🗺': 'map', '📖': 'archive', '🎒': 'kit', '⚙️': 'gear', '🔒': 'key', '⭐': 'star',
-  '🎨': 'flask', '🛠️': 'kit', '🛠': 'kit', '🤖': 'chip', '⚡': 'bolt', '📊': 'chart', '🧠': 'chip',
+  '🎨': 'flask', '🛠️': 'kit', '🛠': 'kit', '🤖': 'robot', '⚡': 'bolt', '📊': 'chart', '🧠': 'chip',
   '🟢': 'check', '🟡': 'chart', '🔴': 'bolt', '🪄': 'prompt', '🧪': 'flask', '📜': 'desk', '🧩': 'chip',
   '🎓': 'trophy', '🏅': 'trophy', '🏆': 'trophy', '👑': 'trophy', '💬': 'prompt', '🧱': 'building', '🎛️': 'gear',
   '✨': 'spark', '🧰': 'kit', '🚀': 'launch', '🛡️': 'shield', '🛸': 'launch', '🧸': 'person',
@@ -346,8 +335,8 @@ function village(main, lines, endLabel, progress, recommended) {
         <img src="${ILLUSTRATIONS}village-desktop.webp" alt="" fetchpriority="high">
       </picture>
       <ul class="village-lots">
-        ${['board', 'lab', 'shop', 'tower', 'library', 'inn'].map(id => {
-          const b = ROOMS[id];
+        ${BLD.map(b => {
+          const { id } = b;
           return `<li class="village-lot lot-${id}">
             <a class="village-link" href="${b.href}" data-room="${id}">${doorSign(b, progress[id])}</a>
             ${next === id ? questMarker(recommended) : ''}
@@ -360,51 +349,38 @@ function village(main, lines, endLabel, progress, recommended) {
   return talkOnce(null, lines, { endLabel, who: 'hyungaman' });
 }
 
-function researchMap(progress, recommended) {
-  return `<section class="lab-interior" aria-label="본관 층별 안내">
-    <nav class="lab-elevator" aria-label="연구소 층 이동">
-      ${FLOORS.map(f => `<button type="button" data-floor="${f.id}"><b>${f.level}</b> ${f.name}</button>`).join('')}
-    </nav>
-    <div class="lab-building">
-      ${FLOORS.map(f => `<section class="lab-floor lab-${f.id}" aria-labelledby="${f.id}">
-        <h2 id="${f.id}" tabindex="-1"><b>${f.level}</b><span>${f.name}</span></h2>
-        <div class="lab-floor-body">
-          <img class="floor-art" src="${ILLUSTRATIONS}${f.id}.webp" alt="" loading="lazy">
-          <ul class="lab-rooms">${f.rooms.map(id => {
-            const b = id === 'lab'
-              ? { ...ROOMS[id], name: '공용 실험대', sub: '코드 놀이터 열기', href: '#/play?k=html' }
-              : ROOMS[id];
-            return `<li class="lab-cell"><a class="lab-room" href="${b.href}" data-room="${id}">${doorSign(b, progress[id])}</a>
-              ${id === recommended?.room ? questMarker(recommended) : ''}</li>`;
-          }).join('')}</ul>
-        </div>
-      </section>`).join('')}
-    </div>
-  </section>`;
-}
-
-/* ---------- 연구소 (연습장 모음) ---------- */
+/* 본관 문을 열면 한 장면 안의 장비를 눌러 실습으로 들어가요. */
 function pageLab(main, progress, recommended) {
-  main.innerHTML = `<header class="research-header"><div><h1>🧪 본관 실험동</h1><p class="muted">층별로 실험 과제와 연수 자료를 찾아보세요.</p></div>${quickLinks()}</header>
-  ${researchMap(progress, recommended)}
-  <a class="class-banner" href="#/classes"><span aria-hidden="true">🗂️</span><b>연수 자료실 — 연수별 자료 모아 보기</b><small>오늘 연수: 내 앱, 설계부터 바이브코딩까지</small></a>
-  <ul class="bag">
-    <li><a href="#/prompt"><span aria-hidden="true">🪄</span><b>프롬프트 공식</b><small>빈칸 채우기 → 완성 주문서 복사</small></a></li>
-    <li><a href="#/play?k=html"><span aria-hidden="true">🧪</span><b>코드 놀이터</b><small>진짜 코드를 고쳐 보기</small></a></li>
-    <li><a href="#/quests"><span aria-hidden="true">📜</span><b>퀘스트 연습</b><small>예제 파일 받기 · 프롬프트 복사</small></a></li>
-    <li><a href="#/learn"><span aria-hidden="true">🌐</span><b>바깥 배움터</b><small>AI이솦 · 무료 강좌 · 교사용 가이드</small></a></li>
-    <li><a href="#/track/special"><span aria-hidden="true">🎛️</span><b>특수교육 맞춤 화면</b><small>접근성 · 맞춤 화면 실습</small></a></li>
-    <li><a href="#/track/club"><span aria-hidden="true">🔬</span><b>정보 동아리 실습</b><small>프로그램 구조 살펴보기</small></a></li>
-  </ul>`;
-  $$('.lab-elevator button', main).forEach(button => {
-    button.onclick = () => {
-      const heading = document.getElementById(button.dataset.floor);
-      heading.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
-      heading.focus({ preventScroll: true });
-    };
-  });
+  main.innerHTML = `<header class="research-header">
+    <div><h1>${icon('building')} 본관 실험동</h1><p>장비를 눌러 실습을 시작해요.</p></div>
+    ${quickLinks()}
+  </header>
+  <div class="workshop">
+    <picture class="workshop-art">
+      <source media="(max-width: 700px)" srcset="${ILLUSTRATIONS}workshop-mobile.webp">
+      <img src="${ILLUSTRATIONS}workshop-desktop.webp" alt="" fetchpriority="high">
+    </picture>
+    <ul class="workshop-stations" aria-label="실험실 장비">
+      ${STATIONS.map(b => `<li class="workshop-station station-${b.id}">
+        <a class="station-link" href="${b.href}" data-room="${b.id}">
+          ${icon(b.icon)}
+          <span class="station-text"><b>${b.name}</b><small>${b.sub}</small></span>
+          ${Number.isFinite(progress[b.id]) ? `<span class="station-progress" aria-label="진행률 ${progress[b.id]}%">${progress[b.id]}%</span>` : ''}
+        </a>
+        ${b.id === recommended?.station ? questMarker(recommended) : ''}
+      </li>`).join('')}
+    </ul>
+  </div>
+  <nav class="workshop-links" aria-label="연구소 자료와 추가 실습">
+    <a href="#/classes">${icon('archive')} 연수 자료실</a>
+    <a href="#/learn">${icon('map')} 바깥 배움터</a>
+    <a href="#/quests">${icon('desk')} 과제 접수 데스크</a>
+    <a href="#/track/security">${icon('shield')} 보안 점검</a>
+    <a href="#/track/special">${icon('chart')} 특수교육 실습</a>
+    <a href="#/track/club">${icon('scope')} 정보 동아리 실습</a>
+  </nav>`;
   main.dataset.talked = '1';
-  talkOnce(null, [{ t: '어서 와요! 여기는 마음껏 연습하는 곳이에요. 프롬프트 공식으로 주문서를 만들어 보거나, 코드 놀이터에서 직접 고쳐 봐요.', pose: 'explain', who: 'director' },
+  talkOnce(null, [{ t: '어서 와요! 실험실에 있는 장비를 눌러 실습을 골라요. 노트북을 누르면 공용 실험대에서 코드를 직접 고칠 수 있어요.', pose: 'explain', who: 'director' },
     { t: '퀘스트에 쓰는 예제 파일과 복사용 프롬프트는 과제 접수 데스크의 각 스테이지 안에 다 들어 있어요.', pose: 'scroll', who: 'director' }], { who: 'director' });
 }
 

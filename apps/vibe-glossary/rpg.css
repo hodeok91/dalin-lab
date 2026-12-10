@@ -99,53 +99,59 @@
 .lab-title h1 { margin: 0; color: var(--lab-ink); font: 400 clamp(34px, 5vw, 60px)/1.08 Jua, sans-serif; }
 .lab-title p { margin: 4px 0 0; color: #283f72; font-size: 15px; font-weight: 700; }
 .lab-quick { display: flex; flex-wrap: wrap; gap: 8px; }
-.lab-quick a, .lab-elevator button {
+.lab-quick a {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px;
   padding: 6px 11px; border: 2px solid var(--lab-ink); border-radius: 10px; background: var(--lab-paper);
   color: var(--lab-ink); box-shadow: 0 3px 0 var(--lab-ink); font-family: inherit;
   font-size: 15px; font-weight: 800; line-height: 1.25; text-decoration: none; cursor: pointer;
 }
-.lab-quick a:hover, .lab-elevator button:hover { background: var(--lab-ice); }
+.lab-quick a:hover { background: var(--lab-ice); }
 .lab-quick a .ic { width: 24px; height: 24px; }
-.lab-elevator { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-.lab-elevator button { font-size: 13px; }
-.lab-elevator b { color: var(--lab-blue); }
-.lab-building {
-  background: var(--lab-ink); border: 3px solid var(--lab-ink); border-radius: 15px;
-  box-shadow: 6px 7px 0 #8eace7; overflow: hidden;
+.research-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; margin-bottom: 14px;
 }
-.lab-floor {
-  display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: stretch;
-  border-bottom: 5px solid var(--lab-ink); background: #c4d8ff;
+.research-header h1 { margin: 0; }
+.research-header h1 .ic { width: 1.24em; height: 1.24em; }
+.research-header p { margin: 4px 0 0; color: var(--muted); }
+.workshop {
+  position: relative; isolation: isolate; aspect-ratio: 2 / 1;
+  border: 2px solid #384c72; border-radius: 14px; background: #293350;
+  box-shadow: 0 5px 0 #0d1837;
 }
-.lab-floor:last-child { border-bottom: 0; }
-.lab-floor h2 {
-  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px;
-  min-width: 0; margin: 0; padding: 11px; border-right: 3px solid var(--lab-ink);
-  background: var(--lab-blue); color: #fff; font-size: 14px; line-height: 1.2; scroll-margin-top: 86px;
+.workshop-art { position: absolute; inset: 0; }
+.workshop-art img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.workshop-stations { margin: 0; padding: 0; list-style: none; }
+.workshop-station {
+  position: absolute; left: var(--station-x); top: var(--station-y); transform: translateX(-50%);
+  width: max-content; max-width: 25%;
 }
-.lab-floor h2 b { font: 400 30px/1 Jua, sans-serif; }
-.lab-roof { background: #c5e8f9; }
-.lab-roof h2 { background: #18428f; }
-.lab-basement { background: #a8b9db; }
-.lab-basement h2 { background: #263d76; }
-.lab-rooms {
-  min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px;
-  margin: 0; padding: 0; list-style: none; background: var(--lab-ink);
+.station-canvas { --station-x: 15%; --station-y: 59%; }
+.station-studio { --station-x: 67%; --station-y: 54%; }
+.station-agent { --station-x: 84%; --station-y: 75%; }
+.station-workbench { --station-x: 35%; --station-y: 84%; }
+.station-link {
+  display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 9px;
+  border: 2px solid #252e47; border-radius: 15px 15px 13px 13px;
+  background: linear-gradient(#fffaf0, #f1dbb4); color: #1d2946;
+  box-shadow: 0 3px 0 #293047, 0 7px 14px #111a3a63;
+  text-decoration: none;
 }
-.lab-roof .lab-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lab-basement .lab-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.lab-cell { position: relative; min-width: 0; display: flex; }
-.lab-room {
-  min-width: 0; flex: 1; position: relative; display: flex; flex-direction: column;
-  background: #d8c6aa; color: var(--lab-ink); text-decoration: none;
+.station-link::before { content: ""; position: absolute; inset: -26px 9% 40% 9%; }
+.station-link:hover, .station-link:focus-visible { background: #fff8df; box-shadow: 0 3px 0 #293047, 0 0 0 3px #ffbd5d; }
+.station-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.station-link > .ic { width: 38px; height: 38px; margin-left: -2px; }
+.station-text { display: grid; gap: 2px; min-width: 0; line-height: 1.13; }
+.station-text b { font-size: 14px; }
+.station-text small { color: #40506a; font-size: 11px; }
+.station-progress { flex: none; padding: 2px 5px; border-radius: 8px; background: #26365a; color: #fff; font-size: 10px; }
+.workshop-station .lab-next { top: -25px; left: 7px; }
+.workshop-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 22px; }
+.workshop-links a {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px;
+  padding-inline: 5px; color: #fff3cf; font-size: 14px; font-weight: 700;
 }
-.lab-room:focus-visible { outline: 3px solid var(--lab-red); outline-offset: -4px; z-index: 1; }
-.lab-floor-body { min-width: 0; padding-bottom: 3px; background: var(--lab-ink); }
-.floor-art { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
-.research-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.research-header p { margin: 2px 0 0; }
-.lab-rooms .lab-next { top: -29px; left: 9px; z-index: 1; }
+.workshop-links a .ic { width: 22px; height: 22px; }
 
 .village-scene {
   position: relative; aspect-ratio: 2 / 1;
@@ -183,7 +189,6 @@
   border: 2px solid var(--lab-ink); border-left: 5px solid var(--lab-blue); border-radius: 8px;
   padding: 5px 6px; background: var(--lab-paper); box-shadow: 0 2px 0 #182f5d80;
 }
-.lab-room:hover .lab-door, .lab-room:focus-visible .lab-door { background: #e5efff; }
 .lab-door > .ic { width: 27px; height: 27px; }
 .lab-door-text { display: grid; gap: 3px; line-height: 1.16; overflow-wrap: anywhere; }
 .lab-door-text b { font-size: clamp(13px, 1.35vw, 17px); }
@@ -208,12 +213,21 @@
 }
 .rpg[data-loc=village] { --gold: #b4e0c7; --dlg-bg: #20374e; }
 @media (max-width: 920px) {
-  .lab-floor { grid-template-columns: 70px minmax(0, 1fr); }
   .lab-door > .ic { width: 22px; height: 22px; }
   .lab-door { gap: 4px; padding-inline: 4px; margin-inline: 4px; }
 }
 @media (max-width: 700px) {
-  .lab-floor { grid-template-columns: minmax(0, 1fr); }
+  .workshop { aspect-ratio: 2 / 3; }
+  .workshop-station { max-width: 45%; }
+  .station-canvas { --station-x: 24%; --station-y: 46%; }
+  .station-studio { --station-x: 76%; --station-y: 46%; }
+  .station-workbench { --station-x: 24%; --station-y: 76%; }
+  .station-agent { --station-x: 76%; --station-y: 76%; }
+  .station-link { gap: 3px; padding-inline: 4px; }
+  .station-link > .ic { width: 30px; height: 30px; margin-left: 0; }
+  .station-text b { font-size: 12px; }
+  .station-text small, .station-progress { font-size: 9px; }
+  .station-progress { padding-inline: 3px; }
   .village-scene { aspect-ratio: 2 / 3; }
   .village-lot { width: 39%; }
   .lot-board { --lot-x: 25%; --lot-top: 3%; --sign-top: 28.5%; }
@@ -223,10 +237,7 @@
   .lot-library { --lot-x: 25%; --lot-top: 66%; --sign-top: 84.5%; }
   .lot-inn { --lot-x: 75%; --lot-top: 66%; --sign-top: 84.5%; }
   .town-walker { left: 45%; top: 40%; }
-  .lab-floor h2 { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; border-right: 0; border-bottom: 3px solid var(--lab-ink); padding: 6px 10px; }
-  .lab-floor h2 b { font-size: 23px; }
-  .lab-rooms, .lab-basement .lab-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lab-basement .lab-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 }
 @media (max-width: 520px) {
   .rpg[data-loc=village] body::before { height: 72px; }
@@ -235,11 +246,9 @@
   .village-link .lab-door-text small { font-size: 10px; }
   .lab-header { flex-direction: column; align-items: flex-start; gap: 12px; }
   .lab-quick { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lab-elevator { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lab-door { gap: 4px; }
   .lab-door > .ic { width: 19px; height: 19px; }
   .lab-progress { width: 32px; }
-  .lab-floor h2 { scroll-margin-top: 76px; }
 }
 @media (prefers-reduced-motion: reduce) { .rpg-text::after { animation: none; } }
 
@@ -312,6 +321,12 @@
 
 /* 공통 인라인 SVG 아이콘 */
 .ic { display: inline-block; flex: none; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.ic-painted {
+  aspect-ratio: 1;
+  background: url(assets/rpg/illustrations/research-icons.webp) no-repeat;
+  background-size: 400% 400%;
+  background-position: calc(var(--art-x) * 100% / 3) calc(var(--art-y) * 100% / 3);
+}
 .rpg-menu .ic { width: 26px; height: 26px; }
 @media (max-width: 520px) { .rpg-menu .ic { width: 22px; height: 22px; } }
 .sh-tabs .ic { width: 20px; height: 20px; margin-right: 4px; vertical-align: -5px; }

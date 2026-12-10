@@ -182,7 +182,7 @@ function pageHome() {
        { t: '여기서는 코딩을 몰라도 "말"로 앱을 만들어요. 튜토리얼 → 준비사항 → 수준 체크 → 실습 → 보안 점검, 챕터 순서대로 차근차근 가요.', pose: 'point_right' },
        { t: '무엇부터 할지 모르겠다면 역량 진단실에서 현재 수준을 먼저 확인해 보세요. 처음이라면 과제 접수 데스크의 CH.0 튜토리얼부터 시작해요!', pose: 'encourage' }];
   if (started && nq) lines[1].t += ' 과제 접수 데스크에서 이어서 해도 되고, 달인마을 지도를 둘러봐도 돼요.';
-  else if (nq) lines.push({ t: '달인마을에서 건물 간판을 누르면 시설로 들어가요. 연수 자료는 본관 실험동 1층 세미나실에서 볼 수 있어요.', pose: 'point_right' });
+  else if (nq) lines.push({ t: '달인마을에서 건물 간판을 누르면 시설로 들어가요. 본관 실험동에는 바로 실습할 수 있는 장비와 연수 자료가 있어요.', pose: 'point_right' });
   const endLabel = '달인마을 지도 둘러보기 ✔';
   if (!window.RPG) return G.talk($('#homeTalk'), lines, { compact: true, endLabel });
 
@@ -199,14 +199,12 @@ function researchProgress(nq = nextQuest()) {
     board: allPct, shop: byTrack.prep, tower: store.get('level-check', null) ? 100 : 0,
     library: cardIds.size ? Math.round(earnedIds.size / cardIds.size * 100) : 0,
     lab: questPct(QUESTS.filter(q => !q.track.kind || ['special', 'club'].includes(q.track.id))),
-    inn: allPct, lobby: byTrack.tutorial, seminar: byTrack.course,
-    canvas: byTrack.canvas, studio: byTrack.aistudio, agent: byTrack.antigravity,
-    server: byTrack.security, gate: isDone('x12') ? 100 : 0,
+    inn: allPct, canvas: byTrack.canvas, studio: byTrack.aistudio, agent: byTrack.antigravity,
   };
-  const suggested = { tutorial: 'board', prep: 'shop', canvas: 'canvas', aistudio: 'studio',
-    antigravity: 'agent', security: 'server', course: 'seminar', special: 'lab', club: 'lab' };
+  const stations = { canvas: 'canvas', aistudio: 'studio', antigravity: 'agent' };
   const recommended = nq && {
-    room: nq.id === 'x12' ? 'gate' : suggested[nq.track.id] || 'board',
+    room: nq.track.id === 'prep' ? 'shop' : nq.track.kind === 'intro' ? 'board' : 'lab',
+    station: stations[nq.track.id],
     href: '#/q/' + nq.id,
     title: nq.title,
   };
@@ -626,7 +624,7 @@ function pageQuest(id) {
       <div class="row" style="justify-content:center">${next ? `<a class="btn big" href="#/q/${next.id}">다음 스테이지 ${stageNo(next)} →</a>` : '<a class="btn big" href="#/me">성과 벽 보기</a>'}<a class="btn ghost" href="#/track/${t.id}">챕터로 돌아가기</a></div></div>`;
     $$('.loot:not(.got)').forEach(a => {
       a.classList.add('got');
-      const badge = $('svg', a);
+      const badge = $('.ic', a);
       if (badge) badge.outerHTML = window.RPG.icon('archive');
       else a.textContent = a.textContent.replace('🔒', '🃏');
     });

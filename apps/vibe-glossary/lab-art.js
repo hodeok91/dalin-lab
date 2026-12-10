@@ -39,7 +39,20 @@ const shapes = {
   clock: `<circle cx="16" cy="16" r="12" fill="${white}"/><path d="M16 8v8l6 3" stroke="${blue}"/><path d="M6 4h6m8 0h6" stroke="${red}"/>`,
 };
 
-const icon = (id) => `<svg class="ic" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"><g stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes[id]}</g></svg>`;
+// 생성한 아이콘의 스프라이트 시트는 왼쪽 위에서 오른쪽 아래 순이에요.
+const illustrated = Object.fromEntries([
+  'map', 'kit', 'archive', 'trophy',
+  'gear', 'desk', 'chart', 'building',
+  'scope', 'flask', 'robot', 'code',
+  'prompt', 'shield', 'launch', 'bolt',
+].map((id, index) => [id, index]));
+const icon = (id) => {
+  if (Object.hasOwn(illustrated, id)) {
+    const index = illustrated[id];
+    return `<span class="ic ic-painted" style="--art-x:${index % 4};--art-y:${Math.floor(index / 4)}" aria-hidden="true"></span>`;
+  }
+  return `<svg class="ic" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false"><g stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${shapes[id]}</g></svg>`;
+};
 
 window.LabArt = { icon };
 })();
