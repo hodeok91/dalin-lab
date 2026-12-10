@@ -182,7 +182,7 @@ function pageHome() {
        { t: '여기서는 코딩을 몰라도 "말"로 앱을 만들어요. 튜토리얼 → 준비사항 → 수준 체크 → 실습 → 보안 점검, 챕터 순서대로 차근차근 가요.', pose: 'point_right' },
        { t: '무엇부터 할지 모르겠다면 역량 진단실에서 현재 수준을 먼저 확인해 보세요. 처음이라면 과제 접수 데스크의 CH.0 튜토리얼부터 시작해요!', pose: 'encourage' }];
   if (started && nq) lines[1].t += ' 과제 접수 데스크에서 이어서 해도 되고, 달인마을 지도를 둘러봐도 돼요.';
-  else if (nq) lines.push({ t: '달인마을에서 건물 간판을 누르면 시설로 들어가요. 본관 실험동에는 바로 실습할 수 있는 장비와 연수 자료가 있어요.', pose: 'point_right' });
+  else if (nq) lines.push({ t: '달인마을에서 그림 속 건물을 누르면 시설로 들어가요. 본관 실험동에는 바로 실습할 수 있는 장비와 연수 자료가 있어요.', pose: 'point_right' });
   const endLabel = '달인마을 지도 둘러보기 ✔';
   if (!window.RPG) return G.talk($('#homeTalk'), lines, { compact: true, endLabel });
 

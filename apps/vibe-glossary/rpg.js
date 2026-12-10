@@ -154,7 +154,7 @@ function termIndex() {
   if (keys.length) TRE = new RegExp(keys.map(k => k.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')).join('|'), 'g');
   return !!TRE;
 }
-const NO_LINK = 'a, button, h1, h2, h3, pre, code, kbd, textarea, input, select, option, label, summary, .copybox, .prompt, .chip, .tag, .ic, .mini-por, .rpg-box, .rpg-hud, .rpg-menu, .win-bar, .stage, .bld-n, .w-name, .w-no, .cl-toc, .sh-list, .sh-tabs, nav, .lab-map, .workshop, [contenteditable], dialog';
+const NO_LINK = 'a, button, h1, h2, h3, pre, code, kbd, textarea, input, select, option, label, summary, .copybox, .prompt, .chip, .tag, .ic, .mini-por, .rpg-box, .rpg-hud, .rpg-menu, .win-bar, .stage, .bld-n, .w-name, .w-no, .cl-toc, .sh-list, .sh-tabs, nav, .lab-map, .workshop, .scene-directory, .scene-hint, [contenteditable], dialog';
 function linkTerms(root) {
   if (!root || !termIndex()) return;
   const seen = new Set([...root.querySelectorAll('a.tlink')].map(a => a.dataset.term));
@@ -314,12 +314,40 @@ const quickLinks = () => `<nav class="lab-quick" aria-label="실습 바로가기
   <a href="#/play?k=html">${icon('code')} 코드 놀이터</a>
 </nav>`;
 
-const doorSign = (b, pct) => `<span class="lab-door">${icon(b.icon)}
-  <span class="lab-door-text"><b>${b.name}</b><small>${b.sub}</small></span>
-  <span class="lab-progress" role="img" aria-label="진행률 ${pct}%"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="lab-meter" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="${pct} 100"/></svg><span aria-hidden="true">${pct}%</span></span>
-</span>`;
+const progressRing = (pct) => `<span class="lab-progress" role="img" aria-label="진행률 ${pct}%"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17"/><circle class="lab-meter" cx="20" cy="20" r="17" pathLength="100" stroke-dasharray="${pct} 100"/></svg><span aria-hidden="true">${pct}%</span></span>`;
 
-const questMarker = (next) => next ? `<a class="lab-next" href="${next.href}" aria-label="다음 추천 퀘스트 · ${esc(next.title)}"><b aria-hidden="true">!</b> 다음 추천</a>` : '';
+function sceneTargets(items, label, prefix, recommendedId, recommended) {
+  return `<ul class="scene-areas" aria-label="${label}">
+    ${items.map(item => `<li class="scene-area ${prefix}-${item.id}">
+      <a class="scene-target" href="${item.href}" data-room="${item.id}" data-hint="${item.name} · ${item.sub}" aria-label="${item.name} · ${item.sub}"></a>
+      ${item.id === recommendedId ? `<a class="lab-next" href="${recommended.href}" aria-label="다음 추천 퀘스트 · ${esc(recommended.title)}"><b aria-hidden="true">!</b></a>` : ''}
+    </li>`).join('')}
+  </ul>`;
+}
+
+function sceneDirectory(items, progress, label, instruction) {
+  return `<p class="scene-hint">${instruction}</p>
+    <details class="scene-directory">
+      <summary>${label}</summary>
+      <ul>${items.map(item => `<li><a href="${item.href}">
+        ${icon(item.icon)}<span><b>${item.name}</b><small>${item.sub}</small></span>
+        ${Number.isFinite(progress[item.id]) ? progressRing(progress[item.id]) : ''}
+      </a></li>`).join('')}</ul>
+    </details>`;
+}
+
+function bindSceneHint(root) {
+  const hint = $('.scene-hint', root), instruction = hint.textContent;
+  const update = (link) => { hint.textContent = link?.dataset.hint || instruction; };
+  $$('.scene-target', root).forEach(link => {
+    link.addEventListener('focus', () => update(link));
+    link.addEventListener('blur', () => update());
+    link.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') update(link);
+    });
+    link.addEventListener('pointerleave', () => update(document.activeElement.closest('.scene-target')));
+  });
+}
 
 /* 달인마을 지도. 좁은 화면에서는 같은 시설들을 두 열로 배치해요. */
 function village(main, lines, endLabel, progress, recommended) {
@@ -334,25 +362,19 @@ function village(main, lines, endLabel, progress, recommended) {
         <source media="(max-width: 700px)" srcset="${ILLUSTRATIONS}village-mobile.webp">
         <img src="${ILLUSTRATIONS}village-desktop.webp" alt="" fetchpriority="high">
       </picture>
-      <ul class="village-lots">
-        ${BLD.map(b => {
-          const { id } = b;
-          return `<li class="village-lot lot-${id}">
-            <a class="village-link" href="${b.href}" data-room="${id}">${doorSign(b, progress[id])}</a>
-            ${next === id ? questMarker(recommended) : ''}
-          </li>`;
-        }).join('')}
-      </ul>
+      ${sceneTargets(BLD, '달인마을 건물', 'lot', next, recommended)}
       <span class="town-walker" aria-hidden="true"></span>
     </div>
+    ${sceneDirectory(BLD, progress, '시설 이름 · 진행률', '그림 속 건물을 누르면 들어갈 수 있어요.')}
   </div>`;
+  bindSceneHint(main);
   return talkOnce(null, lines, { endLabel, who: 'hyungaman' });
 }
 
 /* 본관 문을 열면 한 장면 안의 장비를 눌러 실습으로 들어가요. */
 function pageLab(main, progress, recommended) {
   main.innerHTML = `<header class="research-header">
-    <div><h1>${icon('building')} 본관 실험동</h1><p>장비를 눌러 실습을 시작해요.</p></div>
+    <div><h1>${icon('building')} 본관 실험동</h1></div>
     ${quickLinks()}
   </header>
   <div class="workshop">
@@ -360,17 +382,9 @@ function pageLab(main, progress, recommended) {
       <source media="(max-width: 700px)" srcset="${ILLUSTRATIONS}workshop-mobile.webp">
       <img src="${ILLUSTRATIONS}workshop-desktop.webp" alt="" fetchpriority="high">
     </picture>
-    <ul class="workshop-stations" aria-label="실험실 장비">
-      ${STATIONS.map(b => `<li class="workshop-station station-${b.id}">
-        <a class="station-link" href="${b.href}" data-room="${b.id}">
-          ${icon(b.icon)}
-          <span class="station-text"><b>${b.name}</b><small>${b.sub}</small></span>
-          ${Number.isFinite(progress[b.id]) ? `<span class="station-progress" aria-label="진행률 ${progress[b.id]}%">${progress[b.id]}%</span>` : ''}
-        </a>
-        ${b.id === recommended?.station ? questMarker(recommended) : ''}
-      </li>`).join('')}
-    </ul>
+    ${sceneTargets(STATIONS, '실험실 장비', 'station', recommended?.station, recommended)}
   </div>
+  ${sceneDirectory(STATIONS, progress, '장비 이름 · 진행률', '그림 속 장비를 누르면 실습이 열려요.')}
   <nav class="workshop-links" aria-label="연구소 자료와 추가 실습">
     <a href="#/classes">${icon('archive')} 연수 자료실</a>
     <a href="#/learn">${icon('map')} 바깥 배움터</a>
@@ -379,8 +393,9 @@ function pageLab(main, progress, recommended) {
     <a href="#/track/special">${icon('chart')} 특수교육 실습</a>
     <a href="#/track/club">${icon('scope')} 정보 동아리 실습</a>
   </nav>`;
+  bindSceneHint(main);
   main.dataset.talked = '1';
-  talkOnce(null, [{ t: '어서 와요! 실험실에 있는 장비를 눌러 실습을 골라요. 노트북을 누르면 공용 실험대에서 코드를 직접 고칠 수 있어요.', pose: 'explain', who: 'director' },
+  talkOnce(null, [{ t: '어서 와요! 실험실에 있는 장비를 눌러 실습을 골라요. 공용 실험대를 누르면 코드를 직접 고칠 수 있어요.', pose: 'explain', who: 'director' },
     { t: '퀘스트에 쓰는 예제 파일과 복사용 프롬프트는 과제 접수 데스크의 각 스테이지 안에 다 들어 있어요.', pose: 'scroll', who: 'director' }], { who: 'director' });
 }
 
