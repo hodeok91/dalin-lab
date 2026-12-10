@@ -142,41 +142,38 @@
 }
 .lab-room:focus-visible { outline: 3px solid var(--lab-red); outline-offset: -4px; z-index: 1; }
 .lab-floor-body { min-width: 0; padding-bottom: 3px; background: var(--lab-ink); }
-.floor-art { display: block; width: 100%; height: auto; aspect-ratio: 1100 / 265; }
-.lab-roof .floor-art { aspect-ratio: 1100 / 215; }
+.floor-art { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
 .research-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .research-header p { margin: 2px 0 0; }
 .lab-rooms .lab-next { top: -29px; left: 9px; z-index: 1; }
 
 .village-scene {
-  position: relative; aspect-ratio: 1080 / 540;
+  position: relative; aspect-ratio: 2 / 1;
   border: 3px solid #284c51; border-radius: 18px; background: #b4d7a5;
   box-shadow: 0 6px 0 #74937c; isolation: isolate;
 }
-.village-art { display: block; width: 100%; height: 100%; position: absolute; inset: 0; border-radius: 14px; }
-.village-small { display: none; }
+.village-art { display: block; position: absolute; inset: 0; }
+.village-art img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
 .village-lots { margin: 0; padding: 0; list-style: none; }
 .village-lot {
-  position: absolute; top: var(--lot-y); left: var(--lot-x); width: 25%;
+  position: absolute; top: var(--lot-top); bottom: calc(100% - var(--sign-top)); left: var(--lot-x); width: 26%;
   transform: translateX(-50%); z-index: 3;
 }
-.lot-board { --lot-x: 17%; --lot-y: 2%; }
-.lot-lab { --lot-x: 50%; --lot-y: 0%; }
-.lot-shop { --lot-x: 83%; --lot-y: 2%; }
-.lot-tower { --lot-x: 17%; --lot-y: 53%; }
-.lot-library { --lot-x: 50%; --lot-y: 53%; }
-.lot-inn { --lot-x: 83%; --lot-y: 53%; }
+.lot-board { --lot-x: 19%; --lot-top: 7%; --sign-top: 35%; }
+.lot-lab { --lot-x: 50%; --lot-top: 2%; --sign-top: 35%; }
+.lot-shop { --lot-x: 81%; --lot-top: 5%; --sign-top: 35%; }
+.lot-tower { --lot-x: 19%; --lot-top: 53%; --sign-top: 84%; }
+.lot-library { --lot-x: 50%; --lot-top: 55%; --sign-top: 84%; }
+.lot-inn { --lot-x: 81%; --lot-top: 53%; --sign-top: 84%; }
 .village-link {
-  display: grid; justify-items: stretch; text-decoration: none; border-radius: 10px; color: var(--lab-ink);
+  display: block; position: relative; height: 100%; text-decoration: none; border-radius: 10px; color: var(--lab-ink);
 }
-.village-link:hover .lab-door, .village-link:focus-visible .lab-door { background: #e7f5e8; }
-.village-link:focus-visible { outline: 3px solid var(--lab-blue); outline-offset: 3px; }
-.village-building { display: block; width: 100%; height: clamp(103px, 14vw, 168px); }
-.lot-lab .village-building { height: clamp(113px, 15vw, 185px); }
-.village-link .lab-door { margin: -4px 0 0; }
-.village-lot .lab-next { top: 4%; left: 4%; z-index: 1; }
+.village-link:hover .lab-door, .village-link:focus-visible .lab-door { background: #f3ffe8; border-color: #164d62; }
+.village-link:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.village-link .lab-door { position: absolute; inset: 100% 0 auto; min-height: 50px; margin: 0; box-shadow: 0 2px 0 #1b302cb5; }
+.village-lot .lab-next { top: 3%; left: 4%; z-index: 1; }
 .town-walker {
-  position: absolute; left: 59%; top: 46%; z-index: 2; width: clamp(46px, 7.2vw, 84px); aspect-ratio: 1;
+  position: absolute; left: 60%; top: 44%; z-index: 2; width: clamp(42px, 6vw, 74px); aspect-ratio: 1;
   background: url(assets/rpg/walk-hyungaman.webp) 33.333% 0 / 400% 400% no-repeat;
   pointer-events: none;
 }
@@ -217,21 +214,15 @@
 }
 @media (max-width: 700px) {
   .lab-floor { grid-template-columns: minmax(0, 1fr); }
-  .floor-art { height: clamp(103px, 32vw, 185px); aspect-ratio: auto; }
-  .lab-roof .floor-art { height: clamp(84px, 25vw, 150px); aspect-ratio: auto; }
-  .village-scene { aspect-ratio: 520 / 800; }
-  .village-wide { display: none; }
-  .village-small { display: block; }
-  .village-lot { width: 43%; }
-  .lot-board { --lot-x: 25%; --lot-y: 4%; }
-  .lot-lab { --lot-x: 75%; --lot-y: 2%; }
-  .lot-shop { --lot-x: 25%; --lot-y: 34%; }
-  .lot-tower { --lot-x: 75%; --lot-y: 34%; }
-  .lot-library { --lot-x: 25%; --lot-y: 65%; }
-  .lot-inn { --lot-x: 75%; --lot-y: 65%; }
-  .village-building { height: clamp(81px, 27vw, 168px); }
-  .lot-lab .village-building { height: clamp(91px, 30vw, 185px); }
-  .town-walker { left: 46%; top: 39%; }
+  .village-scene { aspect-ratio: 2 / 3; }
+  .village-lot { width: 39%; }
+  .lot-board { --lot-x: 25%; --lot-top: 3%; --sign-top: 28.5%; }
+  .lot-lab { --lot-x: 75%; --lot-top: 2%; --sign-top: 28.5%; }
+  .lot-shop { --lot-x: 25%; --lot-top: 33%; --sign-top: 54.5%; }
+  .lot-tower { --lot-x: 75%; --lot-top: 33%; --sign-top: 54.5%; }
+  .lot-library { --lot-x: 25%; --lot-top: 66%; --sign-top: 84.5%; }
+  .lot-inn { --lot-x: 75%; --lot-top: 66%; --sign-top: 84.5%; }
+  .town-walker { left: 45%; top: 40%; }
   .lab-floor h2 { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; border-right: 0; border-bottom: 3px solid var(--lab-ink); padding: 6px 10px; }
   .lab-floor h2 b { font-size: 23px; }
   .lab-rooms, .lab-basement .lab-rooms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -240,9 +231,8 @@
 @media (max-width: 520px) {
   .rpg[data-loc=village] body::before { height: 72px; }
   .lab-map { width: calc(100% - 24px); padding-top: 82px; }
-  .village-scene { aspect-ratio: 520 / 730; }
-  .village-building { height: clamp(77px, 24vw, 125px); }
-  .lot-lab .village-building { height: clamp(88px, 27vw, 140px); }
+  .village-link .lab-door { min-height: 53px; }
+  .village-link .lab-door-text small { font-size: 10px; }
   .lab-header { flex-direction: column; align-items: flex-start; gap: 12px; }
   .lab-quick { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lab-elevator { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

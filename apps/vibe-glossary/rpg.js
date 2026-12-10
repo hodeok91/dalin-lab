@@ -9,7 +9,8 @@ const store = { get(k, d) { try { const v = localStorage.getItem('hgm:' + k); re
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const A = 'assets/rpg/';
 const HOME = () => (document.getElementById('main') ? '' : 'index.html');
-const { icon, floorArt, villageArt, buildingArt } = window.LabArt;
+const { icon } = window.LabArt;
+const ILLUSTRATIONS = A + 'illustrations/';
 
 /* ---------- 등장인물 (대화 초상화 시트: 4칸 × 2줄) ---------- */
 const WHO = {
@@ -52,10 +53,10 @@ const ROOMS = Object.fromEntries([
 ].map(b => [b.id, b]));
 
 const FLOORS = [
-  { id: 'roof', level: '옥상', name: '배포와 성과', rooms: ['gate', 'inn'] },
-  { id: 'floor2', level: '2F', name: '앱 제작', rooms: ['canvas', 'studio', 'agent', 'lab'] },
   { id: 'floor1', level: '1F', name: '안내와 준비', rooms: ['lobby', 'board', 'shop', 'seminar'] },
+  { id: 'floor2', level: '2F', name: '앱 제작', rooms: ['canvas', 'studio', 'agent', 'lab'] },
   { id: 'basement', level: 'B1', name: '보안과 진단', rooms: ['server', 'library', 'tower'] },
+  { id: 'roof', level: '옥상', name: '배포와 성과', rooms: ['gate', 'inn'] },
 ];
 
 let curLoc = 'village', curWho = 'hyungaman';
@@ -340,12 +341,15 @@ function village(main, lines, endLabel, progress, recommended) {
       ${quickLinks()}
     </header>
     <div class="village-scene">
-      ${villageArt(false)}${villageArt(true)}
+      <picture class="village-art">
+        <source media="(max-width: 700px)" srcset="${ILLUSTRATIONS}village-mobile.webp">
+        <img src="${ILLUSTRATIONS}village-desktop.webp" alt="" fetchpriority="high">
+      </picture>
       <ul class="village-lots">
         ${['board', 'lab', 'shop', 'tower', 'library', 'inn'].map(id => {
           const b = ROOMS[id];
           return `<li class="village-lot lot-${id}">
-            <a class="village-link" href="${b.href}" data-room="${id}">${buildingArt(id)}${doorSign(b, progress[id])}</a>
+            <a class="village-link" href="${b.href}" data-room="${id}">${doorSign(b, progress[id])}</a>
             ${next === id ? questMarker(recommended) : ''}
           </li>`;
         }).join('')}
@@ -365,7 +369,7 @@ function researchMap(progress, recommended) {
       ${FLOORS.map(f => `<section class="lab-floor lab-${f.id}" aria-labelledby="${f.id}">
         <h2 id="${f.id}" tabindex="-1"><b>${f.level}</b><span>${f.name}</span></h2>
         <div class="lab-floor-body">
-          ${floorArt(f.id)}
+          <img class="floor-art" src="${ILLUSTRATIONS}${f.id}.webp" alt="" loading="lazy">
           <ul class="lab-rooms">${f.rooms.map(id => {
             const b = id === 'lab'
               ? { ...ROOMS[id], name: '공용 실험대', sub: '코드 놀이터 열기', href: '#/play?k=html' }
