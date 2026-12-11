@@ -1,4 +1,5 @@
 [
+  {"name":"피싱 예방의 달인","icon":"🛡️","type":"Android APK","status":"live","version":"0.9.0","desc":"가상 휴대폰으로 피싱 예방과 피해 회복을 연습하는 Android 테스트 빌드 · 약 1.05 GB","url":"apps/phishing-prevention-master/","guide":""},
   { "name": "수업의 달인", "icon": "💻", "type": "Windows 설치파일", "status": "soon", "version": "1.0.6",
     "desc": "수업 준비와 진행을 돕는 Windows 프로그램.", "url": "https://github.com/hodeok91/dalin-lab/releases/download/v1.0.6/1.0.6.exe", "guide": "" },
   { "name": "면접의 달인", "icon": "📱", "type": "Android APK", "status": "soon",

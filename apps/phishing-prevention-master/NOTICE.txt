@@ -1,0 +1,17 @@
+Phishing Prevention Master 0.9.0
+
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms
+
+Gemma 3 1B IT Q4_K_M was quantized and converted to GGUF by ggml-org. Dalin Lab packaged the same bytes as assets/llm/gemma.gguf.
+Source: https://huggingface.co/ggml-org/gemma-3-1b-it-GGUF
+Use of Gemma is subject to Section 3.2 of the accompanying Gemma Terms of Use, including the Gemma Prohibited Use Policy.
+
+The Korean ASR model is sherpa-onnx-streaming-zipformer-korean-2024-06-16 (int8 ONNX).
+Source: https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+Training checkpoint: https://huggingface.co/johnBamma/icefall-asr-ksponspeech-pruned-transducer-stateless7-streaming-2024-06-12
+
+The prerecorded synthetic speech was generated with Supertonic 3 by Supertone Inc.
+Source: https://huggingface.co/Supertone/supertonic-3
+
+This app includes llama.cpp, sherpa-onnx, ONNX Runtime, React, React DOM, Capacitor, and Lucide icons.
+It includes AndroidX components and Material Icons under the Apache License, Version 2.0.
