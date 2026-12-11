@@ -35,7 +35,8 @@
       "처음 실행 시 학급·학생 정보 입력",
       "폰에서 쓰려면 \"폰 연동\" 버튼으로 같은 계정 로그인"
     ],
-    "launchLabel": "서비스 소개"
+    "launchLabel": "서비스 소개",
+    "no": "EXP-001"
   },
   {
     "id": "vibe-glossary",
@@ -62,49 +63,8 @@
       "직접 눌러 보는 용어사전 150개 용어 (체험 35개)",
       "프롬프트 공식 만들기, 안티그래비티 화면 번역표",
       "로그인 없이 배지·합격증"
-    ]
-  },
-  {
-    "id": "hyungaman-coach",
-    "name": "형아맨 바이브코딩 코치",
-    "icon": "🧩",
-    "category": "교육도구",
-    "type": "크롬·엣지 확장",
-    "status": "live",
-    "desc": "제미나이·구글 AI 스튜디오 실제 화면 위에서 형아맨이 버튼을 짚어 주고, 클릭과 프롬프트를 자동으로 확인해 퀘스트를 완료해 줘요.",
-    "url": "apps/vibe-glossary/#/coach",
-    "launchLabel": "설치 안내",
-    "image": "apps/vibe-glossary/assets/hyungaman-face.png",
-    "features": [
-      "확장 하나로 동작 (데스크톱 앱 불필요)",
-      "실제 버튼에 반짝이 테두리와 말풍선",
-      "Canvas 켜기·프롬프트 보내기·Preview·링크 복사 자동 확인",
-      "인식이 안 되면 직접 확인으로 이어 가기",
-      "기록은 내 브라우저에만"
     ],
-    "howto": [
-      "설치 안내에서 크롬 또는 엣지용으로 설치",
-      "제미나이를 열고 브라우저 오른쪽 위 형아맨 아이콘 누르기",
-      "오른쪽 코치 창의 퀘스트를 따라 하기"
-    ],
-    "tags": [
-      "바이브코딩",
-      "연수",
-      "확장 프로그램",
-      "제미나이"
-    ],
-    "added": "2026-11-04",
-    "featured": true,
-    "links": [
-      {
-        "label": "크롬·웨일에 설치",
-        "url": "https://chromewebstore.google.com/detail/fanadlplafffdgcppopnpaoochdelfce"
-      },
-      {
-        "label": "엣지에 설치",
-        "url": "https://microsoftedge.microsoft.com/addons/detail/pnhabhckjklcjhhjkjoieacpaopfkbdg"
-      }
-    ]
+    "no": "EXP-002"
   },
   {
     "id": "promptmon",
@@ -125,7 +85,8 @@
     "features": [
       "막연한 요청을 역할·목표·대상·기능·화면 카드로 나누기",
       "게임처럼 단계별로 연습"
-    ]
+    ],
+    "no": "EXP-004"
   },
   {
     "id": "lunch-master",
@@ -147,7 +108,8 @@
       "오늘 우리 학교 급식 확인",
       "식판에 반찬 담아 보기",
       "메뉴 이름을 한글로 써 보는 연습"
-    ]
+    ],
+    "no": "EXP-005"
   },
   {
     "id": "submit-master",
@@ -165,7 +127,8 @@
     ],
     "added": "2026-06-01",
     "image": "",
-    "launchLabel": "사본 만들기"
+    "launchLabel": "사본 만들기",
+    "no": "EXP-006"
   },
   {
     "id": "smartfarm",
@@ -182,7 +145,8 @@
       "블록코딩"
     ],
     "added": "2026-06-01",
-    "image": ""
+    "image": "",
+    "no": "EXP-007"
   },
   {
     "id": "emotion-cards",
@@ -199,7 +163,8 @@
       "AAC"
     ],
     "added": "2026-06-01",
-    "image": ""
+    "image": "",
+    "no": "EXP-008"
   },
   {
     "id": "assessment",
@@ -215,7 +180,8 @@
       "성취기준"
     ],
     "added": "2026-06-01",
-    "image": ""
+    "image": "",
+    "no": "EXP-009"
   },
   {
     "id": "safety-master",
@@ -247,6 +213,7 @@
       "실행하기를 누르고 여행 유형과 장소를 선택해요.",
       "이야기와 그림을 보며 안전 행동·상황 문제·미니게임을 연습해요.",
       "다시 하고 싶은 활동은 홈의 자유 모드에서 골라요."
-    ]
+    ],
+    "no": "EXP-010"
   }
 ]
