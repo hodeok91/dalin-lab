@@ -1,5 +1,8 @@
 [
-  {"name":"피싱 예방의 달인","icon":"🛡️","type":"Android APK","status":"live","version":"0.11.3","desc":"가상 휴대폰으로 피싱 예방과 피해 회복을 연습하는 Android 테스트 빌드 · 약 1.18 GB","url":"apps/phishing-prevention-master/","guide":""},
+  {"name":"피싱 예방의 달인","icon":"🛡️","type":"Android APK","status":"live","version":"0.11.5","desc":"가상 휴대폰으로 피싱 예방과 피해 회복을 연습하는 Android 테스트 빌드 · 약 1.18 GB","url":"apps/phishing-prevention-master/","guide":""},
+  {"name":"주문의 달인","icon":"🍔","type":"Android APK","status":"live","version":"0.3.5","desc":"가게와 메뉴를 찾아 담고, 주소와 결제수단을 골라 가상 주문까지 해 보는 배달·장보기 연습 앱 · 약 61 MB","url":"apps/food-order-master/","guide":""},
+  {"name":"대중교통의 달인","icon":"🚌","type":"Android APK","status":"live","version":"1.9","desc":"택시·버스·기차부터 자전거·킥보드 대여, 퀵·택배까지 부르고 이용하고 결제하는 연습 앱 · 약 12 MB","url":"apps/transit-master/","guide":""},
+  {"name":"거래의 달인","icon":"🥕","type":"Android APK","status":"live","version":"1.9","desc":"중고 물건을 찾아 예의 바르게 대화하고, 사기를 알아채고, 안전하게 송금·결제하는 연습 앱 · 약 13 MB","url":"apps/trade-master/","guide":""},
   {"name":"수업의 달인","icon":"💻","type":"Windows 설치파일","status":"soon","version":"1.0.6","desc":"수업 준비와 진행을 돕는 Windows 프로그램.","url":"https://github.com/hodeok91/dalin-lab/releases/download/v1.0.6/1.0.6.exe","guide":""},
   {"name":"면접의 달인","icon":"📱","type":"Android APK","status":"soon","desc":"면접 연습용 안드로이드 앱.","url":"https://github.com/hodeok91/dalin-lab/releases","guide":""},
   {"name":"사서의 달인","icon":"📚","type":"Windows 설치파일","status":"live","version":"2.0.0","desc":"자가 대출·반납, 책 읽어주기, 독서교육과 사서직무 체험을 제공하는 Windows 도서실 프로그램.","url":"https://gitlab.com/api/v4/projects/90176863/packages/generic/smartlibrary/2.0.0/SmartLibrary-Setup-2.0.0.exe","guide":""},
