@@ -116,9 +116,9 @@ function rhythmEnd(g){if(g.phase!=='ready')return g;rhythmTick(g,song.durationMs
 const targets=[{id:'ext',label:'소화기',x:13,y:56,area:'왼쪽 벽 살펴보기'},{id:'alarm',label:'화재경보기',x:42,y:52,area:'가운데 벽 살펴보기'},{id:'exit',label:'비상구 유도등',x:81,y:36,area:'오른쪽 위 살펴보기'}];
 targets[0].box=[5,29,15.5,42];targets[1].box=[40,42.5,8,16];targets[2].box=[74.5,30,9.5,11];
 function scoreFinding(g,id,validIds){g.rewarded??=[];if(validIds.includes(id)&&(g.rewarded.includes(id)||g.found?.includes(id)))return {kind:'repeat',delta:0};g.attempts=(g.attempts||0)+1;const hit=validIds.includes(id);const delta=hit?100:-10;if(hit)g.rewarded.push(id);else g.misses=(g.misses||0)+1;g.score=(g.score||0)+delta;return {kind:hit?'found':'miss',delta};}
-function act(g,action,value){
+function act(g,action,value,now){
  if(!g||g.complete)return g;
- if(PG.has(g.kind))return PG.act(g,action,value);
+ if(PG.has(g.kind))return PG.act(g,action,value,now);
  if(g.kind==='jump'){rhythmAct(g,action,value);return g;}
 
  if(g.kind==='torch'){
@@ -171,6 +171,9 @@ function dodgeTick(g,now){
  }
  g.score=dodgeScore(g);return g;
 }
+/* 잘 피하는 학생도 끝낼 수 있게, 정한 수만큼 피하면 부딪히지 않아도 완료합니다. */
+const dodgeGoal=8;
+function dodgeGoalMet(g){return g.avoided>=dodgeGoal;}
 function dodgeAct(g,action,value){
  if(action==='mode'&&['ready','result'].includes(g.phase)&&['normal','challenge'].includes(value)){g.mode=value;return g;}
  if(action==='start'&&['ready','result'].includes(g.phase)){const {pace,mode,difficulty}=g;Object.assign(g,create('park','dodge'),{pace,mode,difficulty,phase:'running',lastAt:value,recorded:false});return g;}
@@ -178,7 +181,7 @@ function dodgeAct(g,action,value){
  if(action==='pause'&&['running','hit'].includes(g.phase)){g.resumePhase=g.phase;g.phase='paused';g.pausedAt=value;g.direction=0;return g;}
  if(action==='resume'&&g.phase==='paused'){const pause=value-g.pausedAt;if(g.resumePhase==='hit')g.hitAt+=pause;if(g.jumpUntil){g.jumpAt+=pause;g.jumpUntil+=pause;}g.phase=g.resumePhase;g.lastAt=value;return g;}
  if(action==='jump'&&dodgeJumpReady(g)){g.cape=0;g.jumpAt=value;g.jumpUntil=value+Math.max(700,dodgeDuration(g)*.36);g.notice='낮은 가지를 넘어요.';return g;}
- if(action==='finish'&&g.ended){g.complete=true;return g;}
+ if(action==='finish'&&(g.ended||g.phase==='paused'||dodgeGoalMet(g))){if(!dodgeGoalMet(g))g.assisted=true;g.complete=true;return g;}
  if(!['ready','running','hit'].includes(g.phase))return g;
  if(action==='left'){g.lane=Math.max(0,g.lane-1);g.x=g.lane/2;}
  if(action==='right'){g.lane=Math.min(2,g.lane+1);g.x=g.lane/2;}
@@ -190,5 +193,5 @@ pairSets.heritage=[['sign-stop','출입 제한 표지가 있어요','stop','줄�
 Object.assign(gameInfo,...Object.entries({maze:['통로 미로','빈 통로를 따라 선생님이 있는 출구에 도착해요.'],whack:['위험 발견 알리기','위험한 장소 그림만 눌러 어른에게 알려요.'],signal:['안내자 걷기·멈춤','걷기 신호에 움직이고 멈춤 신호에 기다려요.'],sort:['오늘의 도구 분류','안내받고 쓸 도구와 선생님 담당 도구를 나눠요.'],compare:['다른 행동 찾기','안전하게 바뀐 관람 행동 세 곳을 비교해요.'],wash:['체험 뒤 손 씻기','물·비누·여섯 부위·헹굼·말리기를 연습해요.'],dress:['물놀이 준비','오늘 안내받은 복장과 장비를 준비해요.'],voice:['목소리 크기 연습','마이크 또는 그림으로 작은 목소리를 연습해요.']}).map(([id,[title,goal]])=>({[id]:{title,goal,icon:'play'}})));
 const oldCatalog=catalog;
 catalog=function(place){const extra={cinema:['maze','voice'],museum:['compare','voice'],experience:['sort','voice'],heritage:['matching','voice'],'theme-park':['ride-order'],playground:['whack'],'eco-park':['signal'],farm:['wash'],water:['dress'],library:['voice']}[place]||[];return [...extra.map(id=>({id,...(gameInfo[id]||{title:sequences[id].title,goal:sequences[id].description,icon:'select'})})),...oldCatalog(place)];};
-const api={create,act,rhythmNotes,rhythmApproach,rhythmCharts,difficultyInfo,dodgeDifficulties,dodgeSafeLane,dodgePickup,dodgeJumpReady,dodgeFever,dodgeMoveSpeed,dodgeDuration,dodgeObstacles,dodgeTick,dodgeAct,dodgeScore,rhythmPattern,rhythmFever,rhythmMultiplier,rhythmAct,rhythmCue,rhythmTick,rhythmInput,rhythmDown,rhythmUp,rhythmHoldDuration,rhythmWindow,rhythmReleaseWindow,rhythmEnd,targets,scoreFinding,pathLabels:{...pathLabels,cinema:['통로에서 천천히','계단·발밑 확인','선생님과 출구 앞 도착']},catalog,gameInfo,dodgeRounds,hazardNames,sequences};root.SafetyMiniGames=api;if(typeof module!=='undefined')module.exports=api;
+const api={create,act,rhythmNotes,rhythmApproach,rhythmCharts,difficultyInfo,dodgeDifficulties,dodgeSafeLane,dodgePickup,dodgeJumpReady,dodgeFever,dodgeMoveSpeed,dodgeDuration,dodgeObstacles,dodgeTick,dodgeAct,dodgeGoalMet,dodgeScore,rhythmPattern,rhythmFever,rhythmMultiplier,rhythmAct,rhythmCue,rhythmTick,rhythmInput,rhythmDown,rhythmUp,rhythmHoldDuration,rhythmWindow,rhythmReleaseWindow,rhythmEnd,targets,scoreFinding,pathLabels:{...pathLabels,cinema:['통로에서 천천히','계단·발밑 확인','선생님과 출구 앞 도착']},catalog,gameInfo,dodgeRounds,hazardNames,sequences};root.SafetyMiniGames=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

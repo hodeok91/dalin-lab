@@ -15,7 +15,7 @@ const callPrompts=[
 function addStairs(g){while(g.steps.length<g.floor+24){if(!g.runLeft){g.runDir=-(g.runDir||-1);g.runLeft=3+Math.floor(Math.random()*5);}g.steps.push(g.steps.at(-1)+g.runDir);g.runLeft--;}}
 function stairItem(n){if(!n)return null;if(n%40===0)return 'shield';if(n%17===0)return 'energy';if(n%25===0)return 'big-coin';if(n%5===0)return 'coin';return null;}
 function create(place,kind){const base={kind,place,phase:'ready',complete:false,score:0,combo:0,maxCombo:0,notice:'시작을 눌러요.',serial:0};
- if(kind==='path'){const g={...base,floor:0,steps:[0],energy:5500,hearts:1,difficulty:'normal',facing:'right',lastDir:'right',wrong:0,runDir:-1,runLeft:0,coins:0,items:[],shield:0,fastCombo:0,auraUntil:0,freezeUntil:0,elapsed:0,lastStepAt:null};addStairs(g);return g;}
+ if(kind==='path'){const g={...base,floor:0,steps:[0],energy:5500,hearts:1,difficulty:'normal',facing:'right',lastDir:'right',wrong:0,runDir:-1,runLeft:0,coins:0,items:[],shield:0,steadyCombo:0,auraUntil:0,freezeUntil:0,elapsed:0,lastStepAt:null};addStairs(g);return g;}
  if(kind==='sort')return {...base,order:Array.from({length:6},()=>shuffle(P.tools.map(t=>t.id))).flat(),index:0,elapsed:0,itemMs:0,correct:0,wrong:0,missed:0,sorted:[],speed:'normal',feedback:null};
  if(kind==='whack')return {...base,elapsed:0,waveMs:0,wave:0,targets:[],found:[],correct:0,wrong:0,missed:0,waitMode:false};
  if(kind==='wash')return {...base,notice:'손 그림을 눌러 흐르는 물로 적셔요.',phase:'wet',step:0,rubMs:0,totalRubMs:0,waterMs:0,pressed:false,motionUntil:0,stroke:0,soap:false,bubbles:0};
@@ -24,6 +24,9 @@ function create(place,kind){const base={kind,place,phase:'ready',complete:false,
  if(flow[kind])return {...base,notice:'그림을 골라 순서 칸에 놓고 순서 확인을 눌러요.',phase:'play',pool:shuffle(flow[kind].labels.map((_,i)=>i)),slots:Array(flow[kind].labels.length).fill(null),selected:null,attempts:0,wrongSlots:[]};
  return null;
 }
+/* 스스로 끝냈다고 볼 기준. 못 미쳐도 막지 않고 '도움받아 끝내기'로 기록합니다. */
+const goals={pathFloor:10,sortCorrect:16,whackCorrect:5,stepRestMs:400};
+function goalMet(g){if(g.kind==='path')return g.floor>=goals.pathFloor;if(g.kind==='sort')return g.correct>=goals.sortCorrect;if(g.kind==='whack')return g.correct>=goals.whackCorrect&&g.correct>g.wrong;return !!g.complete;}
 function finish(g,notice){g.complete=true;g.phase='done';g.pressed=false;g.notice=notice;g.serial++;return g;}
 function award(g,base){g.combo++;g.maxCombo=Math.max(g.combo,g.maxCombo);g.score+=base+Math.min(g.combo-1,10)*5;}
 function sortCurrent(g){return P.tools.find(t=>t.id===g.order[g.index]);}
@@ -32,25 +35,25 @@ function whackWave(g){g.wave++;g.waveMs=0;const hole=shuffle([0,1,2,3,4,5,6,7,8]
 function act(g,a,v,now=0){if(!g||g.complete)return g;
  if(a==='pause'&&['play','running','rub','wet','rinse','soap','dry','connected'].includes(g.phase)){g.resumePhase=g.phase;g.phase='paused';g.pressed=false;g.micState='off';g.serial++;return g;}
  if(a==='resume'&&g.phase==='paused'){g.phase=g.resumePhase;g.lastAt=now;g.serial++;return g;}
- if(a==='finish'&&(g.phase==='result'||g.kind==='path'&&g.floor>=20)){return finish(g,g.kind==='path'?g.floor+'층을 올라갔어요. 실제 계단에서는 천천히, 필요한 도움을 받아요.':g.kind==='sort'?'오늘 사용할 도구와 선생님 담당 도구를 빠르게 구분했어요.':'위험을 발견하면 직접 만지지 않고 어른에게 알려요.');}
+ if(a==='finish'&&(g.phase==='result'||g.phase==='paused'||g.kind==='path'&&g.phase==='play'&&goalMet(g))){if(!goalMet(g)){g.assisted=true;g.helped=true;return finish(g,'오늘은 선생님과 함께 확인했어요. 다음에 다시 해볼 수 있어요.');}return finish(g,g.kind==='path'?g.floor+'층을 올라갔어요. 실제 계단에서는 천천히, 필요한 도움을 받아요.':g.kind==='sort'?'오늘 사용할 도구와 선생님 담당 도구를 구분했어요.':'위험을 발견하면 직접 만지지 않고 어른에게 알려요.');}
  if(g.kind==='path'){
   if(a==='difficulty'&&g.phase==='ready'){g.difficulty=v==='easy'?'easy':'normal';g.energy=g.difficulty==='easy'?8000:5500;g.serial++;}
-  if(a==='start'&&g.phase==='ready'){g.phase='play';g.energy=g.difficulty==='easy'?8000:5500;g.lastAt=now;g.notice='오르기는 현재 방향으로 한 칸, 방향 전환은 돌아서 한 칸!';g.serial++;}
+  if(a==='start'&&g.phase==='ready'){g.phase='play';g.energy=g.difficulty==='easy'?8000:5500;g.lastAt=now;g.notice='서두르지 않고 한 칸씩 올라가요. 오르기는 앞으로, 방향 전환은 돌아서 한 칸!';g.serial++;}
   if(a==='step'&&g.phase==='play'&&['turn','climb'].includes(v)){
    if(v==='turn')g.facing=g.facing==='right'?'left':'right';
    const wanted=g.steps[g.floor+1]>g.steps[g.floor]?'right':'left';g.lastDir=g.facing;
    if(g.facing===wanted){
-    g.floor++;g.fastCombo=g.lastStepAt!==null&&now-g.lastStepAt<480?g.fastCombo+1:1;g.lastStepAt=now;
-    if(g.fastCombo>=6&&now>=g.auraUntil){g.auraUntil=now+5000;g.fastCombo=0;}
-    const fever=now<g.auraUntil;award(g,fever?100:50);g.energy=Math.min(g.difficulty==='easy'?8000:5500,g.energy+680);addStairs(g);g.feedback='ok';g.notice=fever?'빠른 연속 오르기! 점수 ×2':g.floor+'층!';
-    const item=stairItem(g.floor);if(item){g.items.push({floor:g.floor,type:item});if(item==='coin'||item==='big-coin'){const n=item==='coin'?1:5;g.coins+=n;g.score+=n*20*(fever?2:1);g.notice='안전 코인 +'+n;}if(item==='energy'){g.energy=g.difficulty==='easy'?8000:5500;g.freezeUntil=now+2500;g.notice='충전! 잠깐 체력을 쉬어요.';}if(item==='shield'){g.shield=1;g.notice='보호 별! 한 번의 방향 실수를 도와줘요.';}}
-   }else{g.wrong++;g.combo=0;g.fastCombo=0;g.feedback='wrong';if(g.shield){g.shield=0;g.facing=g.facing==='right'?'left':'right';g.notice='보호 별이 도왔어요. 다음 계단을 다시 봐요.';}else{g.phase='result';g.notice='다음 계단 방향을 놓쳤어요. 다시 도전할 수 있어요.';}}g.serial++;
+    const rushed=g.lastStepAt!==null&&now-g.lastStepAt<goals.stepRestMs;g.floor++;g.steadyCombo=rushed?0:g.steadyCombo+1;g.lastStepAt=now;
+    if(g.steadyCombo>=6&&now>=g.auraUntil){g.auraUntil=now+5000;g.steadyCombo=0;}
+    const fever=now<g.auraUntil&&!rushed;if(rushed)g.combo=0;else award(g,fever?100:50);g.energy=Math.min(g.difficulty==='easy'?8000:5500,g.energy+2000);addStairs(g);g.feedback='ok';g.notice=rushed?'너무 빨라요. 천천히 한 칸씩 올라가요.':fever?'차분하게 잘 걷고 있어요! 점수 ×2':g.floor+'층!';
+    const item=stairItem(g.floor);if(item&&!rushed){g.items.push({floor:g.floor,type:item});if(item==='coin'||item==='big-coin'){const n=item==='coin'?1:5;g.coins+=n;g.score+=n*20*(fever?2:1);g.notice='안전 코인 +'+n;}if(item==='energy'){g.energy=g.difficulty==='easy'?8000:5500;g.freezeUntil=now+2500;g.notice='충전! 잠깐 체력을 쉬어요.';}if(item==='shield'){g.shield=1;g.notice='보호 별! 한 번의 방향 실수를 도와줘요.';}}
+   }else{g.wrong++;g.combo=0;g.steadyCombo=0;g.feedback='wrong';if(g.difficulty==='easy'){g.facing=g.facing==='right'?'left':'right';g.notice='방향을 다시 봐요. 천천히 골라도 괜찮아요.';}else if(g.shield){g.shield=0;g.facing=g.facing==='right'?'left':'right';g.notice='보호 별이 도왔어요. 다음 계단을 다시 봐요.';}else{g.phase='result';g.notice='다음 계단 방향을 놓쳤어요. 다시 도전할 수 있어요.';}}g.serial++;
   }
  }
  if(g.kind==='sort'){
   if(a==='speed'&&g.phase==='ready')g.speed=v==='easy'?'easy':'normal';
   if(a==='start'&&g.phase==='ready'){g.phase='play';g.lastAt=now;g.notice='왼쪽은 함께 사용, 오른쪽은 선생님 담당!';g.serial++;}
-  if(a==='classify'&&g.phase==='play'&&['student','staff'].includes(v)){const t=sortCurrent(g);if(t.bin===v){g.correct++;g.sorted.push(t.id);award(g,100);g.feedback={kind:'ok',label:t.label};g.notice=t.why;}else{g.wrong++;g.combo=0;g.score=Math.max(0,g.score-30);g.feedback={kind:'wrong',label:t.label};g.notice=t.why;}sortAdvance(g);}
+  if(a==='classify'&&g.phase==='play'&&['student','staff'].includes(v)){const t=sortCurrent(g);if(t.bin===v){g.correct++;g.sorted.push(t.id);award(g,100);g.feedback={kind:'ok',label:t.label};g.notice=t.why;}else{g.wrong++;g.combo=0;g.score=Math.max(0,g.score-30);g.feedback={kind:'wrong',label:t.label};g.notice='다시 봐요. '+t.why;}sortAdvance(g);}
  }
  if(g.kind==='whack'){
   if(a==='wait-mode'){g.waitMode=!g.waitMode;g.serial++;}
@@ -85,7 +88,7 @@ function act(g,a,v,now=0){if(!g||g.complete)return g;
  return g;
 }
 function tick(g,now,rms=0){if(!g||g.complete)return g;const dt=Math.max(0,Math.min(100,now-(g.lastAt??now)));g.lastAt=now;
- if(g.kind==='path'&&g.phase==='play'){g.elapsed+=dt;const wasAura=g.auraActive;g.auraActive=now<g.auraUntil;if(wasAura!==g.auraActive)g.serial++;if(now>=g.freezeUntil)g.energy-=dt*(1+Math.min(2.2,g.floor/120))*(g.auraActive?.65:1);if(g.energy<=0){g.energy=0;g.phase='result';g.notice='체력을 다 썼어요. 기록을 보고 다시 도전해요.';g.serial++;}}
+ if(g.kind==='path'&&g.phase==='play'){g.elapsed+=dt;const wasAura=g.auraActive;g.auraActive=now<g.auraUntil;if(wasAura!==g.auraActive)g.serial++;if(g.difficulty!=='easy'&&now>=g.freezeUntil)g.energy-=dt*(g.auraActive?.65:1);if(g.energy<=0){g.energy=0;g.phase='result';g.notice='체력을 다 썼어요. 기록을 보고 다시 도전해요.';g.serial++;}}
  if(g.kind==='sort'&&g.phase==='play'){g.elapsed+=dt;g.itemMs+=dt;const limit=g.speed==='easy'?6000:Math.max(1800,3600-g.correct*50);if(g.itemMs>=limit){g.missed++;g.combo=0;g.notice='지나간 도구는 괜찮아요. 다음 도구를 골라요.';sortAdvance(g);}if(g.elapsed>=45000&&g.phase==='play'){g.phase='result';g.serial++;}}
  if(g.kind==='whack'&&g.phase==='play'){g.elapsed+=dt;g.waveMs+=dt;const limit=Math.max(1100,2200-g.wave*35);if(!g.waitMode&&g.waveMs>=limit){g.missed+=g.targets.filter(t=>t.danger&&!t.hit).length;g.combo=0;whackWave(g);}if(g.elapsed>=30000&&!g.waitMode){g.phase='result';g.serial++;}if(g.waitMode&&g.correct>=10){g.phase='result';g.serial++;}}
  if(g.kind==='wash'){
@@ -99,8 +102,8 @@ function tick(g,now,rms=0){if(!g||g.complete)return g;const dt=Math.max(0,Math.m
  }
  return g;
 }
-const api={has:k=>kinds.has(k),kinds:[...kinds],create,act,tick,flow,callPrompts,sortCurrent,addStairs,stairItem};root.SafetyArcade=api;
+const api={goals,goalMet,has:k=>kinds.has(k),kinds:[...kinds],create,act,tick,flow,callPrompts,sortCurrent,addStairs,stairItem};root.SafetyArcade=api;
 // 기존 진입·다시하기·스토리 진행이 같은 상태 객체를 사용합니다.
-const prior={has:P.has,create:P.create,act:P.act,tick:P.tick};P.has=k=>api.has(k)||prior.has(k);P.create=(p,k)=>api.has(k)?create(p,k):prior.create(p,k);P.act=(g,a,v)=>api.has(g?.kind)?act(g,a,v,g.lastAt||0):prior.act(g,a,v);P.tick=(g,n,r)=>api.has(g?.kind)?tick(g,n,r):prior.tick(g,n,r);
+const prior={has:P.has,create:P.create,act:P.act,tick:P.tick};P.has=k=>api.has(k)||prior.has(k);P.create=(p,k)=>api.has(k)?create(p,k):prior.create(p,k);P.act=(g,a,v,n)=>api.has(g?.kind)?act(g,a,v,n??(g.lastAt||0)):prior.act(g,a,v);P.tick=(g,n,r)=>api.has(g?.kind)?tick(g,n,r):prior.tick(g,n,r);
 if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

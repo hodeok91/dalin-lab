@@ -104,38 +104,39 @@ chapters.bus.missions[0].story='출발 전 한 장면을 살펴요. 위험한 �
 const incident=(id,title,prompt,options,correct,why,signal,group)=>({...task('choice',title,'이번은 '+title+' 상황을 연습하는 장면이에요.',title,id),incident:group,incidentTitle:title,question:{id,prompt:prompt.endsWith('?')?prompt:prompt+' 어떻게 할까요?',options,correct,why,signal}});
 const incidents={
  cinema:[
-  incident('cinema-fire','영화관 화재 경보','영화관에 화재경보와 대피 안내가 나와요. 직원이 안전한 출구를 확인했어요. 어떻게 할까요?',['물건을 찾으러 좌석으로 돌아가요.','물건을 두고 선생님·직원의 안내에 따라 확인된 안전한 출구로 이동해요.'],1,'영화관의 안내를 확인하고 함께 이동해요. 일반 엘리베이터는 이용하지 않아요. 이동이 어렵다면 필요한 도움을 즉시 알려요.','exit','fire'),
-  incident('cinema-smoke','영화관의 막힌 통로','다른 화재 연습 장면이에요. 나가려는 영화관 통로에 연기가 많아요.',['연기 속으로 혼자 뛰어가요.','멈추고 선생님·직원에게 알려 다른 안전 경로와 필요한 구조 도움을 확인해요.'],1,'연기 속으로 무리하게 들어가지 않아요. 담당자와 사전에 확인한 안전한 대피·대기 방법을 따르고, 위치와 상황을 알려 구조 도움을 요청해요.','help','fire'),
-  incident('cinema-quake','영화관 지진 발생','새로운 연습 장면이에요. 영화관에서 앉아 있는데 바닥이 흔들려요.',['출구로 한꺼번에 뛰어요.','가방이나 손 등으로 머리와 몸을 보호하며 흔들림이 멈출 때까지 자리에 있어요.'],1,'극장에서는 흔들림이 계속될 때 출구로 몰려가지 않아요. 머리와 몸을 보호하고, 혼자 보호 자세를 취하기 어렵다면 바로 도움을 알려요.','stop','quake'),
-  incident('cinema-quake-exit','흔들림이 멈춘 영화관','영화관의 흔들림이 멈췄어요. 이제 어떻게 할까요?',['선생님·직원의 안내에 따라 서로 밀지 않고 안전한 경로로 대피해요.','주변을 밀치며 혼자 빨리 나가요.'],0,'흔들림이 멈추면 영화관의 안내에 따라 침착하게 대피해요. 군중에 휩쓸리지 않도록 함께 이동하고 필요한 지원을 알려요.','together','quake')
+  incident('cinema-fire','영화관 화재 경보','영화관에 화재경보와 대피 안내가 나와요. 직원이 안전한 출구를 확인했어요. 어떻게 할까요?',['두고 온 물건을 찾으러 좌석으로 돌아가요.','물건을 두고 안내에 따라 안전한 출구로 가요.'],1,'영화관의 안내를 확인하고 함께 이동해요. 일반 엘리베이터는 이용하지 않아요. 이동이 어렵다면 필요한 도움을 즉시 알려요.','exit','fire'),
+  incident('cinema-smoke','영화관의 막힌 통로','다른 화재 연습 장면이에요. 나가려는 영화관 통로에 연기가 많아요.',['연기가 많은 통로로 혼자 빨리 뛰어가요.','멈추고 선생님·직원에게 다른 길을 물어봐요.'],1,'연기 속으로 무리하게 들어가지 않아요. 담당자와 사전에 확인한 안전한 대피·대기 방법을 따르고, 위치와 상황을 알려 구조 도움을 요청해요.','help','fire'),
+  incident('cinema-quake','영화관 지진 발생','새로운 연습 장면이에요. 영화관에서 앉아 있는데 바닥이 흔들려요.',['친구들과 출구로 한꺼번에 빨리 뛰어가요.','머리를 보호하며 멈출 때까지 자리에 있어요.'],1,'극장에서는 흔들림이 계속될 때 출구로 몰려가지 않아요. 머리와 몸을 보호하고, 혼자 보호 자세를 취하기 어렵다면 바로 도움을 알려요.','stop','quake'),
+  incident('cinema-quake-exit','흔들림이 멈춘 영화관','영화관의 흔들림이 멈췄어요. 이제 어떻게 할까요?',['안내에 따라 밀지 않고 천천히 대피해요.','사람들을 밀치며 혼자 빨리 밖으로 나가요.'],0,'흔들림이 멈추면 영화관의 안내에 따라 침착하게 대피해요. 군중에 휩쓸리지 않도록 함께 이동하고 필요한 지원을 알려요.','together','quake')
  ],
  sports:[
-  incident('sports-fire','스포츠 시설 화재 안내','놀이 중 화재 대피 안내가 나와요. 직원이 안전한 이동 경로를 확인했어요.',['점프를 멈추고 안내에 따라 놀이 구역에서 나와 함께 대피해요.','가방을 챙긴 뒤 다시 점프해요.'],0,'놀이를 멈추고 직원에게 필요한 도움을 알려요. 확인된 안전 경로로 이동하고 물건을 찾으러 돌아가지 않아요.','exit','fire'),
-  incident('sports-quake','스포츠 시설의 흔들림','뛰려고 하는데 시설이 흔들려요. 어떻게 할까요?',['계속 높이 뛰어요.','놀이를 멈추고 떨어질 수 있는 기구를 주의하며 몸을 보호하고 직원의 안내를 확인해요.'],1,'흔들릴 때 놀이를 계속하지 않아요. 머리와 몸을 보호하고, 흔들림이 멈추면 확인된 경로로 직원과 함께 이동해요.','stop','quake')
+  incident('sports-fire','스포츠 시설 화재 안내','놀이 중 화재 대피 안내가 나와요. 직원이 안전한 이동 경로를 확인했어요.',['점프를 멈추고 안내에 따라 함께 대피해요.','가방을 챙긴 다음 놀이 구역에서 다시 뛰어요.'],0,'놀이를 멈추고 직원에게 필요한 도움을 알려요. 확인된 안전 경로로 이동하고 물건을 찾으러 돌아가지 않아요.','exit','fire'),
+  incident('sports-quake','스포츠 시설의 흔들림','뛰려고 하는데 시설이 흔들려요. 어떻게 할까요?',['흔들려도 멈추지 않고 계속 높이 뛰어요.','놀이를 멈추고 머리와 몸을 보호해요.'],1,'흔들릴 때 놀이를 계속하지 않아요. 머리와 몸을 보호하고, 흔들림이 멈추면 확인된 경로로 직원과 함께 이동해요.','stop','quake')
  ],
  museum:[
-  incident('museum-fire','전시관 화재 안내','전시실에서 화재 대피 안내가 나와요. 안전한 경로가 확인됐어요.',['전시물 사진을 더 찍고 나가요.','관람을 멈추고 선생님·직원의 안내에 따라 함께 대피해요.'],1,'전시물을 보거나 소지품을 찾느라 지체하지 않아요. 안전한 경로로 이동하고, 이동이 어렵거나 통로에 연기가 있으면 즉시 알려요.','exit','fire'),
-  incident('museum-quake','전시실 지진 발생','전시실에서 흔들림이 느껴져요. 유리 진열장과 큰 전시물이 가까이 있어요.',['전시물이 쓰러지지 않게 혼자 붙잡아요.','떨어질 수 있는 물건에 주의하며 머리와 몸을 보호하고 선생님께 알려요.'],1,'전시물이나 진열장을 붙잡으러 가지 않아요. 떨어지는 물건으로부터 몸을 보호하고, 흔들림이 멈추면 직원의 안내에 따라 안전한 경로로 대피해요.','help','quake')
+  incident('museum-fire','전시관 화재 안내','전시실에서 화재 대피 안내가 나와요. 안전한 경로가 확인됐어요.',['전시물 사진을 몇 장 더 찍은 다음에 나가요.','관람을 멈추고 안내에 따라 함께 대피해요.'],1,'전시물을 보거나 소지품을 찾느라 지체하지 않아요. 안전한 경로로 이동하고, 이동이 어렵거나 통로에 연기가 있으면 즉시 알려요.','exit','fire'),
+  incident('museum-quake','전시실 지진 발생','전시실에서 흔들림이 느껴져요. 유리 진열장과 큰 전시물이 가까이 있어요.',['전시물이 쓰러지지 않게 혼자 붙잡아요.','머리와 몸을 보호하고 선생님께 알려요.'],1,'전시물이나 진열장을 붙잡으러 가지 않아요. 떨어지는 물건으로부터 몸을 보호하고, 흔들림이 멈추면 직원의 안내에 따라 안전한 경로로 대피해요.','help','quake')
  ],
  experience:[
-  incident('experience-fire','체험관 화재 안내','도구를 사용하던 중 화재 대피 안내가 나와요.',['체험을 멈추고 선생님·직원의 안내에 따라 안전하게 이동해요.','작품을 끝내려고 계속 도구를 사용해요.'],0,'작품이나 재료보다 안전이 먼저예요. 체험을 멈추고 필요한 도움을 알린 뒤 확인된 경로로 함께 이동해요.','exit','fire'),
-  incident('experience-quake','체험 중 지진 발생','체험관이 흔들려요. 뜨거운 도구와 떨어질 수 있는 재료가 있어요.',['도구를 들고 혼자 뛰어요.','활동을 멈추고 위험한 도구·낙하물에 주의하며 몸을 보호하고 도움을 요청해요.'],1,'뜨겁거나 날카로운 도구를 들고 이동하지 않아요. 머리와 몸을 보호하고, 흔들림이 멈추면 담당자의 안내에 따라 함께 이동해요.','stop','quake')
+  incident('experience-fire','체험관 화재 안내','도구를 사용하던 중 화재 대피 안내가 나와요.',['체험을 멈추고 안내에 따라 이동해요.','작품을 끝내려고 계속 도구를 사용해요.'],0,'작품이나 재료보다 안전이 먼저예요. 체험을 멈추고 필요한 도움을 알린 뒤 확인된 경로로 함께 이동해요.','exit','fire'),
+  incident('experience-quake','체험 중 지진 발생','체험관이 흔들려요. 뜨거운 도구와 떨어질 수 있는 재료가 있어요.',['뜨거운 도구를 손에 들고 혼자 뛰어가요.','도구를 내려놓고 머리와 몸을 보호해요.'],1,'뜨겁거나 날카로운 도구를 들고 이동하지 않아요. 머리와 몸을 보호하고, 흔들림이 멈추면 담당자의 안내에 따라 함께 이동해요.','stop','quake')
  ],
  'theme-park':[
-  incident('ride-quake','놀이기구에서 지진 안내','놀이기구가 멈추고 지진 안내가 나와요. 어떻게 할까요?',['혼자 안전장치를 풀고 뛰어내려요.','안전장치를 유지하고 위험하거나 불편한 점을 직원에게 알리며 안전한 하차 안내를 따라요.'],1,'직원이 안전하게 내리는 방법을 알려 줄 때까지 안전장치를 유지하고 앉아 있어요. 도움이 필요하면 직원에게 알려요.','help','quake')
+  incident('ride-quake','놀이기구에서 지진 안내','놀이기구가 멈추고 지진 안내가 나와요. 어떻게 할까요?',['혼자 안전장치를 풀고 빨리 뛰어내려요.','안전장치를 하고 직원의 안내를 기다려요.'],1,'직원이 안전하게 내리는 방법을 알려 줄 때까지 안전장치를 유지하고 앉아 있어요. 도움이 필요하면 직원에게 알려요.','help','quake')
  ],
  heritage:[
-  incident('heritage-quake','궁궐 관람 중 지진','궁궐을 걷다가 흔들림이 느껴져요. 담장과 지붕 가까이에 있어요.',['머리와 몸을 보호하고 떨어지는 물건·담장에 주의하며 선생님께 알려요.','담장에 바짝 기대어 있어요.'],0,'오래된 담장·지붕·간판 등에서 떨어질 수 있는 물건을 주의해요. 무리해서 혼자 이동하지 말고 필요한 도움을 알려요.','help','quake'),
-  incident('heritage-open','궁궐의 안전한 집결 장소','흔들림이 멈췄어요. 선생님이 안전한 이동 경로를 확인했어요.',['건물과 담장에서 떨어진 안전한 넓은 공간으로 함께 이동해요.','건물 안에 물건을 찾으러 혼자 들어가요.'],0,'확인된 경로로 넓고 안전한 공간에 함께 이동해요. 떨어지는 물건과 차량 통행을 피하고 인원을 확인해요.','together','quake')
+  incident('heritage-quake','궁궐 관람 중 지진','궁궐을 걷다가 흔들림이 느껴져요. 담장과 지붕 가까이에 있어요.',['담장에서 떨어져 머리와 몸을 보호해요.','흔들리는 담장에 몸을 바짝 기대어 서요.'],0,'오래된 담장·지붕·간판 등에서 떨어질 수 있는 물건을 주의해요. 무리해서 혼자 이동하지 말고 필요한 도움을 알려요.','help','quake'),
+  incident('heritage-open','궁궐의 안전한 집결 장소','흔들림이 멈췄어요. 선생님이 안전한 이동 경로를 확인했어요.',['담장에서 떨어진 넓은 곳으로 함께 가요.','물건을 찾으러 건물 안으로 혼자 들어가요.'],0,'확인된 경로로 넓고 안전한 공간에 함께 이동해요. 떨어지는 물건과 차량 통행을 피하고 인원을 확인해요.','together','quake')
  ]
 };
 function plan(id,content,selection){const c=chapters[id];if(!c)throw Error('없는 스테이지: '+id);return {...c,missions:[...c.missions,...(incidents[id]||[])].map(m=>{const natural=id==='park'&&m.item==='drowning'?{incident:'water-rescue',incidentTitle:'호수공원 익수 목격'}:id==='park'&&m.item==='snake'?{incident:'wildlife',incidentTitle:'생태공원의 뱀과 벌'}:id==='garden'&&m.item==='bee'?{incident:'insect',incidentTitle:'식물원에서 만난 벌'}:{};return {...m,...natural,question:m.question||(m.kind==='choice'?(id==='escape'?content.evacuation:content.places[id].choices).find(q=>q.id===m.item):null)};}).filter(m=>!selection||!m.incident||selection[id]===m.incident)};}
-function chooseIncidents(route,content,rng=Math.random){const chosen={};for(const id of route){const groups=[...new Set(plan(id,content).missions.map(m=>m.incident).filter(Boolean))];if(groups.length)chosen[id]=groups[Math.min(groups.length-1,Math.floor(rng()*groups.length))];}return chosen;}
-function create(config,content,model){const s=model.createSession(config,content);s.incidentChoices=chooseIncidents(s.route,content);s.story=true;s.missionIndex=0;s.missionRecords=[];s.phase='stage-intro';s.review=false;s.score=0;s.scoreEvents=0;s.emergencyUnlocked=config.scope!=='lesson'||!s.route.includes('escape');return s;}
+/* pick: 선생님이 고른 돌발 상황(fire·quake). 그 장소에 없으면 무작위로 고릅니다. */
+function chooseIncidents(route,content,rng=Math.random,pick=''){const chosen={};for(const id of route){const groups=[...new Set(plan(id,content).missions.map(m=>m.incident).filter(Boolean))];if(groups.length)chosen[id]=groups.includes(pick)?pick:groups[Math.min(groups.length-1,Math.floor(rng()*groups.length))];}return chosen;}
+function create(config,content,model,pick=''){const s=model.createSession(config,content);s.incidentChoices=chooseIncidents(s.route,content,Math.random,pick);s.story=true;s.missionIndex=0;s.missionRecords=[];s.phase='stage-intro';s.review=false;s.score=0;s.scoreEvents=0;s.emergencyUnlocked=config.scope!=='lesson'||!s.route.includes('escape');return s;}
 function current(s,content){return plan(s.route[s.index],content,s.incidentChoices).missions[s.missionIndex];}
 function complete(s,content,assisted=false){const m=current(s,content);if(!m)return false;const key=s.index+':'+s.missionIndex;if(s.missionRecords.some(r=>r.key===key))return false;s.missionRecords.push({key,module:s.route[s.index],mission:m.id,title:m.title,clue:m.clue,assisted:!!assisted});s.phase='mission-done';return true;}
 function advance(s,content,model){const m=current(s,content),key=s.index+':'+s.missionIndex;if(!m||!s.missionRecords.some(r=>r.key===key))return false;if(s.missionIndex+1<plan(s.route[s.index],content,s.incidentChoices).missions.length){s.missionIndex++;s.phase='mission-intro';}else{model.completeModule(s,s.route[s.index]);s.phase='module-done';}return true;}
-function interlude(s,content){const id=s.route[s.index],next=s.route[s.index+1];if(!next||next==='escape'||s.review)return null;const key=id+'->'+next;if(s.interludesDone?.includes(key))return null;if(id==='rest')return {key,kind:'choice',question:content.places.rest.choices.find(q=>q.id==='friend')};if(id==='bus')return {key,kind:'choice',question:{id:'arrival-group',prompt:'목적지에 도착했어요. 친구가 먼저 가자고 해요. 어떻게 할까요?',options:['선생님께 알리지 않고 먼저 가요.','정해진 곳에서 함께 인원을 확인하고 안내를 기다려요.'],correct:1,why:'목적지에 도착해도 일행과 함께해요. 선생님의 안내와 학교의 인원 확인 약속을 따라요.',signal:'together'}};if(content.destinations.includes(id)&&id!=='lodging'){const quiz=content.places[id].quizzes[0];if(quiz)return {key,kind:'quiz',question:{...quiz,id:'surprise-'+quiz.id}};}return null;}
+function interlude(s,content){const id=s.route[s.index],next=s.route[s.index+1];if(!next||next==='escape'||s.review)return null;const key=id+'->'+next;if(s.interludesDone?.includes(key))return null;if(id==='rest')return {key,kind:'choice',question:content.places.rest.choices.find(q=>q.id==='friend')};if(id==='bus')return {key,kind:'choice',question:{id:'arrival-group',prompt:'목적지에 도착했어요. 친구가 먼저 가자고 해요. 어떻게 할까요?',options:['선생님께 알리지 않고 친구와 먼저 가요.','정해진 곳에서 함께 안내를 기다려요.'],correct:1,why:'목적지에 도착해도 일행과 함께해요. 선생님의 안내와 학교의 인원 확인 약속을 따라요.',signal:'together'}};if(content.destinations.includes(id)&&id!=='lodging'&&!plan(id,content).missions.some(m=>m.kind==='quiz')){const quiz=content.places[id].quizzes[0];if(quiz)return {key,kind:'quiz',question:{...quiz,id:'surprise-'+quiz.id}};}return null;}
 
 chapters.bus.missions[0].story='서 있는 친구의 위험한 행동과 벨트를 매고 앉은 형아맨의 안전한 행동을 찾아요. 소화기와 비상망치도 확인해요.';
 chapters.sports.missions.push(task('quiz','점핑파크 안전 약속 확인','위험한 공중제비 그림과 몸이 아플 때의 약속을 다시 확인해요.','안전한 놀이 열쇠'));
@@ -144,6 +145,20 @@ chapters.museum.missions.splice(1,0,task('compare','안전하게 달라진 전�
 chapters.experience.missions.splice(1,0,task('sort','오늘 사용할 도구','오늘은 나무 블록과 보호 안경을 함께 사용해요. 뜨거운 글루건과 커터 칼 작업은 선생님 담당이에요. 도구를 알맞은 바구니에 놓아요.','도구 담당 확인'));
 chapters.heritage.missions.splice(1,0,task('matching','안전 표지의 뜻','출입 제한, 계단 주의, 비상구 표지를 알맞은 행동에 선으로 연결해요.','안전 표지 이해'));
 chapters['theme-park'].missions.splice(1,0,task('ride-order','놀이기구 탑승 준비','이용 안내 확인부터 완전히 멈춘 뒤 하차까지, 지금 할 일을 차례대로 골라요.','탑승 순서'));
-for(const [id,kind,title,story]of [['playground','whack','공원에서 위험을 발견했어요','젖은 바닥, 풀숲, 물가처럼 가까이 가지 않을 곳을 발견하면 그림을 눌러 선생님께 알려요. 안전하게 쉬고 함께 걷는 그림은 그대로 두어요.'],['eco-park','signal','탐방 안내자의 신호','안내자의 초록색 걷기 신호에는 걷기 버튼을 누르고 빨간색 멈춤 신호에는 손을 떼어요. 일행과 함께 도착해요.'],['farm','wash','동물 체험 뒤 깨끗한 손','동물 체험이 끝났어요. 간식을 먹기 전에 물과 비누로 손을 씻어요. 여섯 부위를 골고루 문지르는 순서를 함께 연습해요.'],['water','dress','물놀이 준비 확인','오늘 이 시설의 준비물은 수영모, 수영복, 구명조끼예요. 준비 칸에 놓고 선생님의 착용 확인을 기다려요.'],['library','voice','관람할 때의 목소리','친구들이 책을 읽거나 공연을 보고 있어요. 작은 목소리를 연습해요. 마이크는 선택이고 그림 버튼으로도 할 수 있어요.']]){const p=root.TripContent?.places[id];chapters[id]={title:(p?.title||id)+' · 안전 미션',intro:story,missions:[task(kind,title,story,title),...(p?.choices||[]).map(c=>q(c.id,c.prompt,c.prompt,'안전한 행동')),task('quiz','안전 약속 확인','이 장소에서 연습한 안전 약속을 확인해요.','안전 열쇠')]};}
+for(const [id,kind,title,story]of [['playground','whack','공원에서 위험을 발견했어요','젖은 바닥, 풀숲, 물가처럼 가까이 가지 않을 곳을 발견하면 그림을 눌러 선생님께 알려요. 안전하게 쉬고 함께 걷는 그림은 그대로 두어요.'],['eco-park','signal','탐방 안내자의 신호','안내자의 초록색 걷기 신호에는 걷기 버튼을 누르고 빨간색 멈춤 신호에는 손을 떼어요. 일행과 함께 도착해요.'],['farm','wash','동물 체험 뒤 깨끗한 손','동물 체험이 끝났어요. 간식을 먹기 전에 물과 비누로 손을 씻어요. 여섯 부위를 골고루 문지르는 순서를 함께 연습해요.'],['water','dress','물놀이 준비 확인','오늘 이 시설의 준비물은 수영모, 수영복, 구명조끼예요. 준비 칸에 놓고 선생님의 착용 확인을 기다려요.'],['library','voice','관람할 때의 목소리','친구들이 책을 읽거나 공연을 보고 있어요. 작은 목소리를 연습해요. 마이크는 선택이고 그림 버튼으로도 할 수 있어요.']]){const p=root.TripContent?.places[id];chapters[id]={title:(p?.title||id)+' · 안전 미션',intro:story,missions:[task(kind,title,story,title),...(p?.choices||[]).filter(c=>!(id==='farm'&&c.id==='wash')).map(c=>q(c.id,c.prompt,c.prompt,'안전한 행동')),task('quiz','안전 약속 확인','이 장소에서 연습한 안전 약속을 확인해요.','안전 열쇠')]};}
+/* 겹치는 활동을 덜고, 실제로 일어나는 순서에 맞춥니다. 뺀 활동은 선생님 개별 활동에 남아 있습니다. */
+chapters.farm.missions.unshift(...chapters.farm.missions.splice(chapters.farm.missions.findIndex(m=>m.item==='feed'),1));
+{const m=chapters.cinema.missions,maze=m.splice(m.findIndex(x=>x.kind==='maze'),1)[0];m.splice(m.findIndex(x=>x.item==='noise')+1,0,maze);}
+chapters.escape.missions=chapters.escape.missions.filter(m=>m.kind!=='evac-order'&&m.item!=='call');
+/* 모은 안전 카드로 여는 문. 대피로와 비상구에는 절대 쓰지 않습니다. */
+chapters.museum.door={title:'다음 전시실 문',cards:[
+ {id:'line',mission:'find',label:'줄 밖에서 보기',scene:{file:'media/game/museum-find-v25.webp',width:1440,height:960,crop:[10,12,37,78]}},
+ {id:'ask',mission:'choice-touch',label:'먼저 물어보기',spot:'guide'},
+ {id:'tell',mission:'choice-lost',label:'멈추고 직원에게 알리기',question:'lost'}
+],slots:[
+ {text:'전시물 앞에 빨간 줄이 있어요.',card:'line'},
+ {text:'전시물을 만져 보고 싶어요.',card:'ask'},
+ {text:'친구들이 보이지 않아요.',card:'tell'}
+]};
 const api={chapters,plan,chooseIncidents,create,current,complete,advance,interlude};root.SafetyStory=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

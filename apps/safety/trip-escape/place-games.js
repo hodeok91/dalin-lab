@@ -46,7 +46,8 @@ function act(g,action,value){if(!g||g.complete)return g;
  if(g.kind==='signal'){
   if(action==='start'){Object.assign(g,{phase:'green',round:0,segmentMs:0,heldMs:0,stillMs:0,pressed:false,lastAt:value});}
   if(action==='hold')g.pressed=!!value;
-  if(action==='tap-mode'){g.tapMode=!g.tapMode;g.pressed=false;g.assisted=true;}
+  if(action==='tap-mode'){g.tapMode=!g.tapMode;g.pressed=false;}
+  if(action==='help-finish'&&['green','red'].includes(g.phase)){g.assisted=true;g.helped=true;return finish(g,'오늘은 선생님과 함께 신호를 확인했어요. 실제 탐방도 안내자와 함께해요.');}
  }
  if(g.kind==='sort'){
   if(action==='select'&&value===g.order[g.index])g.selected=value;
@@ -75,15 +76,16 @@ function act(g,action,value){if(!g||g.complete)return g;
 function tick(g,now,inputRms=0){if(!g||g.complete)return g;const dt=Math.max(0,Math.min(1000,now-(g.lastAt??now)));g.lastAt=now;
  if(g.kind==='whack'&&g.phase==='play'){g.elapsed+=dt;if(!g.waitMode&&g.elapsed>=3200)nextHazard(g);}
  if(g.kind==='signal'&&['green','red'].includes(g.phase)){
-  g.segmentMs+=dt;if(g.phase==='green'&&g.pressed){g.heldMs+=dt;g.walked+=dt;}if(g.phase==='red'&&!g.pressed)g.stillMs+=dt;
-  if(g.phase==='red'&&g.pressed){g.assisted=true;g.notice='멈춤 신호예요. 손을 떼고 기다려요.';}
-  if(g.phase==='green'&&g.segmentMs>=3000){g.greenPassed=g.heldMs>=1800;g.phase='red';g.segmentMs=0;g.stillMs=0;g.notice='멈춰요. 걷기 버튼에서 손을 떼어요.';}
-  else if(g.phase==='red'&&g.segmentMs>=2000){if(g.greenPassed&&g.stillMs>=1400)g.round++;if(g.round===3)finish(g,'걷기와 멈춤 안내를 세 번 지켰어요. 실제 탐방도 안내자와 함께해요.');else{g.phase='green';g.segmentMs=0;g.heldMs=0;g.stillMs=0;g.notice='걸어요. 안내 신호가 바뀌면 멈춰요.';}}
+  g.segmentMs+=dt;if(g.phase==='green'&&g.pressed){g.heldMs+=dt;g.walked+=dt;}if(g.phase==='red')g.stillMs=g.pressed?0:g.stillMs+dt;
+  if(g.phase==='red'&&g.pressed)g.notice='멈춤 신호예요. 손을 떼고 기다려요.';
+  /* 신호는 학생이 해낼 때까지 기다립니다. 늦게 누르거나 늦게 떼어도 실패가 아닙니다. */
+  if(g.phase==='green'&&g.segmentMs>=3000&&g.heldMs>=1800){g.phase='red';g.segmentMs=0;g.stillMs=0;g.notice='멈춰요. 걷기 버튼에서 손을 떼어요.';}
+  else if(g.phase==='red'&&g.segmentMs>=2000&&g.stillMs>=1400){g.round++;if(g.round===3)finish(g,'걷기와 멈춤 안내를 세 번 지켰어요. 실제 탐방도 안내자와 함께해요.');else{g.phase='green';g.segmentMs=0;g.heldMs=0;g.stillMs=0;g.notice='걸어요. 안내 신호가 바뀌면 멈춰요.';}}
  }
  if(g.kind==='wash'&&g.phase==='rub'&&g.pressed){const add=Math.min(dt,5000-g.rubMs);g.rubMs+=add;g.totalRubMs+=add;if(g.rubMs>=5000){g.phase='step-done';g.pressed=false;g.notice=washSteps[g.step][0]+'을 연습했어요. 다음 부위로 가요.';}}
  if(g.kind==='voice'){
   if(g.phase==='calibrate'){g.calibrationMs+=dt;g.baselineSum+=Math.max(0,inputRms)*dt;if(g.calibrationMs>=2000){g.baseline=g.baselineSum/g.calibrationMs;g.phase='practice';g.notice='주변 소리 기준을 확인했어요. 작은 목소리를 연습해요.';}}
-  else if(g.phase==='practice'){const level=g.mode==='mic'?Math.max(0,Math.min(1,(inputRms-g.baseline)*g.sensitivity/0.08)):g.level;g.smoothed=.8*g.smoothed+.2*level;if(g.smoothed>.35)g.loudMs+=dt;else g.loudMs=Math.max(0,g.loudMs-dt*2);if(g.smoothed<=.35){g.holdMs+=dt;g.notice='이 장면에 맞는 작은 목소리예요.';}else if(g.loudMs>600)g.notice='소리가 커졌어요. 작은 목소리로 다시 해봐요.';if(g.holdMs>=6000)finish(g,'관람하는 시간에 맞는 목소리 크기를 연습했어요. 도움이 필요할 때는 말·AAC·손짓으로 바로 알려요.');}
+  else if(g.phase==='practice'){const level=g.mode==='mic'?Math.max(0,Math.min(1,(inputRms-g.baseline)*g.sensitivity/0.08)):g.level;g.smoothed=.8*g.smoothed+.2*level;if(g.smoothed>.35)g.loudMs+=dt;else g.loudMs=Math.max(0,g.loudMs-dt*2);const heard=g.mode!=='mic'||g.smoothed>=.05;if(g.smoothed<=.35&&heard){g.holdMs+=dt;g.notice='이 장면에 맞는 작은 목소리예요.';}else if(!heard)g.notice='작은 목소리로 말해 봐요. 그림 버튼으로도 할 수 있어요.';else if(g.loudMs>600)g.notice='소리가 커졌어요. 작은 목소리로 다시 해봐요.';if(g.holdMs>=6000)finish(g,'관람하는 시간에 맞는 목소리 크기를 연습했어요. 도움이 필요할 때는 말·AAC·손짓으로 바로 알려요.');}
  }
  return g;
 }
