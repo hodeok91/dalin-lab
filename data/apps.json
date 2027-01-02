@@ -23,7 +23,7 @@
     ],
     "added": "2026-06-01",
     "featured": true,
-    "image": "",
+    "image": "assets/icons/special-education-master.webp",
     "features": [
       "IEP 작성과 관리",
       "학생 관찰·평가 기록",
@@ -81,7 +81,7 @@
       "바이브코딩"
     ],
     "added": "2026-06-10",
-    "image": "",
+    "image": "assets/icons/promptmon.webp",
     "features": [
       "막연한 요청을 역할·목표·대상·기능·화면 카드로 나누기",
       "게임처럼 단계별로 연습"
@@ -103,7 +103,7 @@
       "생활"
     ],
     "added": "2026-06-10",
-    "image": "",
+    "image": "assets/icons/lunch-master.webp",
     "features": [
       "오늘 우리 학교 급식 확인",
       "식판에 반찬 담아 보기",
@@ -126,7 +126,7 @@
       "시트"
     ],
     "added": "2026-06-01",
-    "image": "",
+    "image": "assets/icons/submit-master.webp",
     "launchLabel": "사본 만들기",
     "no": "EXP-006"
   },
@@ -145,43 +145,8 @@
       "블록코딩"
     ],
     "added": "2026-06-01",
-    "image": "",
+    "image": "assets/icons/smartfarm.webp",
     "no": "EXP-007"
-  },
-  {
-    "id": "emotion-cards",
-    "name": "감정카드 달인",
-    "icon": "😊",
-    "category": "카드자료",
-    "type": "웹앱",
-    "status": "soon",
-    "desc": "감정 표현과 의사소통을 돕는 카드 자료.",
-    "url": "",
-    "tags": [
-      "감정",
-      "의사소통",
-      "AAC"
-    ],
-    "added": "2026-06-01",
-    "image": "",
-    "no": "EXP-008"
-  },
-  {
-    "id": "assessment",
-    "name": "평가도구 달인",
-    "icon": "🧩",
-    "category": "평가",
-    "type": "웹앱",
-    "status": "soon",
-    "desc": "성취기준·활동·평가도구를 이어 주는 도구.",
-    "url": "",
-    "tags": [
-      "평가",
-      "성취기준"
-    ],
-    "added": "2026-06-01",
-    "image": "",
-    "no": "EXP-009"
   },
   {
     "id": "safety-master",
@@ -243,7 +208,8 @@
       "APK 받기에서 이용 조건과 설치 안내를 확인해요.",
       "Android 기기에 v0.11.8 테스트 빌드를 설치해요.",
       "가상 휴대폰을 열고 연습할 상황을 골라요."
-    ]
+    ],
+    "image": "assets/icons/phishing-prevention-master.webp"
   },
   {
     "id": "trade-master",
@@ -273,7 +239,8 @@
       "APK 받기를 눌러 설치 파일을 받아요.",
       "Android 기기에 설치해요.",
       "선생님을 고르고 첫 판을 시작해요."
-    ]
+    ],
+    "image": "assets/icons/trade-master.webp"
   },
   {
     "id": "transit-master",
@@ -303,7 +270,8 @@
       "APK 받기를 눌러 설치 파일을 받아요.",
       "Android 기기에 설치해요.",
       "선생님을 고르고 첫 판을 시작해요."
-    ]
+    ],
+    "image": "assets/icons/transit-master.webp"
   },
   {
     "id": "food-order-master",
@@ -333,6 +301,7 @@
       "APK 받기를 눌러 설치 파일을 받아요.",
       "Android 기기에 설치해요.",
       "선생님을 고르고 첫 판을 시작해요."
-    ]
+    ],
+    "image": "assets/icons/food-order-master.webp"
   }
 ]

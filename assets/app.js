@@ -390,7 +390,7 @@ function pageBoard() {
 async function pageDownloads() {
   const l = await data.downloads();
   view.innerHTML = `<div class="wrap"><h1>📦 자료 보관함</h1><p class="muted">Windows 설치파일(exe), 안드로이드(apk), 압축 파일을 받는 곳이에요. 파일은 GitHub Releases에 안전하게 보관돼요.</p>
-  <div class="grid g2" style="margin-top:16px">${l.map(d => { const [st, cls] = STATUS[d.status] || STATUS.live; return `<article class="card app-card"><div class="top"><div class="app-ico">${d.icon || '📦'}</div><div><h3>${esc(d.name)}</h3><div class="meta"><span class="tag">${esc(d.type)}</span>${d.version ? `<span class="tag">v${esc(d.version)}</span>` : ''}<span class="${cls}">● ${st}</span></div></div></div><p>${esc(d.desc)}</p>
+  <div class="grid g2" style="margin-top:16px">${l.map(d => { const [st, cls] = STATUS[d.status] || STATUS.live; return `<article class="card app-card"><div class="top">${thumb({ ...d, icon: d.icon || '📦' })}<div><h3>${esc(d.name)}</h3><div class="meta"><span class="tag">${esc(d.type)}</span>${d.version ? `<span class="tag">v${esc(d.version)}</span>` : ''}<span class="${cls}">● ${st}</span></div></div></div><p>${esc(d.desc)}</p>
   <div class="actions"><a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener" data-app="dl-${esc(d.name)}">내려받기</a>${d.guide ? `<a class="btn ghost" href="${esc(d.guide)}">사용 방법</a>` : ''}</div></article>`; }).join('')}</div></div>`;
 }
 
