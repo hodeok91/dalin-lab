@@ -5,13 +5,13 @@ const a=(id,title,goal,icon='play',kind=id)=>({id,title,goal,icon,kind});
 const plans={
  bus:[a('find','출발 전 안전장치 찾기','그림 속 안전벨트·소화기·비상망치를 직접 찾아요.','search'),a('choice','버스가 멈추면 어떻게 할까요?','이동·승하차 상황에서 안전한 행동을 골라요.','select'),a('quiz','버스 약속 다시 확인','안전벨트와 승하차 약속을 확인해요.','review')],
  sports:[a('jump','형아맨의 안전 리듬 점프','제공된 노래의 점프·멈춤 노트를 끝까지 연습해요.'),a('prep','놀이 전 안전·위험 행동 찾기','소지품·이용 안내·차례를 준비해요.','goal'),a('choice','넘어졌어요 · 어지러워요','놀이를 멈추고 도움을 요청해요.','help'),a('memory','같은 안전 그림 찾기','기다림·멈춤·휴식 그림 세 쌍을 찾아요.','picture')],
- cinema:[a('find','영화 시작 전 표지 찾기','비상구와 이동 통로, 도움을 요청할 선생님을 찾아요.','search'),a('path','어두운 통로 천천히 걷기','다음 지점을 골라 출구 쪽으로 이동해요.','start'),a('choice','소리가 너무 커요','불편함을 알리고 함께 쉬는 상황을 연습해요.','help'),a('memory','안전 그림 같은 짝 찾기','출구·도움·천천히 그림을 기억해요.','picture')],
+ cinema:[a('find','영화 시작 전 표지 찾기','비상구와 이동 통로, 도움을 요청할 선생님을 찾아요.','search'),a('maze','출구까지 미리 걸어 보기','불이 켜져 있을 때 선생님이 있는 출구까지 가 봐요.','start'),a('choice','소리가 너무 커요','불편함을 알리고 함께 쉬는 상황을 연습해요.','help'),a('memory','안전 그림 같은 짝 찾기','출구·도움·천천히 그림을 기억해요.','picture')],
  museum:[a('find','전시실 속 약속 찾기','관람선·출구 표지·선생님을 그림에서 찾아요.','search'),a('matching','이럴 땐 이렇게! 짝맞추기','전시 관람·이동·휴식 상황을 안전 행동과 연결해요.','select'),a('choice','전시물을 만져도 될까요?','전시물 이용 안내와 도움 요청을 살펴봐요.','teacher'),a('quiz','관람 약속 장면 찾기','관람선과 함께 이동하기를 다시 확인해요.','review')],
  experience:[a('prep','체험실 안전·위험 행동 찾기','한 장면에서 안전 행동 세 곳과 위험 행동 두 곳을 찾아요.','goal'),a('matching','도구 사용 도움 짝맞추기','모르는 방법·불편함을 도움 표현과 연결해요.','select'),a('choice','뜨거운 도구가 보여요','사용하기 전에 멈추고 물어보는 연습을 해요.','help')],
  'theme-park':[a('find','놀이공원 안전 지점 찾기','줄·안전장치·울타리·이동 길을 살펴봐요.','search'),a('matching','떨어진 모자, 어떻게 할까요?','울타리와 탑승 상황을 안전 행동과 연결해요.','select'),a('choice','멈출 때까지 기다려요','탑승·하차와 직원에게 도움 요청을 연습해요.','teacher')],
- park:[a('dodge','공원 안전 피하기 기록 도전','산책길의 위험을 좌우로 피하고 안전별을 모으며 기록을 겨뤄요.'),a('find','호수공원 안전 지점 찾기','물가·난간·산책로·쉬는 곳을 살펴봐요.','search'),a('choice','물에 빠짐 · 뱀과 벌','물에 들어가지 않고 어른에게 알리는 상황을 연습해요.','help'),a('path','공원 관찰 계단 도전','두 버튼으로 가상 계단을 오르며 코인과 기록에 도전해요.','start')],
- garden:[a('find','관찰로와 쉬는 곳 찾기','식물·곤충과 거리를 두고 눈으로 관찰해요.','search'),a('path','온실 관찰 계단 도전','오르기·방향 전환으로 계단을 오르고 코인을 모아요.','start'),a('choice','열매와 벌을 발견했어요','먹거나 만지지 않고 도움을 요청해요.','help')],
- heritage:[a('path','궁궐 관람 계단 도전','문턱·계단에서는 내게 맞는 길과 도움을 확인해요.','start'),a('find','관람 구역의 숨은 표식','줄·돌계단·쉼터를 그림에서 찾아요.','search'),a('choice','높은 문턱, 어떻게 할까요?','무리하지 않고 다른 경로와 도움을 요청해요.','help')],
+ park:[a('dodge','공원 안전 피하기 기록 도전','산책길의 위험을 좌우로 피하고 안전별을 모으며 기록을 겨뤄요.'),a('find','호수공원 안전 지점 찾기','물가·난간·산책로·쉬는 곳을 살펴봐요.','search'),a('choice','물에 빠짐 · 뱀과 벌','물에 들어가지 않고 어른에게 알리는 상황을 연습해요.','help')],
+ garden:[a('find','관찰로와 쉬는 곳 찾기','식물·곤충과 거리를 두고 눈으로 관찰해요.','search'),a('choice','열매와 벌을 발견했어요','먹거나 만지지 않고 도움을 요청해요.','help')],
+ heritage:[a('path','궁궐 계단, 나에게 맞게','한 칸 오르기·쉬기·도움 요청·다른 길 중에서 골라요.','start'),a('find','관람 구역의 숨은 표식','줄·돌계단·쉼터를 그림에서 찾아요.','search'),a('choice','높은 문턱, 어떻게 할까요?','무리하지 않고 다른 경로와 도움을 요청해요.','help')],
  lodging:[a('find','우리 방 안전 점검','침대·창문·콘센트·소지품 위치를 찾아요.','search'),a('difference','정리 전후 다른 그림 찾기','안전하게 정리된 곳이 어디인지 찾아요.','picture'),a('matching','숙소에서 도움이 필요해요','밤의 건강·화장실·통로 정리 상황을 연결해요.','select'),a('choice','누군가 방문을 두드려요','담당 선생님에게 확인하는 연습을 해요.','help')],
  rest:[a('find','휴게소에서 살펴볼 곳','뜨거운 음식·화장실 이동·차량 통로를 찾아요.','search'),a('choice','일행과 떨어졌어요','혼자 주차장으로 가지 않고 도움을 요청해요.','help')],
  night:[a('prep','남학생 방 안전·위험 행동 찾기','통로·연락 방법·화장실 경로를 확인해요.','goal'),a('choice','밤에도 말해도 괜찮아요','아픔·화장실·도움 요청을 연습해요.','help')],
@@ -93,7 +93,7 @@ for(const f of Object.values(finds)){if(!f.instruction)f.instruction=f.targets.m
 for(const[id,f]of Object.entries(finds)){const entry=plans[id].find(a=>a.kind==='find');if(entry){entry.title=f.title;entry.goal=f.targets.map(t=>t.label).join(' · ')+'을 구분해 찾아요.';}}
 
 plans.sports.push(a('quiz','공중제비·멈춤 약속 확인','위험한 공중제비와 몸의 신호를 장면 찾기로 확인해요.','review'));
-plans.cinema=plans.cinema.filter(x=>x.id!=='path');plans.cinema.splice(1,0,a('maze','영화관 출구 통로 미로','의자와 벽을 피하며 출구까지 천천히 이동해요.','start'));worlds.cinema.activities[1]='maze';
+worlds.cinema.activities[1]='maze';
 for(const [id,kind,title,goal]of [['museum','compare','달라진 관람 행동 세 곳','두 그림에서 관람 줄·전시물에 뻗은 손·바닥 음료를 비교해요.'],['experience','sort','오늘 체험 도구 분류','함께 쓸 도구와 선생님이 다룰 도구를 바구니에 놓아요.'],['theme-park','ride-order','놀이기구 탑승 순서','안내 확인부터 멈춘 뒤 하차까지 여섯 순서를 놓아요.'],['heritage','matching','안전 표지와 행동 선 연결','출입 제한·계단 주의·비상구 표지를 안전 행동과 연결해요.'],['playground','whack','위험한 곳 발견 알리기','튀어나오는 위험 그림만 골라 선생님께 알려요.'],['eco-park','signal','안내자의 걷기·멈춤 신호','걷기에는 누르고 멈춤에는 손을 떼어 함께 이동해요.'],['farm','wash','동물 체험 뒤 손 씻기','비누로 여섯 부위를 30초 이상 문지르는 순서를 연습해요.'],['water','dress','오늘 물놀이 장비 준비','수영모·수영복·구명조끼를 캐릭터에게 직접 입혀요.'],['library','voice','관람 시간의 목소리 크기','마이크 또는 그림으로 작은 목소리를 연습해요.']]){plans[id]??=[];plans[id]=plans[id].filter(x=>x.id!==kind);plans[id].unshift(a(kind,title,goal));}
 for(const id of ['cinema','museum','experience','heritage'])plans[id].push(a('voice','관람 시간 목소리 연습','마이크 또는 그림으로 목소리 크기를 함께 확인해요.'));
 for(const id of ['farm','water','library','playground','eco-park'])plans[id].push(a('choice','이 장소의 안전한 선택','도움 요청과 실제 행동을 구체적인 상황으로 연습해요.','help'),a('quiz','안전 약속 다시 확인','장소에 맞는 약속을 그림에서 찾아 확인해요.','review'));

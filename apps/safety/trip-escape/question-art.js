@@ -1628,7 +1628,7 @@ const data={
     "eco-park/choice/snake": {
       "image": "media/question-art/scene-eco-park-choice-snake.webp",
       "cards": {
-        "file": "media/question-art/cards-eco-park-snake-review1.webp",
+        "file": "media/question-art/cards-eco-park-snake-review2.webp",
         "width": 1536,
         "height": 1024
       }
@@ -2307,7 +2307,7 @@ const data={
       "label": "안내에 따라 이동"
     },
     "eco-park/rule1": {
-      "file": "media/question-art/cards-eco-park-snake-review1.webp",
+      "file": "media/question-art/cards-eco-park-snake-review2.webp",
       "width": 1536,
       "height": 1024,
       "panel": 1,
@@ -2820,7 +2820,7 @@ const data={
       1280,
       853
     ],
-    "media/question-art/cards-eco-park-snake-review1.webp": [
+    "media/question-art/cards-eco-park-snake-review2.webp": [
       1536,
       1024
     ],
