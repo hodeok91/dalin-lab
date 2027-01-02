@@ -21,7 +21,7 @@ const gear=[{id:'cap',label:'수영모',cell:0,zone:'head'},{id:'vest',label:'�
 const compareTargets=[{id:'rope',label:'관람 줄을 넘는 다리',box:[70,30,26,45],rule:'전시물 앞 관람 줄을 넘지 않아요.'},{id:'touch',label:'전시물로 뻗은 손',box:[26,35,30,22],rule:'만져도 된다는 안내가 없으면 전시물을 만지지 않아요.'},{id:'spill',label:'바닥에 쏟은 음료',box:[46,83,30,15],rule:'전시실에서 음식을 먹지 않고 물기를 보면 알려요.'}];
 function shuffled(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 function create(place,kind){const g={kind,place,phase:'ready',complete:false,assisted:false,notice:'그림과 안내를 확인하고 시작해요.'};
- if(kind==='maze')return {...g,phase:'play',x:1,y:7,prevX:1,prevY:7,steps:0,stars:[],visited:['1,7'],bump:false,hint:false,notice:'상영이 끝났어요. 의자 사이 통로를 따라 선생님이 있는 출구로 가요.'};
+ if(kind==='maze')return {...g,phase:'play',x:1,y:7,prevX:1,prevY:7,steps:0,stars:[],visited:['1,7'],bump:false,hint:false,notice:'의자 사이 통로를 따라 선생님이 있는 출구까지 미리 걸어 봐요.'};
  if(kind==='whack')return {...g,index:0,elapsed:0,found:[],hole:4,waitMode:false,notice:'튀어나오는 그림에서 위험한 곳만 눌러 선생님께 알려요.'};
  if(kind==='signal')return {...g,round:0,segmentMs:0,heldMs:0,stillMs:0,pressed:false,walked:0,tapMode:false,notice:'안내자의 걷기 신호에만 움직이고, 멈춤 신호에는 손을 떼요.'};
  if(kind==='sort')return {...g,phase:'play',order:shuffled(tools.map(t=>t.id)),index:0,selected:null,sorted:[],notice:'오늘은 나무 블록·보호 안경을 사용해요. 글루건·커터 칼 작업은 선생님 담당이에요.'};
